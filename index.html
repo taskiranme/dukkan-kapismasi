@@ -857,7 +857,7 @@ function drawSelect(){
  for(let p=0;p<2;p++){const x=p?165:10,y=110;R(x,y,145,58,'#1c0f0c');
   if(p===1&&G.mode===1&&!G.ok[0]){T('Sonra rakibini seçeceksin',x+72,y+29,6.5,'#c9b49a');continue}
   const c=CH[G.cur[p]],col=p?'#4fd1ff':'#ff5a36';
-  R(x+3,y+4,42,52,'#120a08');drawP(c,'n',x+4,y+5,1.25,p?-1:1);frame(x+3,y+4,42,52,col,1);
+  R(x+3,y+4,42,52,'#120a08');R(x+3,y+46,42,10,'#2a1712');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,42,52);ctx.clip();const fx0=x+24,fy0=y+55;ctx.translate(fx0,fy0);ctx.scale(.9,.9);ctx.translate(-fx0,-fy0);drawF({c,face:p?-1:1,y:0,atk:null},fx0,fy0,G.ok[p]?'win':'idle',G.tk);ctx.restore();frame(x+3,y+4,42,52,col,1);
   const FT=(s,yy,sz,cl)=>{ctx.font=`700 ${sz}px ${FONT}`;const w=ctx.measureText(s).width;T(s,x+48,yy,w>93?sz*93/w:sz,cl,'left')};
   FT((p?(G.mode===1?'CPU':'2P'):'1P')+' · '+c.name,y+8,8,col);
   if(G.ok[p])T('HAZIR!',x+141,y+8,7,'#5fd38a','right');
