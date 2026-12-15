@@ -167,9 +167,10 @@ const CH=[
  {id:'asci',cm:180,by:0.984,bx:1.113,name:'HİKMET',full:'Hikmet',tag:'Mutfak Şefi · yavaş ama ağır',skin:'#e0b08a',hair:'#6e6a66',hs:'slick',goatee:1,beardc:'#2a2220',smile:1,thick:1,style:'chef',shirt:'#f4f4f0',apron:'#c8c8c0',pants:'#2a2a30',shoe:'#1a1a1a',bgc:'#8a5a2a',speed:.95,power:1.3,hp:115,sp:'TAVA DARBESİ',spd:'Yeri döver, şok dalgası yollar',sp2:'FLAMBE',spd2:'Tavadan alev püskürtür'},
  {id:'deniz',cm:194,by:1.06,bx:0.901,name:'DENİZ',full:'Deniz',tag:'Bar Kaptanı · iki elli',skin:'#e8bc98',hair:'#d8a850',sides:'#2a1c14',hs:'curly',eye:'#3a2418',beard:1,beardc:'#241812',ear:'#c8c8d0',stud:1,neck:'#2a2a3a',style:'tee',shirt:'#141416',apron:'#141416',pants:'#2a2a30',shoe:'#e8e8e8',bgc:'#3a5a6a',speed:1.25,power:1,hp:100,sp:'DOUBLE SHAKE',spd:'İki shakerla rakibini art arda döver',sp2:'SARHOŞ OLMA',spd2:'Şişeyi diker, sarhoş sallanarak rakibini döver'},
  {id:'burak',cm:186,by:1.016,bx:1.127,name:'BURAK',full:'Burak',tag:'Bar Kaptanı · sohbeti tatlı',skin:'#d8a47e',hair:'#1e1410',hs:'short',eye:'#3a2418',beard:1,beardc:'#1e1410',smile:1,thick:1,ear:'#d8d8e0',style:'tee',shirt:'#6a6c72',apron:'#6a6c72',fore:1,pants:'#2a2a30',shoe:'#3a3a3a',bgc:'#5a4a2a',speed:1.2,power:1,hp:102,sp:'FLÖRT',spd:'Göz kırpar, iltifat eder, rakip büyülenip kalır',sp2:'KÜLTÜREL SOHBET',spd2:'Durmadan sanat ve felsefe anlatır, rakip uyuyakalır'},
+ {id:'kadir',cm:175,by:0.956,bx:1.1,name:'KADİR',full:'Kadir',tag:'Lojistik Servisi · güler yüzlü tank',skin:'#d99a76',hair:'#1c1410',beardc:'#3a2a22',hs:'short',stub:1,eye:'#3a2418',smile:1,thick:1,style:'hoodie',shirt:'#1e2436',apron:'#1e2436',pants:'#22242c',shoe:'#1a1a1a',bgc:'#2a3a5a',speed:1.05,power:1.15,hp:110,sp:'YAPRACIK TURU',spd:'Kamyoneti kapar, Yapracık turuna çıkıp rakibi ezer geçer',sp2:'DİREKSİYON FIRLATMA',spd2:'Direksiyonu söküp rakibe fırlatır, geri döner'},
  {id:'yagiz',cm:180,by:0.984,bx:0.994,name:'YAĞIZ',full:'Yağız',tag:'Bartender · sihirbaz',skin:'#e6bc98',hair:'#2a1a12',hs:'short',quiff:1,eye:'#3a2418',shades:1,ear:'#d8d8e0',style:'tie',tie:'#7a1a2a',shirt:'#f4f2ec',apron:'#f4f2ec',fore:1,pants:'#1c1c22',shoe:'#141414',bgc:'#4a2a5a',speed:1.3,power:.95,hp:96,sp:'KART NUMARASI',spd:'Ağzından iskambil kartları fırlatır',sp2:'SHAKER ŞOV',spd2:'Shakerla gösteri yapar, buzları rakibe saçar'}
 ];
-const LOCK=['Kadir','Tuğser · BOSS','Argun · BOSS'];
+const LOCK=['Tuğser · BOSS','Argun · BOSS'];
 /* ---------- 16-bit portreler ---------- */
 const PW=32,PH=40,PC={};
 function ramp(h){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,c=v=>Math.max(0,Math.min(255,Math.round(v))),s=(a,e,f)=>`rgb(${c(a)},${c(e)},${c(f)})`;
@@ -206,6 +207,7 @@ function buildP(c,ex,bare){
  else if(st==='tie'){Rc(13,32,5,1,K[2]);const W1='#ffffff',W2='#dcd8ce';[[11,31],[12,32],[13,33],[14,34]].forEach(([x,y])=>{S(x,y,W1);S(x-1,y,W1)});[[20,31],[19,32],[18,33],[17,34]].forEach(([x,y])=>{S(x,y,W2);S(x+1,y,W2)});const T1=c.tie,T2=ramp(c.tie)[3];Rc(15,33,2,2,T1);Rc(15,35,2,5,T1);S(16,36,T2);S(16,38,T2);S(15,34,T2)}
  else if(st==='turtle'){Rc(11,28,9,6,Sh[1]);Rc(17,28,3,6,Sh[2]);Rc(11,30,9,1,Sh[0]);Rc(11,32,9,1,Sh[3])}
  else if(st==='aviator'){Rc(12,32,7,3,'#2a2830')}
+ else if(st==='hoodie'){Rc(9,31,14,2,Sh[2]);Rc(10,33,3,2,Sh[2]);Rc(19,33,3,2,Sh[2]);Rc(13,32,6,2,Sh[3]);Rc(13,34,1,5,'#9a9ca4');Rc(18,34,1,4,'#9a9ca4');S(13,39,'#e8e8e8');S(18,38,'#e8e8e8');const G1='#8a90a0';[[4,36],[4,37],[5,38],[6,36],[6,37],[8,36],[9,36],[8,37],[9,38],[21,36],[22,37],[23,38],[22,38],[24,37],[25,36],[23,37]].forEach(([x,y])=>S(x,y,G1))}
  else [[12,18],[13,17],[14,16],[15,15]].forEach(([l,r],j)=>Rc(l,32+j,r-l+1,1,K[2]));
  if(st==='waist'){S(11,32,Sh[0]);S(12,33,Sh[0]);S(19,32,Sh[0]);S(18,33,Sh[0]);Rc(25,33,3,6,'#e8e2d4');Rc(25,33,3,1,'#ffffff');Rc(27,34,1,5,'#bdb6a8')}
  if(st==='bib'){Rc(7,33,2,7,Ap[1]);Rc(22,33,2,7,Ap[2]);Rc(9,37,13,3,Ap[1]);Rc(9,37,13,1,Ap[0]);Rc(15,38,2,1,Ap[3])}
@@ -447,6 +449,7 @@ function drawF0(f,ox,oy,st,t,sc=1){
  if(c.style==='turtle')B(-1,-17,3,1,'#2a2a32');
  if(c.style==='aviator'){B(-3,-17,6,2,c.collar);B(-3,-15,1,2,c.collar);B(-3,-9,6,1,'#0e0d10')}
  if(c.scarf)B(-2,-17,5,2,c.scarf);
+ if(c.style==='hoodie'){const hd=shade(sh);B(-4,-18,3,3,hd);B(-2,-17,4,1,hd);B(-1,-16,1,3,'#9a9ca4');B(1,-16,1,3,'#9a9ca4');B(-3,-13,6,1,'#7a8090');B(-2,-13,1,1,sh);B(1,-13,1,1,sh);B(-2,-11,5,2,hd)}
  if(c.style==='tie'){B(0,-17,1,1,'#ffffff');B(1,-17,1,1,'#ffffff');B(0,-16,1,7,c.tie);B(0,-16,1,1,shade(c.tie))}
  if(c.style==='captain'){B(1,-17,2,2,'#f4f4f0');B(1,-14,1,1,'#e0b84a');B(-3,-9,6,1,'#111111')}
  // kafa: portreyle aynı çizim
@@ -585,6 +588,7 @@ const SP={
  kenan:{n:'sp',su:6,ac:74,re:14,armor:1,dance:1,tick:(f,o,a)=>{const k=a.t-a.d.su;if(k===0)f.bub={s:'Brocuğuuum!',t:24};if(k>=0&&k%18===8&&k<72){f.bub={s:['Mmmwah!','Mamma mia!','Mmmwah!','Bellissimo!'][k/18|0],t:14};G.fx.push({x:f.x+f.face*6,y:FL-f.y-44,c:'heart',t:0});sfx('sel')}if(k===a.d.ac-1){proj(f,'kiss',3.4,30,12,10,16,110);sfx('sel')}}},
  deniz:{n:'sp',su:10,ac:40,re:14,dash:1.2,dmg:2.7,rx:2,rw:36,ry:14,rh:30,kb:.8,hs:10,multi:6,dshake:1,tick:(f,o,a)=>{if(a.t===2)f.bub={s:'Double shake!',t:24}}},
  burak:{n:'sp',su:14,ac:4,re:16,spawn:f=>{PJ(f,{k:'wink',vx:2.4*f.face,y:34,w:12,h:12,dmg:16,charm:1,nocol:1});f.bub={s:['Gözlerin çok güzel...','Burada mı çalışıyorsun?'][(G.tk>>3)%2],t:40};sfx('sel')}},
+ kadir:{n:'sp',su:14,ac:6,re:18,tick:(f,o,a)=>{if(a.t===2){f.bub={s:'Yapracık turu başlıyor!',t:40};sfx('round')}},spawn:f=>{PJ(f,{k:'van',x:f.x-f.face*26,vx:4.4*f.face,y:0,w:34,h:22,dmg:17,kd:1,nocol:1,thru:1,life:110});G.shake=4;sfx('sp')}},
  yagiz:{n:'sp',su:14,ac:24,re:12,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)f.bub={s:'Bir kart seç...',t:22};if(k>=0&&k%6===0&&k<24){PJ(f,{k:'card',vx:4*f.face,y:38-k/3,w:8,h:6,dmg:4.3,nocol:1,s:k/6});sfx('whiff')}}},
  asci:{n:'sp',su:16,ac:5,re:22,dmg:11,rx:4,rw:30,ry:0,rh:36,kb:5,hs:30,kd:1,shake:8,spawn:f=>proj(f,'wave',2.6,0,10,10,5,60)},
  garson:{n:'sp',su:22,ac:2,re:14,book:1,tick:(f,o,a)=>{if(a.t===2)f.bub={s:KR[(G.tk>>3)%KR.length],t:50}},spawn:f=>{const o=G.f.find(q=>q!==f);G.pr.push({k:'book',own:f,x:o.x,y:96,vx:0,dir:f.face,w:22,h:12,dmg:17,life:80,fall:4,kd:1,nocol:1,hit:0,t:0})}},
@@ -612,6 +616,7 @@ const SP2={
  burak:{n:'s2',su:10,ac:52,re:14,tick:(f,o,a)=>{const k=a.t-a.d.su;const L=['Tarkovski izledin mi?','Dostoyevski diyor ki...','Aslında Nietzsche...','Postmodernizm bence...'];
   if(k>=0&&k%13===0&&k<52){PJ(f,{k:'word',s:L[k/13],vx:2.4*f.face,y:30+(k/13%2)*8,w:22,h:12,dmg:5.5,nocol:1});f.bub={s:'...',t:10};sfx('sel')}
   if(k===a.d.ac-1&&Math.abs(o.x-f.x)<180&&o.st!=='down'&&o.st!=='ko'){o.stun=Math.max(o.stun,50);o.st='hit';o.atk=null;o.sleep=G.tk+50;o.bub={s:'Zzz...',t:50}}}},
+ kadir:{n:'s2',su:16,ac:4,re:16,spawn:f=>{PJ(f,{k:'wheel',vx:4.6*f.face,y:26,w:16,h:16,dmg:11,boom:1,nocol:1,life:150});f.bub={s:'Al direksiyonu!',t:30};sfx('sp')}},
  yagiz:{n:'s2',su:24,ac:20,re:14,armor:1,flair:1,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)f.bub={s:'Şov başlasın!',t:24};if(k===0){for(let j=0;j<5;j++)PJ(f,{k:'cube',vx:(2.6+j*.35)*f.face,y:14+j*7,w:8,h:8,dmg:4.8,nocol:1});sfx('ko')}}},
  asci:{n:'s2',su:10,ac:36,re:16,dmg:3.5,rx:8,rw:40,ry:20,rh:18,kb:.7,hs:9,multi:7,fire:1}
 };
@@ -768,7 +773,7 @@ function fightStep(){
   if(!p.hit&&p.life>0&&p.t>=(p.k==='fan'?8:0)&&G.rs==='fight'&&p.x+p.w/2>o.x-8&&p.x-p.w/2<o.x+8&&p.y+p.h>o.y&&p.y<o.y+44){
    if(p.charm&&o.st!=='down'&&o.st!=='ko'){p.charm=0;o.charm=G.tk+60;o.bub={s:'Ayy... ❤',t:40}}
    if(p.blind&&o.st!=='down'&&o.st!=='ko'){p.blind=0;o.sleep=G.tk+30;o.blind=G.tk+30;o.bub={s:'Göremiyorum!',t:30}}
-   if(hurt(p.x,p.own,o,p.dmg*p.own.c.power,p.tick?.8:2.5,p.tick?12:16,p.kd||false,p.tick?30:p.y+p.h/2)){if(p.tick){p.hit=1;p.hc=0}else if(p.boom)p.hit=1;else p.life=0}}
+   if(hurt(p.x,p.own,o,p.dmg*p.own.c.power,p.tick?.8:2.5,p.tick?12:16,p.kd||false,p.tick?30:p.y+p.h/2)){if(p.tick){p.hit=1;p.hc=0}else if(p.boom||p.thru)p.hit=1;else p.life=0}}
  }
  for(const p of G.pr)for(const q of G.pr)if(p!==q&&p.own!==q.own&&!p.nocol&&!q.nocol&&p.life>0&&q.life>0&&Math.abs(p.x-q.x)<(p.w+q.w)/2&&Math.abs(p.y-q.y)<12){p.life=q.life=0;fx(p.x,FL-p.y-4,'#ffffff');sfx('block')}
  G.pr=G.pr.filter(p=>p.life>0);
@@ -807,6 +812,8 @@ function drawProj(p){
  else if(p.k==='ring'){const r0=6+(p.t%10);ctx.globalAlpha=.75;ctx.strokeStyle='#c89aff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,FL-22,r0*.5,22,0,0,7);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x-p.dir*4,FL-22,r0*.3,16,0,0,7);ctx.stroke();ctx.globalAlpha=1}
  else if(p.k==='table'){R(x-11,FL-18,22,3,'#8a5a36');R(x-11,FL-18,22,1,'#b07a4a');R(x-9,FL-15,2,15,'#5a3a22');R(x+7,FL-15,2,15,'#5a3a22');R(x-2,FL-22,3,4,'#cfe8f0');R(x+4,FL-21,2,3,'#ffd23f');T('DOLU',x,FL-12,4,'#f3e6cf','center',null)}
  else if(p.k==='ice'){const by=FL-Math.round(p.y);R(x-10,by-14,20,12,'#8d9199');R(x-10,by-14,20,2,'#c9ccd3');R(x-11,by-15,22,2,'#6a6e76');for(let k=0;k<5;k++)R(x-8+k*4,by-18-(k%2)*2,3,3,'#dff6ff');R(x-12,by-9,2,4,'#6a6e76');R(x+10,by-9,2,4,'#6a6e76')}
+ else if(p.k==='van'){const d=p.dir,yy=y-22,x0=x-17,bw=Math.floor(p.t/3)%2;R(x0,yy-4,34,20,'#eef0f2');R(x0,yy+14,34,2,'#b8bcc4');R(x0,yy-4,34,1,'#ffffff');const cx=d>0?x0+24:x0;R(cx,yy-1,10,9,'#5a8ab8');R(cx+(d>0?1:2),yy+5,7,2,'#9ac4e8');R(d>0?x0+2:x0+12,yy+7,18,3,'#d0202c');R(d>0?x+16:x-18,yy+12,2,3,'#ffd23f');[x0+6,x0+26].forEach(wx=>{R(wx-3,yy+15,7,7,'#141414');R(wx-1,yy+17,3,3,bw?'#8a8a90':'#5a5a60')});if(p.t%20<10)ctx.fillStyle='#ffd23f',ctx.font='bold 7px monospace',ctx.fillText('DIIIT!',x-14,yy-2)}
+ else if(p.k==='wheel'){const yy=y-p.h,cx=x,cy=yy+8,a=p.t*.5;ctx.save();ctx.translate(cx,cy);ctx.rotate(a);R(-7,-7,14,14,'rgba(0,0,0,0)');ctx.strokeStyle='#1a1a1e';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,6,0,7);ctx.stroke();ctx.strokeStyle='#3a3a40';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.moveTo(0,0);ctx.lineTo(0,6);ctx.stroke();ctx.fillStyle='#c8ccd4';ctx.fillRect(-2,-2,4,4);ctx.restore()}
  else if(p.k==='rose'){const yy=y-p.h;R(x-p.dir*7,yy+3,10,1,'#2a7a3a');R(x-p.dir*3,yy+2,2,1,'#3a9a4a');R(x+p.dir*3-2,yy+1,4,4,'#d01a3a');R(x+p.dir*3-1,yy,2,1,'#ff4a6a');R(x+p.dir*3-1,yy+2,1,1,'#8a0a1a')}
  else if(p.k==='note'){const yy=y-p.h+Math.sin(p.t*.3)*3;R(x-3,yy+6,4,3,'#ffd23f');R(x,yy,1,8,'#ffd23f');R(x,yy,3,1,'#ffd23f');R(x+3,yy+1,1,2,'#ffd23f');R(x-2,yy+7,1,1,'#ffffff')}
  else if(p.k==='pizza'){const w=[14,10,4,10][Math.floor(p.t/3)%4],yy=y-p.h;R(x-w/2,yy,w,4,'#e8b860');R(x-w/2,yy,w,1,'#c8402a');if(w>6){R(x-3,yy+1,2,2,'#a02a1a');R(x+2,yy+2,2,1,'#a02a1a');R(x-1,yy+2,1,1,'#3a8a3a')}}
