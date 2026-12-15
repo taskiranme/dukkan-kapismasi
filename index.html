@@ -355,7 +355,7 @@ function drawF0(f,ox,oy,st,t,sc=1){
    else if(c.id==='yigit'){if(p>0){arm='cr';face='s'}}
    else if(c.id==='duru'){if(p>0){arm='hip';face='w';ln=1}}
    else if(c.id==='garson'&&a.d.book){arm='bk'}
-   else if(c.id==='kenan'&&a.d.dance){const k=a.t-a.d.su;if(p===1){const q=k%28,L=Math.floor(k/28)%2;arm=(q<18?'mk':'mo')+(L?'L':'R');leg='dn';ph=Math.floor(k/10)%2;yb=Math.floor(k/5)%2}else if(p===2)arm='pu'}
+   else if(c.id==='kenan'&&a.d.dance){const k=a.t-a.d.su;if(p===1){const q=k%18,L=Math.floor(k/18)%2;arm=(q<3?'mu':q<12?'mk':'mo')+(L?'L':'R');leg='dn';ph=Math.floor(k/9)%2;yb=Math.floor(k/5)%2}else if(p===2)arm='pu'}
    else if(c.rude){arm=p===0?'up':p===1?'pu':'hip';if(p===0)ln=-1}
    else if(c.id==='gulin'){arm=p===0?'gu':p===1?'gs':'id'}
    else if(c.id==='firat'){arm=p===0?'tw':'id'}
@@ -403,6 +403,7 @@ function drawF0(f,ox,oy,st,t,sc=1){
   const Q=(px,py,w,h,col)=>{const qx=px+ln*2,qy=py+yb*2,x=d>0?ox+qx*k:ox-(qx+w)*k;R(x,oy+qy*k,w*k,h*k,col)};
   if(face==='m'){Q(-3,-52,12,15,'#2c3a30');Q(-3,-52,12,1,'#46584a');Q(0,-47,8,3,'#1a1a1a');Q(1,-46,6,1,G.tk%6<3?'#7dffb0':'#3fae5a');Q(-4,-47,2,4,'#46584a')}}
  // ön kol
+ const KA=(col,fr,m)=>{const o=fr?0:-2;B(o,-16,2,4,col);if(m===0){B(o+1,-13,4,2,col);B(o+4.5,-16.5,3,4,'#2a1810');B(o+5,-16,2,3,sk);B(o+5.5,-17,1,1,sk)}else if(m===1){B(o+1,-17,2,5,col);B(o+1.5,-19.5,3,3,'#2a1810');B(o+2,-19,2,2,sk)}else{B(o+1,-19,2,7,col);B(o+.5,-21.5,4,3,'#2a1810');B(o+1,-21,3,2,sk);B(o+3,-21,1,1,'#f4c8a8')}};
  const HK=(x,y)=>{if(Math.floor(f.t/6)%2){B(x,y,1.5,1,'#e8446a');B(x,y+1,1.5,1,'#c8305a')}else{B(x+1,y-1.5,1,1,'#ff7aa8');B(x+2,y-2.5,1,1,'#ff7aa8')}};
  switch(arm){
   case'id':B(0,-16,2,4,sh);B(1,-13,3,2,c.fore?sk:sh);B(4,-14,2,2,sk);break;
@@ -417,10 +418,12 @@ function drawF0(f,ox,oy,st,t,sc=1){
   case'bk':B(1,-17,5,2,sh);B(5,-21,7,5,'#7a1e2a');B(6,-21,5,4,'#f4efe6');B(8,-21,1,4,'#c8c0b0');B(6,-19,2,1,'#9a8f80');B(9,-19,2,1,'#9a8f80');B(5,-17,2,2,sk);break;
   case'gu':B(2,-17,2,2,sh);B(4,-26,2,10,sh);B(4,-27,2,2,sk);P(5+ln,-35,1,8,'#3a3a40');P(4+ln,-37,3,2,'#141418');P(1+ln,-42,7,6,'#141418');P(0+ln,-41,9,3,'#141418');P(4+ln,-40,1,1,'#555560');P(3+ln,-38,3,1,'#c8a060');break;
   case'gs':B(1,-16,8,2,sh);B(9,-16,2,2,sk);P(10+ln,-17,10,1,'#3a3a40');P(19+ln,-20,4,6,'#141418');P(18+ln,-19,6,4,'#141418');P(20+ln,-14,2,2,'#c8a060');break;
-  case'mkR':B(-7,-17,4,2,sd);B(-9.5,-20.5,3,4,'#2a1810');B(-9,-20,2,3,sk);B(0,-16,2,2,sh);B(1,-19,2,4,sh);B(.5,-21.5,4,3,'#2a1810');B(1,-21,3,2,sk);B(3,-21,1,1,'#f4c8a8');HK(4.5,-20.5);break;
-  case'moR':B(-7,-17,4,2,sd);B(-9.5,-20.5,3,4,'#2a1810');B(-9,-20,2,3,sk);B(1,-17,6,2,sh);B(6.5,-20.5,3,4,'#2a1810');B(7,-20,2,3,sk);B(7.5,-21,1,1,sk);break;
-  case'mkL':B(1,-16,6,2,sh);B(6.5,-19.5,3,4,'#2a1810');B(7,-19,2,3,sk);B(-2,-16,2,2,sd);B(-1,-19,2,4,sd);B(-1.5,-21.5,4,3,'#2a1810');B(-1,-21,3,2,sk);B(1,-21,1,1,'#f4c8a8');HK(2.5,-20.5);break;
-  case'moL':B(1,-16,4,2,sh);B(4,-14,2,2,sk);B(-1,-17,7,2,sd);B(5.5,-20.5,3,4,'#2a1810');B(6,-20,2,3,sk);B(6.5,-21,1,1,sk);break;
+  case'muR':KA(sh,1,0);KA(sd,0,1);break;
+  case'mkR':KA(sh,1,2);KA(sd,0,0);HK(4.5,-20.5);break;
+  case'moR':KA(sh,1,0);KA(sd,0,0);break;
+  case'muL':KA(sh,1,0);KA(sd,0,1);break;
+  case'mkL':KA(sh,1,0);KA(sd,0,2);HK(2.5,-20.5);break;
+  case'moL':KA(sh,1,0);KA(sd,0,0);break;
   case'tw':B(0,-16,2,3,sh);B(2,-19,2,4,sh);B(3,-20,2,2,sk);if(Math.floor(f.t/4)%2)B(5,-21,1,1,'#ffffff');break;
   case'ph':B(1,-16,3,2,sh);B(3,-22,2,7,sh);B(3,-24,2,2,sk);B(4,-29,3,5,'#2a3a5a');B(4,-29,3,1,'#4a6a9a');if(f.atk&&f.atk.t>=f.atk.d.su&&f.atk.t<f.atk.d.su+4)B(5,-28,1,1,'#ffffff');break;
   case'wd':B(0,-16,2,2,sh);B(1,-16,7,2,sh);B(8,-16,2,2,sk);B(9,-18,4,3,'#3a3a40');B(9,-18,4,1,'#5a5a64');B(13,-17,3,1,'#c0a040');B(10,-15,1,4,'#202024');break;
@@ -495,7 +498,7 @@ const SP={
  firat:{n:'sp',su:26,ac:2,re:12,spawn:f=>{const o=G.f.find(q=>q!==f);[-18,18,0].forEach((off,i)=>{G.pr.push({k:'fan',own:f,x:o.x+off*1.6,y:0,vx:0,dir:1,w:26,h:40,dmg:3,life:72,home:o,off,tick:40,nocol:1,hit:0,hc:i*4,t:-i*6,v:i});fx(o.x+off*1.6,FL-20,'#ff9ad0')});sfx('sel')}},
  gulin:{n:'sp',su:20,ac:6,re:22,dmg:17,rx:0,rw:32,ry:6,rh:44,kb:4,hs:30,kd:1,shake:10,gtr:1,tick:(f,o,a)=>{if(a.t===a.d.su+1){for(let k=0;k<7;k++)G.fx.push({x:f.x+f.face*(14+k*3),y:FL-30-(k%3)*6,c:k%2?'#141418':'#c8a060',t:0});sfx('ko')}}},
  sg1:{n:'sp',su:12,ac:46,re:14,armor:1,tick:RUDE},sg2:{n:'sp',su:12,ac:46,re:14,armor:1,tick:RUDE},
- kenan:{n:'sp',su:6,ac:114,re:14,armor:1,dance:1,tick:(f,o,a)=>{const k=a.t-a.d.su;if(k===0)f.bub={s:'Brocuğuuum!',t:24};if(k>=0&&k%28===18&&k<112){f.bub={s:['Mmmwah!','Mamma mia!','Mmmwah!','Bellissimo!'][k/28|0],t:18};G.fx.push({x:f.x+f.face*6,y:FL-f.y-44,c:'heart',t:0});sfx('sel')}if(k===a.d.ac-1){proj(f,'kiss',3.4,30,12,10,16,110);sfx('sel')}}},
+ kenan:{n:'sp',su:6,ac:74,re:14,armor:1,dance:1,tick:(f,o,a)=>{const k=a.t-a.d.su;if(k===0)f.bub={s:'Brocuğuuum!',t:24};if(k>=0&&k%18===8&&k<72){f.bub={s:['Mmmwah!','Mamma mia!','Mmmwah!','Bellissimo!'][k/18|0],t:14};G.fx.push({x:f.x+f.face*6,y:FL-f.y-44,c:'heart',t:0});sfx('sel')}if(k===a.d.ac-1){proj(f,'kiss',3.4,30,12,10,16,110);sfx('sel')}}},
  asci:{n:'sp',su:16,ac:5,re:22,dmg:11,rx:4,rw:30,ry:0,rh:36,kb:5,hs:30,kd:1,shake:8,spawn:f=>proj(f,'wave',2.6,0,10,10,5,60)},
  garson:{n:'sp',su:22,ac:2,re:14,book:1,tick:(f,o,a)=>{if(a.t===2)f.bub={s:KR[(G.tk>>3)%KR.length],t:50}},spawn:f=>{const o=G.f.find(q=>q!==f);G.pr.push({k:'book',own:f,x:o.x,y:96,vx:0,dir:f.face,w:22,h:12,dmg:17,life:80,fall:4,kd:1,nocol:1,hit:0,t:0})}},
  yigit:{n:'sp',su:6,ac:40,re:10,flip:1,armor:1,spawn:f=>{const o=G.f.find(q=>q!==f);G.pr.push({k:'cloud',own:f,x:o.x,y:0,vx:0,dir:f.face,w:22,h:60,dmg:3,life:84,home:o,tick:16,nocol:1,hit:0,hc:0,t:0})}},
