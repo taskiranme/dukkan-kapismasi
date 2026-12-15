@@ -2,9 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dükkan Kapışması</title>
-<meta name="claude:search" content="A pixel art 2D fighting game played in the browser, in the spirit of classic arcade fighters like Street Fighter. Players pick one of four café and bar staff characters (barista, bartender, chef, waiter), each with a special move, and fight best-of-three rounds on a café stage against the computer or a second player on the same keyboard.">
+<meta name="claude:search" content="A pixel art 2D fighting game played in the browser, in the spirit of classic arcade fighters like Street Fighter. Players pick one of four café and bar staff characters (barista, bartender, chef, waiter), each with a special move, and fight best-of-three rounds on a café stage against the computer or a second player on the same keyboard or with on-screen touch controls on mobile.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -29,19 +29,39 @@ canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;back
 <div class="cab"><div class="bez"><canvas id="g" width="1280" height="720" aria-label="Oyun ekranı"></canvas></div></div>
 
 <style>
-.pad{display:none;max-width:1000px;margin:12px auto 0;padding:0 16px;justify-content:space-between;gap:12px;user-select:none;-webkit-user-select:none}
-@media (pointer:coarse){.pad{display:flex}}
-.pad>div{display:grid;gap:8px}
+.pad{display:none;flex-wrap:wrap;max-width:1000px;margin:12px auto 0;padding:0 16px;justify-content:space-between;align-items:flex-end;gap:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.turn{display:none;max-width:1000px;margin:10px auto 0;padding:0 16px;color:var(--mut);font-size:14px;text-align:center}
+@media (pointer:coarse){.pad{display:flex}.turn{display:block}}
+.pad>div{display:grid;gap:8px;touch-action:none}
 .mv{grid-template-columns:repeat(3,56px)}
-.ac{grid-template-columns:repeat(2,72px)}
-.pad button{height:56px;border:0;border-radius:10px;background:var(--edge);font-weight:700;font-size:14px;touch-action:none}
+.ac{grid-template-columns:repeat(2,70px)}
+.sys{order:-1;width:100%;display:flex!important;justify-content:center;gap:12px}
+.sys button{width:64px}
+.pad button{height:56px;border:0;border-radius:12px;background:var(--edge);font-weight:700;font-size:14px;touch-action:none;-webkit-tap-highlight-color:transparent}
+.pad .sys button{height:40px;font-size:16px}
 .pad button.on{background:var(--acc);color:#1a0f0c}
 .pad .sp{grid-column:span 2;background:var(--sup)}
+@media (pointer:coarse) and (orientation:landscape){
+ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+ header,.info,.turn{display:none!important}
+ .cab{max-width:none;padding:0;height:100dvh;display:flex;align-items:center;justify-content:center;background:#000}
+ .bez{border:0;border-radius:0;padding:0;box-shadow:none;background:#000}
+ canvas{width:auto;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0}
+ .pad{position:fixed;inset:0;max-width:none;margin:0;padding:12px max(14px,env(safe-area-inset-right)) 14px max(14px,env(safe-area-inset-left));pointer-events:none}
+ .pad>div{pointer-events:auto}
+ .pad button{background:rgba(58,36,28,.55);color:#f3e6cf;backdrop-filter:blur(2px)}
+ .pad .sp{background:rgba(47,107,87,.7)}
+ .pad button.on{background:rgba(255,90,54,.85);color:#1a0f0c}
+ .sys{position:fixed;top:10px;right:max(8px,env(safe-area-inset-right));width:auto;flex-direction:column;gap:8px}
+ .pad .sys button{height:40px;width:52px;background:rgba(0,0,0,.5)}
+}
 </style>
 <div class="pad" id="pad">
   <div class="mv"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">BLOK</button><button data-k="KeyD">▶</button></div>
+  <div class="sys"><button data-k="KeyP" aria-label="Duraklat">⏸</button><button data-k="Backspace" aria-label="Geri">↩</button></div>
   <div class="ac"><button data-k="KeyF">YUMRUK</button><button data-k="KeyG">TEKME</button><button data-k="KeyH" class="sp">ÖZEL</button></div>
 </div>
+<p class="turn">Daha rahat oynamak için telefonunu yan çevir.</p>
 
 <style>
 .info{max-width:1000px;margin:0 auto;padding:24px 16px 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px 32px}
@@ -368,9 +388,15 @@ const BLOCK=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Backspace']
 addEventListener('keydown',e=>{audioInit();if(BLOCK.includes(e.code)&&e.target.tagName!=='BUTTON')e.preventDefault();if(!e.repeat)prs.add(e.code);dn.add(e.code)});
 addEventListener('keyup',e=>dn.delete(e.code));
 addEventListener('blur',()=>dn.clear());
-for(const b of document.querySelectorAll('#pad button')){const k=b.dataset.k;
- b.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();dn.add(k);prs.add(k);b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}});
- const up=()=>{dn.delete(k);b.classList.remove('on')};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
+{const held=new Map();
+ const sync=()=>{const ks=new Set([...held.values()].filter(Boolean).map(b=>b.dataset.k));
+  for(const b of document.querySelectorAll('#pad button')){const k=b.dataset.k,on=ks.has(k);b.classList.toggle('on',on);if(!on)dn.delete(k)}};
+ const at=(e,g)=>{const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest('button[data-k]');return b&&g.contains(b)?b:null};
+ for(const g of document.querySelectorAll('#pad>div')){
+  g.addEventListener('pointerdown',e=>{const b=at(e,g);if(!b)return;e.preventDefault();audioInit();try{g.setPointerCapture(e.pointerId)}catch(_){}held.set(e.pointerId,b);dn.add(b.dataset.k);prs.add(b.dataset.k);sync()});
+  g.addEventListener('pointermove',e=>{if(!held.has(e.pointerId)||g.classList.contains('sys'))return;const b=at(e,g),o=held.get(e.pointerId);if(b===o)return;held.set(e.pointerId,b);if(b){dn.add(b.dataset.k);prs.add(b.dataset.k)}sync()});
+  const up=e=>{if(held.delete(e.pointerId))sync()};g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);g.addEventListener('lostpointercapture',up)}
+ addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#pad,canvas'))e.preventDefault()})}
 const KM=[{l:['KeyA'],r:['KeyD'],u:['KeyW'],g:['KeyS'],p:['KeyF'],k:['KeyG'],s:['KeyH']},
  {l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],g:['ArrowDown'],p:['KeyJ','Numpad1'],k:['KeyK','Numpad2'],s:['KeyL','Numpad3']}];
 const EDGE=['u','p','k','s'];
