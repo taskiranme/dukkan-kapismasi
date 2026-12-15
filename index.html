@@ -88,15 +88,17 @@ html.fs .pad .sys button{height:40px;width:52px;background:rgba(0,0,0,.5)}
 html.fs .pad{display:flex}
 @media (orientation:portrait){html.fs canvas{width:100vw;height:auto}}
 html.fs .fsb{background:rgba(255,90,54,.8)!important}
+.inb[hidden]{display:none!important}.inb.rdy{background:rgba(255,210,63,.85)!important}
 </style>
 <div class="pad" id="pad">
   <div class="joy" id="joy"><i class="jl">◀</i><i class="jr">▶</i><i class="ju">▲</i><i class="jd">BLOK</i><div class="knob"></div></div>
-  <div class="sys"><button type="button" class="fsb" id="fsb" aria-label="Tam ekran">⛶</button><button data-k="KeyP" aria-label="Duraklat">⏸</button><button data-k="Backspace" aria-label="Geri">↩</button></div>
+  <div class="sys"><button type="button" class="fsb" id="fsb" aria-label="Tam ekran">⛶</button><button type="button" class="inb" id="inb" aria-label="Uygulama olarak yükle" hidden>📲</button><button data-k="KeyP" aria-label="Duraklat">⏸</button><button data-k="Backspace" aria-label="Geri">↩</button></div>
   <div class="ac"><button data-k="KeyH" class="sp" id="bU1">ULTİ 1</button><button data-k="KeyT" class="sp sp2" id="bU2">ULTİ 2</button><button data-k="KeyF">YUMRUK</button><button data-k="KeyG">TEKME</button></div>
 </div>
-<div class="ios" id="ios" hidden><div><b>iPhone'da tam ekran</b>
+<div class="ios" id="ios" hidden><div><b id="iosT">iPhone'da tam ekran</b>
 <p id="iosIn">Bu ekran başka bir uygulamanın içinde açık. Önce oyunu Safari'de aç:<br><span class="u">taskiranme.github.io/dukkan-kapismasi</span></p>
 <ol><li>Safari'nin altındaki <b>Paylaş</b> butonuna dokun (yukarı oklu kare).</li><li>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'yi seç, sonra <b>Ekle</b>'ye bas.</li><li>Ana ekrandaki <b>Dükkan</b> ikonundan aç. Oyun adres çubuğu olmadan, tam ekran açılır.</li></ol>
+<p id="andIn" hidden><b>Android:</b> Chrome'da sağ üstteki <b>⋮</b> menüsüne dokun, <b>Ana ekrana ekle</b> veya <b>Uygulamayı yükle</b>'yi seç.</p>
 <button type="button" id="iosX">Tamam, şimdilik böyle oyna</button></div></div>
 <p class="turn">Daha rahat oynamak için telefonunu yan çevir.</p>
 
@@ -535,6 +537,14 @@ addEventListener('blur',()=>dn.clear());
  let framed=false;try{framed=window.top!==window}catch(_){framed=true}
  if(standalone)de.classList.add('fs');
  const ios=document.getElementById('ios');document.getElementById('iosIn').hidden=!framed;document.getElementById('iosX').addEventListener('click',()=>{ios.hidden=true});
+ const inb=document.getElementById('inb'),touch=matchMedia('(pointer:coarse)').matches;let bip=null;
+ const showHelp=()=>{document.getElementById('iosT').textContent='Uygulama gibi yükle';document.getElementById('andIn').hidden=iOS;ios.querySelector('ol').hidden=!iOS;ios.hidden=false};
+ if(!standalone&&touch)inb.hidden=false;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;if(!standalone)inb.hidden=false});
+ addEventListener('appinstalled',()=>{inb.hidden=true});
+ inb.addEventListener('click',async()=>{audioInit();if(bip){bip.prompt();try{await bip.userChoice}catch(_){}bip=null}else showHelp()});
+ if(!standalone&&touch&&!framed){let seen=0;try{seen=localStorage.getItem('dkInst')}catch(_){}if(!seen){try{localStorage.setItem('dkInst',1)}catch(_){}setTimeout(()=>{if(bip){inb.classList.add('rdy')}else showHelp()},1200)}}
+ if('serviceWorker' in navigator&&location.protocol==='https:'&&!framed)navigator.serviceWorker.register('sw.js').catch(()=>{});
  fsb.addEventListener('click',async()=>{audioInit();const on=!de.classList.contains('fs');de.classList.toggle('fs',on);
   if(on&&(iOS||framed)&&!standalone&&!(de.requestFullscreen&&!iOS&&!framed))ios.hidden=false;
   if(on){try{await (de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'})}catch(_){}try{await screen.orientation.lock('landscape')}catch(_){}scrollTo(0,0)}
