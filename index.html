@@ -440,7 +440,10 @@ function audioInit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
 const SF={hit:[190,55,'square',.13],block:[520,380,'triangle',.07],jump:[300,620,'square',.08],sp:[220,880,'sawtooth',.2],ko:[420,40,'sawtooth',.7],sel:[660,990,'square',.06],whiff:[900,300,'triangle',.05],round:[440,660,'square',.15]};
 function sfx(k){if(!AC||muted)return;try{const m=SF[k],t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=m[2];o.frequency.setValueAtTime(m[0],t);o.frequency.exponentialRampToValueAtTime(m[1],t+m[3]);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+m[3]);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+m[3]+.02)}catch(e){}}
 const muBtn=document.getElementById('mu');
-function toggleMute(){muted=!muted;muBtn.textContent='Ses: '+(muted?'kapalı':'açık')}
+const LS={barmen:1,barista:1,ozan:1,garson:1,yigit:1,firat:1};let song=null;
+function stopSong(){if(song){try{song.pause()}catch(e){}song=null}}
+function playSong(id){stopSong();if(!LS[id]||muted)return;try{song=new Audio('ses/'+id+'.mp3');song.volume=.9;const p=song.play();if(p&&p.catch)p.catch(()=>{})}catch(e){song=null}}
+function toggleMute(){muted=!muted;if(muted)stopSong();muBtn.textContent='Ses: '+(muted?'kapalı':'açık')}
 muBtn.addEventListener('click',()=>{audioInit();toggleMute()});
 
 /* ---------- girdi ---------- */
@@ -579,8 +582,8 @@ function cpuIn(f,o){
  return i;
 }
 
-function goSelect(){G.scr='select';G.ok=[false,false];G.wait=0;sfx('sel')}
-function startMatch(){G.f=[mk(G.cur[0]),mk(G.cur[1])];G.round=1;startRound();G.scr='fight';G.pause=false}
+function goSelect(){stopSong();G.scr='select';G.ok=[false,false];G.wait=0;sfx('sel')}
+function startMatch(){stopSong();G.f=[mk(G.cur[0]),mk(G.cur[1])];G.round=1;startRound();G.scr='fight';G.pause=false}
 function startRound(){
  G.f.forEach((f,i)=>Object.assign(f,{x:i?220:100,y:0,vx:0,vy:0,face:i?-1:1,hp:f.max,lag:f.max,en:30,st:'idle',atk:null,mind:0,frz:0,bub:null,stun:0,guard:false,call:null,ai:{t:0,hold:{}}}));
  G.pr=[];G.fx=[];G.rs='intro';G.rt=110;G.clock=3600;G.final=G.f[0].wins===1&&G.f[1].wins===1;
@@ -626,7 +629,7 @@ function selStep(){
 }
 function fightStep(){
  if(prs.has('KeyP'))G.pause=!G.pause;
- if(G.pause){if(any(['KeyQ','Backspace'])){G.pause=false;G.scr='title'}return}
+ if(G.pause){if(any(['KeyQ','Backspace'])){G.pause=false;stopSong();G.scr='title'}return}
  G.fx.forEach(e=>e.t++);G.fx=G.fx.filter(e=>e.t<(e.c==='heart'?24:12));
  if(G.stop>0){G.stop--;return}
  if(G.shake>0)G.shake--;
@@ -657,7 +660,7 @@ function fightStep(){
   G.rt--;
   if(G.rt===100&&G.rw>=0){const w=G.f[G.rw];if(w.st!=='ko')Object.assign(w,{atk:null,stun:0,st:'win',vx:0})}
   if(G.rt<=0){const w=G.f.findIndex(f=>f.wins>=2);
-   if(w>=0){G.scr='result';G.win={c:G.f[w].c,face:1,y:0,atk:null,t:0,p:w};G.unl='';
+   if(w>=0){G.scr='result';G.win={c:G.f[w].c,face:1,y:0,atk:null,t:0,p:w,lc:G.f[1-w].c};G.unl='';playSong(G.f[1-w].c.id);
     if(G.mode===1&&w===0&&WINS<LOCK.length){G.unl=LOCK[WINS];WINS++;try{localStorage.setItem('dk-wins',WINS)}catch(e){}rosterHTML()}}else{G.round++;startRound()}}
  }
 }
@@ -774,6 +777,7 @@ function drawResult(){
  T(w.c.name,W/2+1.5,37.5,24,'#7a1f2b','center',null);T(w.c.name,W/2,36,24,'#ffd23f','center','#000');
  shadow(W/2,0);drawF(w,W/2,156,'win',w.t,1.3);
  T(G.f[0].wins+' - '+G.f[1].wins,W/2,54,10,'#f3e6cf');
+ if(song&&w.lc){const n=(w.t>>4)%2;T('♪ '+w.lc.name+' İÇİN ÖZEL ŞARKI ♪',W/2,162,7,n?'#ff9ab8':'#ffd23f')}
  if(G.unl){R(W/2-80,63,160,13,'#2f6b57');T('KİLİT AÇILDI: '+G.unl.toLocaleUpperCase('tr'),W/2,69.5,7,'#f3e6cf')}
  T('ENTER / dokun: rövanş  ·  ⌫: karakter seç',W/2,172,6.5,'#f3e6cf');
 }
