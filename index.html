@@ -153,9 +153,7 @@ const CH=[
  {id:'irmak',fem:1,name:'IRMAK',full:'Irmak',tag:'Salon Kaptanı · çok yönlü',skin:'#f2cdb8',hair:'#dcae62',hs:'longc',eye:'#7a9aa8',lip:'#c47a74',lash:1,neck:'#c8c8d4',style:'tank',shirt:'#f2efe6',apron:'#f2efe6',fore:1,pants:'#2b3040',shoe:'#e8e8e8',bgc:'#8a4a5a',speed:1.3,power:.95,hp:98,sp:'BEZDİRME',spd:'Dondurur, önünde arkasında belirip konuşur'},
  {id:'firat',name:'FIRAT',full:'Fırat',tag:'Salon Kaptanı · hızlı ve sinsi',skin:'#e6be9c',hair:'#1e1612',beardc:'#2a1e18',hs:'fade',mus2:1,eye:'#3a2a20',style:'sweater',shirt:'#18181c',apron:'#18181c',pants:'#22242c',shoe:'#e8e8e8',bgc:'#6a2030',speed:1.35,power:.95,hp:96,sp:'ÇAPKIN',spd:'Bıyığını burar, hayranları belirip rakibe saldırır'},
  {id:'gulin',fem:1,name:'GÜLİN',full:'Gülin',tag:'Staff · rock ruhlu',skin:'#f2d2bf',hair:'#1c1412',hs:'gbob',eye:'#3a2418',lip:'#b04a4e',lash:1,glasses:'#8a5426',ear:'#d8d8e0',stud:1,guitar:1,style:'turtle',shirt:'#141416',apron:'#141416',pants:'#1c1c22',shoe:'#0a0a0a',bgc:'#3a3a5a',speed:1.15,power:1.1,hp:100,sp:'GİTAR PARÇALAMA',spd:'Sırtındaki gitarı rakibinin kafasında parçalar'},
- {id:'sg1',fem:1,name:'STUPID GIRL 1',sn:'GIRL 1',full:'Stupid Girl 1',tag:'Guest · rude',skin:'#f6d6c4',hair:'#b8402a',hs:'wavy',eye:'#4a7a5a',lip:'#d04a5a',lash:1,wing:1,style:'tee',shirt:'#141416',apron:'#141416',pants:'#141416',shoe:'#0a0a0a',bx:1.16,by:.97,bgc:'#6a2a4a',speed:1.2,power:1,hp:96,sp:'RUDENESS',spd:'Throws rude words in your face',rude:['EW!','WHATEVER!','BYE, LOSER!'],rq:'Ew. Who invited you?'},
- {id:'sg2',fem:1,name:'STUPID GIRL 2',sn:'GIRL 2',full:'Stupid Girl 2',tag:'Guest · rude',skin:'#f4d0b8',hair:'#a8845a',hs:'long',eye:'#5a8ab0',lip:'#e06a9a',lash:1,style:'crop',shirt:'#141416',apron:'#141416',fore:1,by:1.1,pants:'#e8e4f0',shoe:'#ff8ac0',bgc:'#3a4a7a',speed:1.25,power:1,hp:96,sp:'RUDENESS',spd:'Rolls her eyes and roasts you',rude:['UGH!','TALK TO THE HAND!','WHO ARE YOU?'],rq:'Like... seriously?'},
- {id:'kenan',name:'KENAN',full:'Kenan',tag:'Staff · tatlı dilli',skin:'#e6bc98',hair:'#16100e',beardc:'#3a2a22',hs:'fade',eye:'#3a2418',thick:1,smirk:1,style:'coat',shirt:'#1c1c20',apron:'#f4f2ec',pants:'#26262c',shoe:'#0c0c0e',wide:4,bgc:'#5a5a3a',speed:1.2,power:1,hp:100,sp:'BROCUĞUM',spd:'Ellerini öpüp dans eder, sonunda öpücük fırlatır'},
+   {id:'kenan',name:'KENAN',full:'Kenan',tag:'Staff · tatlı dilli',skin:'#e6bc98',hair:'#16100e',beardc:'#3a2a22',hs:'fade',eye:'#3a2418',thick:1,smirk:1,style:'coat',shirt:'#1c1c20',apron:'#f4f2ec',pants:'#26262c',shoe:'#0c0c0e',wide:4,bgc:'#5a5a3a',speed:1.2,power:1,hp:100,sp:'BROCUĞUM',spd:'Ellerini öpüp dans eder, sonunda öpücük fırlatır'},
  {id:'asci',name:'HİKMET',full:'Hikmet',tag:'Mutfak Şefi · yavaş ama ağır',skin:'#e0b08a',hair:'#6e6a66',hs:'slick',goatee:1,beardc:'#2a2220',smile:1,thick:1,style:'chef',shirt:'#f4f4f0',apron:'#c8c8c0',pants:'#2a2a30',shoe:'#1a1a1a',bgc:'#8a5a2a',speed:.95,power:1.3,hp:115,sp:'TAVA DARBESİ',spd:'Yeri döver, şok dalgası yollar'}
 ];
 const LOCK=['Kadir','Burak','Yağız','Deniz','Tuğser · BOSS','Argun · BOSS'];
@@ -356,7 +354,6 @@ function drawF0(f,ox,oy,st,t,sc=1){
    else if(c.id==='duru'){if(p>0){arm='hip';face='w';ln=1}}
    else if(c.id==='garson'&&a.d.book){arm='bk'}
    else if(c.id==='kenan'&&a.d.dance){const k=a.t-a.d.su;if(p===1){const q=k%18,L=Math.floor(k/18)%2;arm=(q<3?'mu':q<12?'mk':'mo')+(L?'L':'R');leg='dn';ph=Math.floor(k/9)%2;yb=Math.floor(k/5)%2}else if(p===2)arm='pu'}
-   else if(c.rude){arm=p===0?'up':p===1?'pu':'hip';if(p===0)ln=-1}
    else if(c.id==='gulin'){arm=p===0?'gu':p===1?'gs':'id'}
    else if(c.id==='firat'){arm=p===0?'tw':'id'}
    else if(c.id==='irmak')arm='hip';
@@ -499,7 +496,6 @@ const SP={
    fx(f.x,FL-30,'#ffc4ec');o.hp=Math.max(1,o.hp-Math.round(3*f.c.power));o.en=Math.max(0,o.en-4);f.bub={s:BZ[n%BZ.length],t:16};sfx('sel')}}},
  firat:{n:'sp',su:26,ac:2,re:12,spawn:f=>{const o=G.f.find(q=>q!==f);[-18,18,0].forEach((off,i)=>{G.pr.push({k:'fan',own:f,x:o.x+off*1.6,y:0,vx:0,dir:1,w:26,h:40,dmg:3,life:72,home:o,off,tick:40,nocol:1,hit:0,hc:i*4,t:-i*6,v:i});fx(o.x+off*1.6,FL-20,'#ff9ad0')});sfx('sel')}},
  gulin:{n:'sp',su:20,ac:6,re:22,dmg:17,rx:0,rw:32,ry:6,rh:44,kb:4,hs:30,kd:1,shake:10,gtr:1,tick:(f,o,a)=>{if(a.t===a.d.su+1){for(let k=0;k<7;k++)G.fx.push({x:f.x+f.face*(14+k*3),y:FL-30-(k%3)*6,c:k%2?'#141418':'#c8a060',t:0});sfx('ko')}}},
- sg1:{n:'sp',su:12,ac:46,re:14,armor:1,tick:RUDE},sg2:{n:'sp',su:12,ac:46,re:14,armor:1,tick:RUDE},
  kenan:{n:'sp',su:6,ac:74,re:14,armor:1,dance:1,tick:(f,o,a)=>{const k=a.t-a.d.su;if(k===0)f.bub={s:'Brocuğuuum!',t:24};if(k>=0&&k%18===8&&k<72){f.bub={s:['Mmmwah!','Mamma mia!','Mmmwah!','Bellissimo!'][k/18|0],t:14};G.fx.push({x:f.x+f.face*6,y:FL-f.y-44,c:'heart',t:0});sfx('sel')}if(k===a.d.ac-1){proj(f,'kiss',3.4,30,12,10,16,110);sfx('sel')}}},
  asci:{n:'sp',su:16,ac:5,re:22,dmg:11,rx:4,rw:30,ry:0,rh:36,kb:5,hs:30,kd:1,shake:8,spawn:f=>proj(f,'wave',2.6,0,10,10,5,60)},
  garson:{n:'sp',su:22,ac:2,re:14,book:1,tick:(f,o,a)=>{if(a.t===2)f.bub={s:KR[(G.tk>>3)%KR.length],t:50}},spawn:f=>{const o=G.f.find(q=>q!==f);G.pr.push({k:'book',own:f,x:o.x,y:96,vx:0,dir:f.face,w:22,h:12,dmg:17,life:80,fall:4,kd:1,nocol:1,hit:0,t:0})}},
@@ -512,8 +508,6 @@ const G={scr:'title',mode:1,tk:0,cur:[0,1],ok:[false,false],wait:0,f:[],pr:[],fx
  demo:[0,1,2,3].map((i,k)=>({c:CH[i],face:k<2?1:-1,y:0,atk:null,t:k*7,x:[38,82,238,282][k]}))};
 const mk=i=>({c:CH[i],max:CH[i].hp,wins:0,t:0});
 function proj(f,k,vx,y,w,h,dmg,life,boom){G.pr.push({k,own:f,x:f.x+f.face*14,y,vx:vx*f.face,dir:f.face,w,h,dmg,life,boom,ret:0,hit:0,t:0})}
-function RUDE(f,o,a){const k=a.t-a.d.su,c=f.c;if(a.t===2){f.bub={s:c.rq,t:30};sfx('sel')}
- if(k>=0&&k%15===0&&k<45){const j=k/15;proj(f,'word',2.6+j*.3,26+j*6,22,12,5.6,120);const p=G.pr[G.pr.length-1];p.s=c.rude[j];p.nocol=1;sfx('block')}}
 function fx(x,y,c){G.fx.push({x,y,c,t:0})}
 function startAtk(f,d){f.atk={d,t:0,cd:0};f.st='atk';if(!d.air)f.vx=0}
 function trySp(f){
