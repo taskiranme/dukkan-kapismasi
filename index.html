@@ -680,13 +680,16 @@ function step(){
  else if(G.scr==='result'){G.win.t++;if(any(OK))startMatch();else if(prs.has('Backspace'))goSelect()}
  prs.clear();
 }
-const NC=CH.length,CW=Math.min(58,(W-14-(NC-1)*6)/NC),CX=i=>(W-(NC*CW+(NC-1)*6))/2+i*(CW+6);
+const NC=CH.length,COLS=Math.ceil(NC/2),CW=34,CHH=42,CX=i=>(W-(COLS*CW+(COLS-1)*8))/2+(i%COLS)*(CW+8),CY=i=>20+Math.floor(i/COLS)*(CHH+4);
 function mv(p,d){G.cur[p]=(G.cur[p]+d+NC)%NC;sfx('sel')}
 function selStep(){
  G.demo.forEach(d=>d.t++);
  if(G.wait){if(--G.wait===0)startMatch();return}
  if(prs.has('Backspace')){if(G.ok[0]||G.ok[1])G.ok=[false,false];else G.scr='title';return}
  const one=G.mode===1;
+ if(!G.ok[0]){if(any(one?['KeyW','ArrowUp']:['KeyW']))mv(0,-COLS);if(any(one?['KeyS','ArrowDown']:['KeyS']))mv(0,COLS)}
+ else if(!G.ok[1]){if(any(one?['KeyW','ArrowUp']:['ArrowUp']))mv(1,-COLS);if(any(one?['KeyS','ArrowDown']:['ArrowDown']))mv(1,COLS)}
+ if(!one&&!G.ok[0]&&!G.ok[1]){if(any(['ArrowUp']))mv(1,-COLS);if(any(['ArrowDown']))mv(1,COLS)}
  if(!G.ok[0]){
   if(any(one?['KeyA','ArrowLeft']:['KeyA']))mv(0,-1);
   if(any(one?['KeyD','ArrowRight']:['KeyD']))mv(0,1);
@@ -842,14 +845,14 @@ function drawSelect(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.8)');
  T('KARAKTERİNİ SEÇ',W/2,12,11,'#ffd23f');
  T((LOCK.length-WINS)+' kilitli',W-8,12,6,'#c9b49a','right');
- CH.forEach((c,i)=>{const x=CX(i),y=24;
-  R(x,y,CW,80,'#2a1712');R(x,y+66,CW,14,'#1c0f0c');
-  const d={t:G.tk+i*9},sel0=G.cur[0]===i,sel1=G.mode===2&&G.cur[1]===i,cpu=G.mode===1&&G.ok[0]&&G.cur[1]===i;
-  const win=(sel0&&G.ok[0])||((sel1||cpu)&&G.ok[1]);
-  drawF({c,face:1,y:0,atk:null},x+CW/2-2,y+64,win?'win':'idle',d.t);
-  T(c.sn||c.name,x+CW/2,y+73,6.5,'#f3e6cf');
-  if(sel0){frame(x-2,y-2,CW+4,84,'#ff5a36',2);T('1P',x+7,y+6,6,'#ff5a36','center')}
-  if(sel1||cpu){frame(x,y,CW,80,'#4fd1ff',2);T(cpu?'CPU':'2P',x+CW-8,y+6,6,'#4fd1ff','center')}
+ CH.forEach((c,i)=>{const x=CX(i),y=CY(i);
+  const sel0=G.cur[0]===i,sel1=G.mode===2&&G.cur[1]===i,cpu=G.mode===1&&G.ok[0]&&G.cur[1]===i,on=sel0||sel1||cpu;
+  R(x,y,CW,CHH,'#120a08');drawP(c,(sel0&&G.ok[0])||((sel1||cpu)&&G.ok[1])?'h':'n',x+1,y+1,1,1);
+  if(!on){ctx.globalAlpha=.35;R(x,y,CW,CHH,'#120a08');ctx.globalAlpha=1}
+  R(x,y+CHH-8,CW,8,'rgba(10,5,4,.85)');T(c.sn||c.name,x+CW/2,y+CHH-4,5.5,on?'#ffd23f':'#f3e6cf');
+  frame(x,y,CW,CHH,'#3a241c',1);
+  if(sel0){frame(x-2,y-2,CW+4,CHH+4,'#ff5a36',2);R(x-2,y-2,10,7,'#ff5a36');T('1P',x+3,y+1.5,5,'#1a0f0c','center',null)}
+  if(sel1||cpu){frame(x-1,y-1,CW+2,CHH+2,'#4fd1ff',2);R(x+CW-13,y-1,14,7,'#4fd1ff');T(cpu?'CPU':'2P',x+CW-6,y+2.5,5,'#1a0f0c','center',null)}
  });
  for(let p=0;p<2;p++){const x=p?165:10,y=110;R(x,y,145,58,'#1c0f0c');
   if(p===1&&G.mode===1&&!G.ok[0]){T('Sonra rakibini seçeceksin',x+72,y+29,6.5,'#c9b49a');continue}
@@ -887,8 +890,8 @@ cv.addEventListener('pointerdown',e=>{
  audioInit();const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
  if(G.scr==='title'){if(y>92&&y<108)G.mode=1;else if(y>=108&&y<124)G.mode=2;goSelect()}
  else if(G.scr==='select'){
-  if(G.wait)return;const i=CH.findIndex((_,k)=>x>=CX(k)&&x<=CX(k)+CW);
-  if(y<24||y>104||i<0)return;
+  if(G.wait)return;const i=CH.findIndex((_,k)=>x>=CX(k)&&x<=CX(k)+CW&&y>=CY(k)&&y<=CY(k)+CHH);
+  if(i<0)return;
   const p=G.ok[0]?1:0;
   if(G.cur[p]===i){prs.add(p?'KeyJ':'KeyF')}else{G.cur[p]=i;sfx('sel')}
  }
