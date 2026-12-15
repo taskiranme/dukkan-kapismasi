@@ -153,8 +153,8 @@ const CH=[
  {id:'irmak',fem:1,name:'IRMAK',full:'Irmak',tag:'Salon Kaptanı · çok yönlü',skin:'#f2cdb8',hair:'#dcae62',hs:'longc',eye:'#7a9aa8',lip:'#c47a74',lash:1,neck:'#c8c8d4',style:'tank',shirt:'#f2efe6',apron:'#f2efe6',fore:1,pants:'#2b3040',shoe:'#e8e8e8',bgc:'#8a4a5a',speed:1.3,power:.95,hp:98,sp:'BEZDİRME',spd:'Dondurur, önünde arkasında belirip konuşur'},
  {id:'firat',name:'FIRAT',full:'Fırat',tag:'Salon Kaptanı · hızlı ve sinsi',skin:'#e6be9c',hair:'#1e1612',beardc:'#2a1e18',hs:'fade',mus2:1,eye:'#3a2a20',style:'sweater',shirt:'#18181c',apron:'#18181c',pants:'#22242c',shoe:'#e8e8e8',bgc:'#6a2030',speed:1.35,power:.95,hp:96,sp:'ÇAPKIN',spd:'Bıyığını burar, hayranları belirip rakibe saldırır'},
  {id:'gulin',fem:1,name:'GÜLİN',full:'Gülin',tag:'Staff · rock ruhlu',skin:'#f2d2bf',hair:'#1c1412',hs:'gbob',eye:'#3a2418',lip:'#b04a4e',lash:1,glasses:'#8a5426',ear:'#d8d8e0',stud:1,guitar:1,style:'turtle',shirt:'#141416',apron:'#141416',pants:'#1c1c22',shoe:'#0a0a0a',bgc:'#3a3a5a',speed:1.15,power:1.1,hp:100,sp:'GİTAR PARÇALAMA',spd:'Sırtındaki gitarı rakibinin kafasında parçalar'},
- {id:'sg1',fem:1,name:'STUPID GIRL 1',sn:'GIRL 1',full:'Stupid Girl 1',tag:'Guest · rude',skin:'#f6d6c4',hair:'#b8402a',hs:'wavy',eye:'#4a7a5a',lip:'#d04a5a',lash:1,wing:1,neck:'#e0c060',style:'tank',shirt:'#e86aa0',apron:'#e86aa0',fore:1,pants:'#2a2a3a',shoe:'#f0f0f0',bgc:'#6a2a4a',speed:1.2,power:1,hp:96,sp:'RUDENESS',spd:'Throws rude words in your face',rude:['EW!','WHATEVER!','BYE, LOSER!'],rq:'Ew. Who invited you?'},
- {id:'sg2',fem:1,name:'STUPID GIRL 2',sn:'GIRL 2',full:'Stupid Girl 2',tag:'Guest · rude',skin:'#f4d0b8',hair:'#f0d27a',hs:'pony',bow:'#ff6ab0',eye:'#5a8ab0',lip:'#e06a9a',lash:1,style:'tee',shirt:'#8ac8f0',apron:'#8ac8f0',fore:1,pants:'#e8e4f0',shoe:'#ff8ac0',bgc:'#3a4a7a',speed:1.25,power:1,hp:96,sp:'RUDENESS',spd:'Rolls her eyes and roasts you',rude:['UGH!','TALK TO THE HAND!','WHO ARE YOU?'],rq:'Like... seriously?'},
+ {id:'sg1',fem:1,name:'STUPID GIRL 1',sn:'GIRL 1',full:'Stupid Girl 1',tag:'Guest · rude',skin:'#f6d6c4',hair:'#b8402a',hs:'wavy',eye:'#4a7a5a',lip:'#d04a5a',lash:1,wing:1,style:'tee',shirt:'#141416',apron:'#141416',pants:'#141416',shoe:'#0a0a0a',bx:1.16,by:.97,bgc:'#6a2a4a',speed:1.2,power:1,hp:96,sp:'RUDENESS',spd:'Throws rude words in your face',rude:['EW!','WHATEVER!','BYE, LOSER!'],rq:'Ew. Who invited you?'},
+ {id:'sg2',fem:1,name:'STUPID GIRL 2',sn:'GIRL 2',full:'Stupid Girl 2',tag:'Guest · rude',skin:'#f4d0b8',hair:'#a8845a',hs:'pony',bow:'#ff6ab0',eye:'#5a8ab0',lip:'#e06a9a',lash:1,style:'crop',shirt:'#8ac8f0',apron:'#8ac8f0',fore:1,by:1.1,pants:'#e8e4f0',shoe:'#ff8ac0',bgc:'#3a4a7a',speed:1.25,power:1,hp:96,sp:'RUDENESS',spd:'Rolls her eyes and roasts you',rude:['UGH!','TALK TO THE HAND!','WHO ARE YOU?'],rq:'Like... seriously?'},
  {id:'kenan',name:'KENAN',full:'Kenan',tag:'Staff · tatlı dilli',skin:'#e6bc98',hair:'#16100e',beardc:'#3a2a22',hs:'fade',eye:'#3a2418',thick:1,smirk:1,style:'coat',shirt:'#b8915e',apron:'#f4f2ec',pants:'#141416',wide:1,shoe:'#1a1a1a',bgc:'#5a5a3a',speed:1.2,power:1,hp:100,sp:'BROCUĞUM',spd:'Ellerini öpüp dans eder, sonunda öpücük fırlatır'},
  {id:'asci',name:'HİKMET',full:'Hikmet',tag:'Mutfak Şefi · yavaş ama ağır',skin:'#e0b08a',hair:'#6e6a66',hs:'slick',goatee:1,beardc:'#2a2220',smile:1,thick:1,style:'chef',shirt:'#f4f4f0',apron:'#c8c8c0',pants:'#2a2a30',shoe:'#1a1a1a',bgc:'#8a5a2a',speed:.95,power:1.3,hp:115,sp:'TAVA DARBESİ',spd:'Yeri döver, şok dalgası yollar'}
 ];
@@ -332,7 +332,8 @@ function buildBg(){
 buildBg();if(document.fonts)document.fonts.load('700 10px "Pixelify Sans"').then(buildBg).catch(()=>{});
 
 /* ---------- karakter çizimi (kalın piksel) ---------- */
-function drawF(f,ox,oy,st,t,sc=1){
+function drawF(f,ox,oy,st,t,sc=1){const c=f.c;if(!c.bx&&!c.by)return drawF0(f,ox,oy,st,t,sc);ctx.save();ctx.translate(ox,oy);ctx.scale(c.bx||1,c.by||1);ctx.translate(-ox,-oy);drawF0(f,ox,oy,st,t,sc);ctx.restore()}
+function drawF0(f,ox,oy,st,t,sc=1){
  const c=f.c,U=Math.round(2*sc),fl=f.atk&&f.atk.d.flip&&f.atk.t>=f.atk.d.su?-1:1,d=f.face*fl;
  const sk=c.skin,sh=c.shirt,sd=shade(c.shirt),hr=c.hair,pa=c.pants,so=c.shoe,HS={longc:'long',wavy:'long',curtain:'long'}[c.hs]||c.hs,bh=c.beardc||c.hair;
  const P=(gx,gy,w,h,col)=>{const x=d>0?ox+gx*U:ox-(gx+w)*U;R(x,oy+gy*U,w*U,h*U,col)};
@@ -388,6 +389,7 @@ function drawF(f,ox,oy,st,t,sc=1){
  if(c.style==='sweater'){B(-1,-17,3,1,'#2a2a30');B(1,-14,2,1,'#d0202c');B(1,-13,1,1,'#d0202c')}
  if(c.style==='tank'){B(-3,-17,6,1,sk);B(-3,-16,1,1,sk);B(2,-16,1,1,sk);B(0,-16,1,1,c.neck)}
  if(c.style==='blazer'){B(0,-17,2,7,'#08080a');B(-1,-17,1,3,'#3a3a44');B(2,-17,1,3,'#3a3a44');B(-3,-9,6,1,'#0a0a0c')}
+ if(c.style==='crop'){B(-3,-11,6,2,sk);B(-3,-11,6,1,shade(sk));B(0,-10,1,1,shade(sk))}
  if(c.style==='tee'&&c.sun)B(1,-14,1,1,'#f0c030');
  if(c.style==='turtle')B(-1,-17,3,1,'#2a2a32');
  if(c.style==='aviator'){B(-3,-17,6,2,c.collar);B(-3,-15,1,2,c.collar);B(-3,-9,6,1,'#0e0d10')}
