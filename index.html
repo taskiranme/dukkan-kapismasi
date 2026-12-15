@@ -144,25 +144,26 @@ const shade=(h,k=.7)=>{const n=parseInt(h.slice(1),16),f=v=>Math.round(v*k);retu
 function frame(x,y,w,h,c,t){R(x,y,w,t,c);R(x,y+h-t,w,t,c);R(x,y,t,h,c);R(x+w-t,y,t,h,c)}
 
 const CH=[
- {id:'barmen',name:'ERDEM',full:'Erdem Taşkıran',tag:'Operasyon Müdürü · dengeli kombocu',skin:'#dca883',hair:'#2a1c16',beardc:'#4a3022',eye:'#6a7040',hs:'short',quiff:1,beard:1,thick:1,ear:'#d8d8e0',style:'blazer',shirt:'#18181c',apron:'#101014',pants:'#141418',shoe:'#0a0a0a',bgc:'#5a1e2a',speed:1.2,power:1,hp:100,sp:'KAYNAK MAKİNESİ',spd:'Maskeyi indirir, kıvılcım saçarak yakar'},
- {id:'barista',name:'YAĞMUR',full:'Yağmur Kapucu',tag:'Bar Şefi · hızlı ve çevik',skin:'#f2d3c0',hair:'#3a2620',hs:'longc',eye:'#5e6e62',lip:'#c98a86',blush:1,scarf:'#7d877c',style:'tee',shirt:'#26262c',apron:'#26262c',pants:'#2b2b33',shoe:'#1a1a1a',bgc:'#2f6b57',speed:1.45,power:.9,hp:95,sp:'ESPRESSO SHOT',spd:'Kaynar espresso fırlatır',long:1},
- {id:'ozan',name:'OZAN',full:'Ozan Hazım',tag:'Salon Şefi · ağır ve kararlı',skin:'#c99470',hair:'#1a1210',hs:'short',beard:1,thick:1,fore:1,style:'tee',shirt:'#ecebe6',apron:'#ecebe6',pants:'#2a2e38',shoe:'#1c1c1c',bgc:'#6a4a2a',speed:1.05,power:1.15,hp:108,sp:'REZERVASYON YOK!',spd:'Omuz atıp rakibini kapıya kadar savurur'},
- {id:'garson',name:'MELİKE',full:'Melike Gökçe Coşkun',tag:'Salon Şefi · uzun menzil',skin:'#efc3a4',hair:'#6e2e22',hs:'wavy',lash:1,wing:1,lip:'#c4687a',nose:'#d8d8e0',style:'aviator',collar:'#e6d3b8',shirt:'#1c1a1e',apron:'#1c1a1e',pants:'#1a1a1e',shoe:'#0a0a0a',bgc:'#7a2a3a',speed:1.25,power:.95,hp:100,sp:'TEPSİ BUMERANG',spd:'Tepsi gider, geri döner',long:1},
- {id:'yigit',name:'YİĞİT',full:'Yiğit Yurdakul',tag:'Bar Kaptanı · alıngan ama tehlikeli',skin:'#eec29c',hair:'#4a2e1e',hs:'curly',beard:1,beardc:'#8a6040',mus:1,eye:'#7a8a70',pout:1,fore:1,style:'tee',sun:1,shirt:'#4e3226',apron:'#4e3226',pants:'#2b2b33',shoe:'#1a1a1a',bgc:'#6a4a20',speed:1.2,power:1.05,hp:100,sp:'KÜSME',spd:'Arkasını döner, tepene kara bulut çöker'},
- {id:'duru',name:'DURU',full:'Duru Gül',tag:'Salon Kaptanı · alan kontrolü',skin:'#efc6aa',hair:'#2e1c16',hs:'curtain',lash:1,lip:'#b0383e',ear:'#d8d8e0',hoop:1,style:'turtle',shirt:'#141418',apron:'#141418',pants:'#141418',shoe:'#0a0a0a',bgc:'#3a2a4a',speed:1.15,power:1,hp:100,sp:'SALON BOMBASI',spd:'Arkasını döner, yeşil bir bulut salıverir'},
- {id:'asci',name:'HİKMET',full:'Hikmet Öksüzoğlu',tag:'Mutfak Şefi · yavaş ama ağır',skin:'#e0b08a',hair:'#6e6a66',hs:'slick',goatee:1,beardc:'#2a2220',smile:1,thick:1,style:'chef',shirt:'#f4f4f0',apron:'#c8c8c0',pants:'#2a2a30',shoe:'#1a1a1a',bgc:'#8a5a2a',speed:.95,power:1.3,hp:115,sp:'TAVA DARBESİ',spd:'Yeri döver, şok dalgası yollar'}
+ {id:'barmen',name:'ERDEM',full:'Erdem',tag:'Operasyon Müdürü · dengeli kombocu',skin:'#dca883',hair:'#2a1c16',beardc:'#4a3022',eye:'#6a7040',hs:'short',quiff:1,beard:1,thick:1,ear:'#d8d8e0',style:'blazer',shirt:'#18181c',apron:'#101014',pants:'#141418',shoe:'#0a0a0a',bgc:'#5a1e2a',speed:1.2,power:1,hp:100,sp:'KAYNAK MAKİNESİ',spd:'Maskeyi indirir, kıvılcım saçarak yakar'},
+ {id:'barista',fem:1,name:'YAĞMUR',full:'Yağmur',tag:'Bar Şefi · hızlı ve çevik',skin:'#f2d3c0',hair:'#3a2620',hs:'longc',eye:'#5e6e62',lip:'#c98a86',blush:1,scarf:'#7d877c',style:'tee',shirt:'#26262c',apron:'#26262c',pants:'#2b2b33',shoe:'#1a1a1a',bgc:'#2f6b57',speed:1.45,power:.9,hp:95,sp:'ESPRESSO SHOT',spd:'Kaynar espresso fırlatır',long:1},
+ {id:'ozan',name:'OZAN',full:'Ozan',tag:'Salon Şefi · ağır ve kararlı',skin:'#c99470',hair:'#1a1210',hs:'short',beard:1,thick:1,fore:1,style:'tee',shirt:'#ecebe6',apron:'#ecebe6',pants:'#2a2e38',shoe:'#1c1c1c',bgc:'#6a4a2a',speed:1.05,power:1.15,hp:108,sp:'REZERVASYON YOK!',spd:'Omuz atıp rakibini kapıya kadar savurur'},
+ {id:'garson',fem:1,name:'MELİKE',full:'Melike',tag:'Salon Şefi · uzun menzil',skin:'#efc3a4',hair:'#6e2e22',hs:'wavy',lash:1,wing:1,lip:'#c4687a',nose:'#d8d8e0',style:'aviator',collar:'#e6d3b8',shirt:'#1c1a1e',apron:'#1c1a1e',pants:'#1a1a1e',shoe:'#0a0a0a',bgc:'#7a2a3a',speed:1.25,power:.95,hp:100,sp:'TEPSİ BUMERANG',spd:'Tepsi gider, geri döner',long:1},
+ {id:'yigit',name:'YİĞİT',full:'Yiğit',tag:'Bar Kaptanı · alıngan ama tehlikeli',skin:'#eec29c',hair:'#4a2e1e',hs:'curly',beard:1,beardc:'#8a6040',mus:1,eye:'#7a8a70',pout:1,fore:1,style:'tee',sun:1,shirt:'#4e3226',apron:'#4e3226',pants:'#2b2b33',shoe:'#1a1a1a',bgc:'#6a4a20',speed:1.2,power:1.05,hp:100,sp:'KÜSME',spd:'Arkasını döner, tepene kara bulut çöker'},
+ {id:'duru',fem:1,name:'DURU',full:'Duru',tag:'Salon Kaptanı · alan kontrolü',skin:'#efc6aa',hair:'#2e1c16',hs:'curtain',lash:1,lip:'#b0383e',ear:'#d8d8e0',hoop:1,style:'turtle',shirt:'#141418',apron:'#141418',pants:'#141418',shoe:'#0a0a0a',bgc:'#3a2a4a',speed:1.15,power:1,hp:100,sp:'SALON BOMBASI',spd:'Arkasını döner, yeşil bir bulut salıverir'},
+ {id:'asci',name:'HİKMET',full:'Hikmet',tag:'Mutfak Şefi · yavaş ama ağır',skin:'#e0b08a',hair:'#6e6a66',hs:'slick',goatee:1,beardc:'#2a2220',smile:1,thick:1,style:'chef',shirt:'#f4f4f0',apron:'#c8c8c0',pants:'#2a2a30',shoe:'#1a1a1a',bgc:'#8a5a2a',speed:.95,power:1.3,hp:115,sp:'TAVA DARBESİ',spd:'Yeri döver, şok dalgası yollar'}
 ];
-const LOCK=['Kadir Barış','Ahmet Burak Öznur','Yağız Ali Arslanhan','Deniz Güven','Tuğser Türe · BOSS','Argun Türe · BOSS'];
+const LOCK=['Kadir','Ahmet Burak','Yağız Ali','Deniz','Tuğser · BOSS','Argun · BOSS'];
 /* ---------- 16-bit portreler ---------- */
 const PW=32,PH=40,PC={};
 function ramp(h){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,c=v=>Math.max(0,Math.min(255,Math.round(v))),s=(a,e,f)=>`rgb(${c(a)},${c(e)},${c(f)})`;
  return[s(r+(255-r)*.35,g+(255-g)*.3,b+(255-b)*.22),s(r,g,b),s(r*.82,g*.75,b*.74),s(r*.62,g*.5,b*.52),s(r*.4,g*.28,b*.32)]}
 const FSP=[[11,21],[9,23],[8,24],[7,25],[7,25],[7,25],[7,25],[7,25],[7,25],[7,25],[7,25],[7,25],[7,25],[7,25],[7,25],[8,25],[8,25],[9,24],[9,24],[10,23],[11,22],[12,21],[13,20],[14,19]];
-function buildP(c,ex){
+function buildP(c,ex,bare){
  const B=new Array(PW*PH).fill(null),S=(x,y,v)=>{if(x>=0&&y>=0&&x<PW&&y<PH&&v)B[y*PW+x]=v},Rc=(x,y,w,h,v)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)S(x+i,y+j,v)},G=(x,y)=>x>=0&&y>=0&&x<PW&&y<PH?B[y*PW+x]:null;
  const K=ramp(c.skin),Hr=ramp(c.hair),Bh=ramp(c.beardc||c.hair),Sh=ramp(c.shirt),Ap=ramp(c.apron||c.shirt),D='#1a0c0a',hs=c.hs;
- const face=(x,y)=>y>=7&&y<=30&&x>=FSP[y-7][0]&&x<=FSP[y-7][1];
- const bp=(x,y,t=1)=>{const v=(x+(y/3|0))%4;return Bh[Math.min(4,v===2?t+1:t)]};const hp=(x,y,t=1)=>{const v=(x*2+(y>>2))%5;return Hr[Math.min(4,v===0&&t<2&&y<14&&y%3?0:v===3?t+1:t)]};
+ const FS=c.fem?FSP.slice(0,15).concat([[8,25],[8,25],[9,25],[9,24],[10,24],[11,23],[12,22],[13,21],[15,19]]):FSP;
+ const face=(x,y)=>y>=7&&y<=30&&x>=FS[y-7][0]&&x<=FS[y-7][1];
+ const bp=(x,y,t=1)=>{const v=(x+(y/3|0))%4;return Bh[Math.min(4,v===2?t+1:t)]};const hp=c.fem?(x,y,t=1)=>Hr[Math.min(4,(y===5||y===6)&&x>=9&&x<=21&&t<2&&x%5!==2?0:y>11&&x%4===3?t+1:t)]:(x,y,t=1)=>{const v=(x*2+(y>>2))%5;return Hr[Math.min(4,v===0&&t<2&&y<14&&y%3?0:v===3?t+1:t)]};
  // arka saç
  if(hs==='longc'||hs==='curtain'){for(let y=8;y<40;y++)for(let x=3;x<=11;x++)S(x,y,hp(x,y,y>32||x<5?2:1));for(let y=9;y<40;y++)for(let x=24;x<=28;x++)S(x,y,hp(x,y,x>26?3:2))}
  if(hs==='wavy'){for(let y=7;y<40;y++){const w=((y>>2)%2);for(let x=1+w;x<=11;x++)S(x,y,hp(x+w,y,x<4?2:1))}for(let y=9;y<40;y++){const w=((y>>2)%2);for(let x=24;x<=29-w;x++)S(x,y,hp(x,y,x>27?3:2))}}
@@ -171,6 +172,7 @@ function buildP(c,ex){
  if(hs==='pony'){for(let y=9;y<29;y++){const a=1+Math.max(0,(y-21)>>1);for(let x=a;x<=6;x++)S(x,y,hp(x,y,x<3?2:1))}Rc(4,7,4,3,c.bow);S(5,7,'#ff8a7a')}
  // boyun ve omuzlar
  Rc(11,27,9,7,K[2]);Rc(17,27,3,7,K[3]);Rc(11,27,9,2,K[3]);
+ if(!bare){
  const SP=[[8,23],[5,26],[3,28],[1,30],[1,30],[1,30],[1,30],[1,30]];
  SP.forEach(([l,r],j)=>{const y=32+j;for(let x=l;x<=r;x++)S(x,y,Sh[x>=24||y>=38?2:x<=3?2:1])});
  Rc(8,36,1,4,Sh[3]);Rc(23,36,1,4,Sh[3]);Rc(5,33,6,1,Sh[0]);
@@ -188,21 +190,30 @@ function buildP(c,ex){
  if(st==='aviator'){for(let y=32;y<40;y++)Rc(1,y,PW-2,1,y>36?'#121114':'#1c1a1e');const cl=ramp(c.collar);for(let j=0;j<6;j++){Rc(3+j,32+j,5,1,cl[j%2?2:1]);Rc(24-j,32+j,5,1,cl[2])}Rc(4,32,3,1,cl[0]);Rc(12,34,7,6,'#1a1a1a');Rc(14,35,1,4,'#55545c')}
  if(c.scarf){const sc=ramp(c.scarf);for(let y=28;y<35;y++)for(let x=10;x<=20;x++)S(x,y,sc[(x*3+y*5)%7===0?0:(x+y)%4===0?2:x>17?2:1]);Rc(10,34,11,1,sc[3])}
  if(st==='captain'){[[12,32],[13,33],[14,34],[18,32],[17,33],[16,34]].forEach(([x,y])=>S(x,y,'#f4f4f0'));Rc(22,36,3,1,'#f0cf5a');Rc(22,37,3,1,'#b8902e');Rc(13,36,1,4,'#3a3a44')}
+ }
  // kulak
  Rc(6,16,3,7,K[2]);Rc(7,18,1,3,K[3]);S(6,16,K[1]);
  // yüz
- for(let y=7;y<=30;y++){const[l,r]=FSP[y-7];for(let x=l;x<=r;x++){let t=1;
+ for(let y=7;y<=30;y++){const[l,r]=FS[y-7];for(let x=l;x<=r;x++){let t=1;
+  if(c.fem){if(x>=r)t=2;if(y>=29&&(x<=l||x>=r-1))t=2;if(y>=9&&y<=12&&x>=13&&x<=18)t=0;if(x>=19&&x<=21&&y>=20&&y<=22)t=0;S(x,y,K[t]);continue}
   if(x>=r-1||x<=l)t=2;if(y>=28)t=2;if(x>=r&&y>=20)t=3;
   if(y>=9&&y<=12&&x>=12&&x<=18&&(x+y)%3)t=0;
   if(x>=8&&x<=10&&y>=14&&y<=21)t=2;if(y>=24&&y<=26&&x>=10&&x<=13)t=2;
   if(y>=17&&y<=18&&x>=11&&x<=17)t=2;S(x,y,K[t])}}
- S(19,21,K[0]);S(20,21,K[0]);S(19,22,K[0]);S(17,28,K[0]);S(18,28,K[0]);
+ if(!c.fem){S(19,21,K[0]);S(20,21,K[0]);S(19,22,K[0]);S(17,28,K[0]);S(18,28,K[0])}
  // burun
- for(let y=17;y<=21;y++)S(21,y,K[0]);for(let y=19;y<=23;y++)S(20,y,K[2]);
- Rc(21,22,3,2,K[1]);S(22,22,K[0]);S(21,24,K[4]);S(22,24,K[3]);S(23,24,K[2]);S(16,24,K[2]);S(15,25,K[2]);
+ if(c.fem){S(20,20,K[2]);S(20,21,K[2]);S(21,22,K[2]);S(21,23,K[3]);S(22,23,K[2]);S(21,18,K[0]);S(21,19,K[0])}
+ else{for(let y=17;y<=21;y++)S(21,y,K[0]);for(let y=19;y<=23;y++)S(20,y,K[2]);
+ Rc(21,22,3,2,K[1]);S(22,22,K[0]);S(21,24,K[4]);S(22,24,K[3]);S(23,24,K[2]);S(16,24,K[2]);S(15,25,K[2])}
  // gözler ve kaşlar
  const bc=ramp(c.brow||c.hair),IR='#2a1810';
  if(ex==='h'){S(12,17,D);S(13,18,D);S(14,18,D);S(15,18,D);S(16,19,D);Rc(13,17,3,1,K[3]);S(22,19,D);Rc(23,18,2,1,D);Rc(11,16,3,1,bc[3]);Rc(14,15,4,1,bc[3]);Rc(21,15,1,1,bc[3]);Rc(22,16,3,1,bc[3]);S(13,21,'#9a5a7a');S(14,21,'#b06a80')}
+ else if(c.fem){const E=c.eye||'#3a2418';
+  Rc(11,17,6,1,D);S(10,16,D);S(11,16,D);S(17,18,D);Rc(12,18,2,1,'#f6f1ea');Rc(14,18,2,2,E);S(14,18,'#ffffff');S(15,19,IR);S(12,19,'#ebe2d8');S(13,19,'#ebe2d8');S(16,18,E);Rc(12,20,4,1,K[2]);S(16,19,K[3]);
+  Rc(22,17,4,1,D);S(26,16,D);S(22,18,'#ece6dc');Rc(23,18,2,2,E);S(23,18,'#ffffff');S(24,19,IR);S(22,19,K[2]);
+  if(c.wing){S(9,15,D);S(27,15,D)}
+  S(10,15,bc[2]);Rc(11,14,4,1,bc[2]);S(15,14,bc[3]);S(16,15,bc[3]);Rc(22,14,3,1,bc[2]);S(25,15,bc[3]);
+  Rc(12,22,3,1,'#eba69c');S(23,22,'#eba69c')}
  else{Rc(12,17,5,1,D);Rc(12,18,2,1,'#f4efe6');Rc(14,18,2,2,c.eye||IR);S(15,18,'#d8d0c0');S(14,19,IR);S(13,19,'#d8d0c4');S(12,19,K[2]);S(16,18,K[3]);Rc(12,20,4,1,K[2]);
   Rc(22,17,3,1,D);S(22,18,'#e4ded2');Rc(23,18,2,2,c.eye||IR);S(24,19,IR);S(22,19,K[2]);
   if(c.lash){S(11,17,D);S(11,16,D);S(17,17,D);S(25,17,D)}if(c.wing){S(10,16,D);S(26,16,D);S(9,15,D)}
@@ -210,11 +221,11 @@ function buildP(c,ex){
   if(c.thick){Rc(11,14,4,1,bc[2]);Rc(12,15,5,1,bc[3]);Rc(22,16,3,1,bc[3])}}
  // ağız
  if(ex==='h'){Rc(15,25,7,3,D);Rc(16,26,5,1,'#f0e8dc');S(18,26,'#c8bfb0')}
- else if(c.lip){const L=ramp(c.lip);Rc(17,25,4,1,L[1]);Rc(16,26,5,1,L[3]);Rc(17,27,3,1,L[1]);S(18,27,L[0])}
+ else if(c.lip){const L=ramp(c.lip);Rc(17,25,4,1,L[2]);S(18,25,L[1]);S(19,25,L[1]);Rc(16,26,6,1,L[3]);Rc(16,27,5,1,L[1]);Rc(17,27,2,1,L[0]);S(15,26,K[2]);S(22,26,K[2])}
  else if(c.smile){Rc(15,25,7,1,K[4]);S(14,24,K[3]);S(22,24,K[3]);Rc(16,26,5,1,'#f4efe6');Rc(16,27,5,1,K[4]);S(15,26,K[4]);S(21,26,K[4])}
  else if(c.pout){Rc(17,26,3,1,K[4]);S(16,27,K[4]);S(20,27,K[4]);Rc(17,27,3,1,K[2])}
  else{Rc(16,26,5,1,K[4]);S(15,26,K[3]);Rc(17,27,3,1,K[2])}
- if(c.blush&&ex!=='h'){Rc(12,22,3,1,'#e89a8a');S(23,22,'#e89a8a')}
+ if(c.blush&&ex!=='h'&&!c.fem){Rc(12,22,3,1,'#e89a8a');S(23,22,'#e89a8a')}
  if(c.freck)[[12,22],[14,23],[13,21],[22,22],[24,21]].forEach(([x,y])=>S(x,y,'#b8784a'));
  // sakal ve bıyık
  if(c.beard){for(let y=19;y<=32;y++)for(let x=7;x<=26;x++){const inF=face(x,y)||(y===31&&x>=13&&x<=21)||(y===32&&x>=14&&x<=20);
@@ -224,14 +235,14 @@ function buildP(c,ex){
  if(c.mus){Rc(15,25,8,1,Bh[1]);Rc(16,24,4,1,Bh[2]);S(14,24,Bh[1]);S(23,24,Bh[1]);S(18,25,Bh[0])}
  if(c.goatee){S(15,24,Bh[2]);S(21,24,Bh[2]);for(let y=28;y<=31;y++)for(let x=15;x<=20;x++)if(face(x,y)||y===31)S(x,y,bp(x,y,y>29?2:1));S(17,29,Bh[3]);S(18,32,Bh[2]);S(17,32,Bh[2])}
  if(c.ear&&!c.hoop){S(7,23,c.ear);S(7,24,'#a0a0aa')}
- if(c.nose)S(23,25,c.nose);
+ if(c.nose)S(c.fem?22:23,c.fem?24:25,c.nose);
  // ön saç
  const span=(y0,rows,t)=>rows.forEach((sp,j)=>{for(let k=0;k<sp.length;k+=2)for(let x=sp[k];x<=sp[k+1];x++)S(x,y0+j,hp(x,y0+j,t?t(x,y0+j):(x>=24?2:1)))});
  if(hs==='short'){[11,14,17,20].forEach(x=>{S(x,2,Hr[1]);S(x+1,2,Hr[2])});S(14,1,Hr[1]);
   span(3,[[10,22],[8,24],[7,25],[6,26],[6,26],[6,26],[6,26],[6,26],[6,12,17,25],[6,9,20,24]]);Rc(7,13,3,7,Hr[2]);Rc(9,13,1,5,Hr[3]);Rc(10,5,8,1,Hr[0]);S(12,4,Hr[0]);S(18,4,Hr[0])}
  if(hs==='short'&&c.quiff){span(0,[[14,21],[11,23],[9,24]]);Rc(14,1,6,1,Hr[0]);Rc(12,2,4,1,Hr[0])}
  if(hs==='slick'){const G2=['#c8c4bc','#9a958e','#6e6a66','#4a4642'];for(const[y,l,r]of[[3,11,21],[4,9,23],[5,7,25],[6,6,26],[7,6,10],[7,21,26],[8,6,9],[8,23,25],[9,6,8]])for(let x=l;x<=r;x++)S(x,y,G2[(x+y*2)%4===0?0:(x-y+30)%3===0?3:x>22?2:1]);Rc(6,10,3,8,G2[2]);Rc(6,10,1,8,G2[3])}
- if(hs==='longc'||hs==='curtain'||hs==='wavy'){span(3,[[11,20],[9,23],[7,25],[6,26],[6,26],[6,14,16,26],[6,12,18,26]]);span(10,[[6,10,21,26],[6,9,23,26],[6,9,24,26],[6,8,24,26],[6,8,25,26]]);Rc(10,5,4,1,Hr[0]);Rc(18,5,4,1,Hr[0]);S(15,3,Hr[3]);S(15,4,Hr[3]);S(15,5,Hr[4])}
+ if(hs==='longc'||hs==='curtain'||hs==='wavy'){span(3,[[11,20],[9,23],[7,25],[6,26],[6,26],[6,14,16,26],[6,12,18,26]]);span(10,[[6,10,21,26],[6,9,23,26],[6,9,24,26],[6,8,24,26],[6,8,25,26]]);if(!c.fem){Rc(10,5,4,1,Hr[0]);Rc(18,5,4,1,Hr[0])}S(15,3,Hr[3]);S(15,4,Hr[3]);S(15,5,Hr[4])}
  if(hs==='curtain'){[[13,9],[12,10],[11,11],[10,12],[10,13],[9,14],[9,15]].forEach(([x,y])=>Rc(x-1,y,3,1,Hr[1]));[[17,9],[19,10],[20,11],[21,12],[22,13],[22,14],[23,15]].forEach(([x,y])=>Rc(x,y,3,1,Hr[1]));[[6,23],[5,24],[4,25],[4,26],[4,27],[5,28],[6,29],[7,29],[8,28],[9,27],[9,26],[9,25],[8,24]].forEach(([x,y],i)=>S(x,y,i%4?'#c8c8d4':'#ffffff'))}
  if(hs==='long'||hs==='bob'||hs==='pony'){span(3,[[11,20],[9,23],[7,25],[6,26],[6,26],[6,26],[6,26]]);Rc(10,5,9,1,Hr[0]);Rc(12,6,5,1,Hr[0])}
  if(hs==='long'){span(10,[[6,24],[6,19,24,25],[6,15],[6,12],[6,10]]);Rc(16,10,4,1,Hr[0]);S(20,11,Hr[3]);S(16,12,Hr[3])}
@@ -248,11 +259,11 @@ function buildP(c,ex){
  // kontur
  const O=B.slice();for(let y=0;y<PH;y++)for(let x=0;x<PW;x++)if(!O[y*PW+x]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const v=x+a,w=y+b;return v>=0&&w>=0&&v<PW&&w<PH&&O[w*PW+v]}))B[y*PW+x]=D;
  const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const g=cv.getContext('2d');
- const bgR=ramp(c.bgc||c.apron||c.shirt);for(let y=0;y<PH;y++){g.fillStyle=y<14?bgR[3]:y<26?bgR[4]:'#140907';g.fillRect(0,y,PW,1)}
- g.fillStyle='rgba(0,0,0,.25)';for(let y=0;y<PH;y+=2)g.fillRect(0,y,PW,1);
+ if(!bare){const bgR=ramp(c.bgc||c.apron||c.shirt);for(let y=0;y<PH;y++){g.fillStyle=y<14?bgR[3]:y<26?bgR[4]:'#140907';g.fillRect(0,y,PW,1)}
+ g.fillStyle='rgba(0,0,0,.25)';for(let y=0;y<PH;y+=2)g.fillRect(0,y,PW,1)}
  for(let i=0;i<B.length;i++)if(B[i]){g.fillStyle=B[i];g.fillRect(i%PW,i/PW|0,1,1)}
  return cv}
-function getP(c,ex='n'){const k=c.id+ex;return PC[k]||(PC[k]=buildP(c,ex))}
+function getP(c,ex='n',bare){const k=c.id+ex+(bare?'b':'');return PC[k]||(PC[k]=buildP(c,ex,bare))}
 function drawP(c,ex,x,y,s,dir){const p=getP(c,ex),w=PW*s,h=PH*s;ctx.save();ctx.imageSmoothingEnabled=false;
  if(dir<0){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(p,0,0,w,h)}else ctx.drawImage(p,x,y,w,h);ctx.restore()}
 let WINS=0;try{WINS=+localStorage.getItem('dk-wins')||0}catch(e){}
@@ -346,53 +357,20 @@ function drawF(f,ox,oy,st,t,sc=1){
  if(c.style==='aviator'){B(-3,-17,6,2,c.collar);B(-3,-15,1,2,c.collar);B(-3,-9,6,1,'#0e0d10')}
  if(c.scarf)B(-2,-17,5,2,c.scarf);
  if(c.style==='captain'){B(1,-17,2,2,'#f4f4f0');B(1,-14,1,1,'#e0b84a');B(-3,-9,6,1,'#111111')}
- // kafa (1 piksel detaylı)
- const k=U/2,Q=(px,py,w,h,col)=>{const qx=px+ln*2,qy=py+yb*2,x=d>0?ox+qx*k:ox-(qx+w)*k;R(x,oy+qy*k,w*k,h*k,col)};
- const hs=HS,sks=shade(sk,.82),EY='#141010';
- if(hs==='long')Q(-8,-50,4,20,hr);
- if(hs==='bob')Q(-8,-50,5,14,hr);
- if(hs==='pony'){Q(-11,-47,3,10,hr);Q(-10,-37,2,2,hr);Q(-8,-49,2,3,c.bow)}
- Q(-1,-36,5,3,sks);
- Q(-4,-50,10,1,sk);Q(-5,-49,12,13,sk);Q(-4,-36,10,2,sk);
- Q(-3,-44,2,3,sks);Q(7,-44,2,3,sk);Q(7,-41,2,1,sks);
- // gözler, kaşlar, ağız
- const bc=c.brow||hr;
- if(face==='w'){Q(3,-43,1,1,EY);Q(4,-44,2,1,EY);Q(6,-43,1,1,EY)}
- else if(face==='s'){Q(3,-43,4,1,EY);Q(2,-45,2,1,bc);Q(4,-46,3,1,bc)}
- else if(face==='h'){Q(3,-45,3,1,EY);Q(4,-44,2,1,EY);Q(3,-43,3,1,EY)}
- else{Q(3,-45,3,3,'#ffffff');Q(5,-45,2,3,EY);Q(6,-45,1,1,'#ffffff');if(c.lash)Q(3,-46,4,1,EY)}
- if(face==='n'||face==='h')Q(2,-48+(c.lowBrow?1:0),5,c.thick?2:1,bc);
- if(face==='a'||(f.atk&&face==='n')){Q(2,-48,2,1,bc);Q(4,-47,3,1,bc)}
- if(c.blush&&face!=='h')Q(2,-41,2,1,'#e8958a');
- if(c.freck){Q(1,-41,1,1,'#c98a5a');Q(3,-40,1,1,'#c98a5a');Q(5,-41,1,1,'#c98a5a')}
- const lip=c.lip||'#8a3a2a';
- if(face==='h')Q(4,-39,3,3,'#4a1414');
- else if(face==='w'){Q(3,-39,1,1,lip);Q(4,-38,3,1,lip);Q(7,-39,1,1,lip)}
- else if(face==='s'||c.pout){Q(4,-38,3,1,lip);Q(4,-39,1,1,lip)}
- else Q(4,-38,3,1,lip);
- if(c.beard){Q(-2,-42,2,6,bh);Q(0,-38,8,3,bh);Q(1,-35,6,1,bh);Q(3,-39,5,1,bh);Q(4,-38,3,1,'#5a2a1a');Q(0,-37,1,1,shade(bh,1.6))}
- if(c.goatee){Q(3,-40,5,1,bh);Q(3,-37,4,3,bh);Q(4,-34,2,1,bh);Q(4,-38,3,1,'#ffffff')}
- if(c.mus){Q(3,-40,6,2,bh);Q(8,-41,2,1,bh);Q(2,-41,1,1,bh)}
- if(c.ear)Q(-3,-41,1,2,c.ear);if(c.hoop){Q(-4,-40,1,3,c.ear);Q(-3,-37,2,1,c.ear);Q(-1,-40,1,3,c.ear)}if(c.nose)Q(8,-41,1,1,c.nose);
- // saçlar
- if(hs==='short'&&c.quiff){Q(0,-55,7,2,hr);Q(2,-56,4,1,hr)}
- if(hs==='slick'){Q(-5,-53,10,3,hr);Q(-6,-51,4,8,hr);Q(-4,-52,6,1,shade(hr,1.5));Q(-6,-48,2,1,shade(hr,1.5))}
- if(hs==='short'){Q(-5,-53,12,3,hr);Q(-6,-51,3,8,hr);Q(3,-51,5,2,hr);Q(6,-52,2,1,hr);Q(-1,-50,2,3,hr)}
- if(hs==='long'){Q(-5,-53,12,3,hr);Q(-6,-51,4,6,hr);Q(2,-51,6,2,hr);Q(5,-49,2,1,hr);Q(-4,-52,4,1,shade(hr,1.35))}
- if(hs==='pony'){Q(-5,-53,12,3,hr);Q(-6,-51,3,5,hr);Q(3,-51,5,2,hr);Q(-2,-52,3,1,shade(hr,1.35))}
- if(hs==='bob'){Q(-6,-54,14,4,hr);Q(-6,-50,4,14,hr);Q(1,-50,7,3,hr);Q(-2,-53,4,1,shade(hr,1.5))}
- if(hs==='chef'){Q(-6,-49,3,5,hr);Q(-5,-55,12,4,'#e6e6e0');Q(-6,-63,14,8,'#ffffff');Q(-4,-65,10,2,'#ffffff');Q(-6,-56,14,1,'#d9d9d2')}
- if(hs==='curly'){const lt='#f6e08f';for(const[a,b]of[[-9,-52],[-6,-56],[-2,-57],[2,-56],[5,-54],[-9,-48],[-9,-44],[-7,-41],[-5,-53],[1,-53],[6,-51],[-2,-51]])Q(a,b,4,4,hr);
-  for(const[a,b]of[[-8,-51],[-5,-55],[-1,-56],[3,-55],[-8,-46],[2,-52]])Q(a,b,1,1,lt)}
- if(face==='m'){Q(-1,-50,11,13,'#2c3a30');Q(-1,-50,11,1,'#46584a');Q(1,-46,8,3,'#1a1a1a');Q(2,-45,6,1,G.tk%6<3?'#7dffb0':'#3fae5a');Q(-2,-46,2,4,'#46584a')}
- if(c.glasses){Q(2,-46,6,1,EY);Q(2,-45,1,3,EY);Q(7,-45,1,3,EY);Q(2,-43,6,1,EY);Q(-2,-45,4,1,EY)}
+ // kafa: portreyle aynı çizim
+ {const k=U/2,hs=.75*k,hw=PW*hs,hh=PH*hs,qx=(-11.5+ln*2)*k,qy=(-58+yb*2)*k,img=getP(c,face==='h'?'h':'n',1);
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  if(d>0)ctx.drawImage(img,ox+qx,oy+qy,hw,hh);else{ctx.translate(ox-qx,oy+qy);ctx.scale(-1,1);ctx.drawImage(img,0,0,hw,hh)}
+  ctx.restore();
+  const Q=(px,py,w,h,col)=>{const qx=px+ln*2,qy=py+yb*2,x=d>0?ox+qx*k:ox-(qx+w)*k;R(x,oy+qy*k,w*k,h*k,col)};
+  if(face==='m'){Q(-3,-52,12,15,'#2c3a30');Q(-3,-52,12,1,'#46584a');Q(0,-47,8,3,'#1a1a1a');Q(1,-46,6,1,G.tk%6<3?'#7dffb0':'#3fae5a');Q(-4,-47,2,4,'#46584a')}}
  // ön kol
  switch(arm){
   case'id':B(0,-16,2,4,sh);B(1,-13,3,2,c.fore?sk:sh);B(4,-14,2,2,sk);break;
   case'pu':B(1,-16,8,2,sh);B(9,-16,2,2,sk);break;
   case'gd':B(2,-21,2,7,sh);B(2,-22,2,2,sk);break;
   case'hu':B(-2,-20,2,5,sh);B(-3,-21,2,2,sk);break;
-  case'up':B(1,-26,2,10,sh);B(1,-27,2,2,sk);break;
+  case'up':B(4,-26,2,10,sh);B(4,-27,2,2,sk);break;
   case'cr':B(-1,-16,5,2,sh);B(3,-14,2,2,sk);break;
   case'hip':B(0,-16,2,4,sh);B(-1,-12,2,2,sk);break;
   case'ra':P(1+ln,-26,2,10,sh);P(1+ln,-27,2,2,sk);P(2+ln,-30,1,3,'#555555');P(-1+ln,-33,6,3,'#2b2b2b');P(0+ln,-33,4,1,'#555555');break;
