@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -45,8 +45,14 @@ canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;back
 .turn{display:none;max-width:1000px;margin:10px auto 0;padding:0 16px;color:var(--mut);font-size:14px;text-align:center}
 @media (pointer:coarse){.pad{display:flex}.turn{display:block}}
 .pad>div{display:grid;gap:8px;touch-action:none}
-.mv{grid-template-columns:repeat(3,56px)}
-.ac{grid-template-columns:repeat(2,70px)}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}canvas,.pad,.pad *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.joy{width:136px;height:136px;border-radius:50%;background:rgba(58,36,28,.55);border:2px solid rgba(243,230,207,.25);position:relative;touch-action:none;display:block!important}
+.joy i{position:absolute;font-style:normal;font-size:12px;font-weight:700;color:rgba(243,230,207,.55);pointer-events:none}
+.joy .jl{left:10px;top:59px}.joy .jr{right:10px;top:59px}.joy .ju{left:61px;top:8px}.joy .jd{left:52px;bottom:8px;font-size:10px}
+.knob{position:absolute;left:40px;top:40px;width:56px;height:56px;border-radius:50%;background:rgba(243,230,207,.55);box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none;transition:transform .05s}
+.ac{grid-template-columns:repeat(2,78px)}
+.pad .ac button{height:62px;font-size:15px}
+.pad .sp{opacity:.45}.pad .sp.rdy{opacity:1;box-shadow:0 0 0 2px #ffd23f,0 0 14px rgba(255,210,63,.6)}
 .sys{order:-1;width:100%;display:flex!important;justify-content:center;gap:12px}
 .sys button{width:64px}
 .pad button{height:56px;border:0;border-radius:12px;background:var(--edge);font-weight:700;font-size:14px;touch-action:none;-webkit-tap-highlight-color:transparent}
@@ -84,9 +90,9 @@ html.fs .pad{display:flex}
 html.fs .fsb{background:rgba(255,90,54,.8)!important}
 </style>
 <div class="pad" id="pad">
-  <div class="mv"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">BLOK</button><button data-k="KeyD">▶</button></div>
+  <div class="joy" id="joy"><i class="jl">◀</i><i class="jr">▶</i><i class="ju">▲</i><i class="jd">BLOK</i><div class="knob"></div></div>
   <div class="sys"><button type="button" class="fsb" id="fsb" aria-label="Tam ekran">⛶</button><button data-k="KeyP" aria-label="Duraklat">⏸</button><button data-k="Backspace" aria-label="Geri">↩</button></div>
-  <div class="ac"><button data-k="KeyF">YUMRUK</button><button data-k="KeyG">TEKME</button><button data-k="KeyH" class="sp">ULTİ 1</button><button data-k="KeyT" class="sp sp2">ULTİ 2</button></div>
+  <div class="ac"><button data-k="KeyH" class="sp" id="bU1">ULTİ 1</button><button data-k="KeyT" class="sp sp2" id="bU2">ULTİ 2</button><button data-k="KeyF">YUMRUK</button><button data-k="KeyG">TEKME</button></div>
 </div>
 <div class="ios" id="ios" hidden><div><b>iPhone'da tam ekran</b>
 <p id="iosIn">Bu ekran başka bir uygulamanın içinde açık. Önce oyunu Safari'de aç:<br><span class="u">taskiranme.github.io/dukkan-kapismasi</span></p>
@@ -513,6 +519,17 @@ addEventListener('blur',()=>dn.clear());
   g.addEventListener('pointerdown',e=>{const b=at(e,g);if(!b)return;e.preventDefault();audioInit();try{g.setPointerCapture(e.pointerId)}catch(_){}held.set(e.pointerId,b);dn.add(b.dataset.k);prs.add(b.dataset.k);sync()});
   g.addEventListener('pointermove',e=>{if(!held.has(e.pointerId)||g.classList.contains('sys'))return;const b=at(e,g),o=held.get(e.pointerId);if(b===o)return;held.set(e.pointerId,b);if(b){dn.add(b.dataset.k);prs.add(b.dataset.k)}sync()});
   const up=e=>{if(held.delete(e.pointerId))sync()};g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);g.addEventListener('lostpointercapture',up)}
+ for(const ev of ['gesturestart','gesturechange','dblclick'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+ {let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.closest&&e.target.closest('#pad,canvas'))e.preventDefault();lt=n},{passive:false});
+  for(const el of [document.getElementById('pad'),document.querySelector('canvas')])el&&el.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})}
+ {const joy=document.getElementById('joy'),knob=joy.querySelector('.knob');let jid=null,jd={};
+  const jset=nd=>{for(const k of ['KeyA','KeyD','KeyS','KeyW']){if(nd[k]&&!jd[k]){dn.add(k);prs.add(k)}else if(!nd[k]&&jd[k])dn.delete(k)}jd=nd};
+  const mvj=e=>{const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy),R0=r.width*.32;if(m>R0){dx*=R0/m;dy*=R0/m}knob.style.transform=`translate(${dx}px,${dy}px)`;
+   const t=r.width*.11,nd={};if(dx<-t)nd.KeyA=1;if(dx>t)nd.KeyD=1;if(dy>r.width*.17)nd.KeyS=1;if(dy<-r.width*.17)nd.KeyW=1;jset(nd)};
+  joy.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();jid=e.pointerId;try{joy.setPointerCapture(jid)}catch(_){}mvj(e)});
+  joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)mvj(e)});
+  const jup=e=>{if(e.pointerId!==jid)return;jid=null;knob.style.transform='';jset({})};joy.addEventListener('pointerup',jup);joy.addEventListener('pointercancel',jup);joy.addEventListener('lostpointercapture',jup);
+  const u1=document.getElementById('bU1'),u2=document.getElementById('bU2');setInterval(()=>{const f=G.scr==='fight'&&G.f&&G.f[0];u1.classList.toggle('rdy',!!f&&f.en>=35);u2.classList.toggle('rdy',!!f&&f.en>=70);if(G.scr!=='fight'){u1.classList.add('rdy');u2.classList.add('rdy')}},120)}
  const de=document.documentElement,fsb=document.getElementById('fsb');
  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=navigator.standalone||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches;
  let framed=false;try{framed=window.top!==window}catch(_){framed=true}
@@ -651,7 +668,9 @@ function upd(f,o,i){
   if(f.st!=='walk'&&!(f.atk&&f.atk.d.dash))f.vx*=.8}
  f.x=Math.max(14,Math.min(W-14,f.x));
 }
+const EASY=matchMedia('(pointer:coarse)').matches;
 function cpuIn(f,o){
+ if(EASY&&!f.atk&&Math.random()<.3)return f.ai.t>0?{...f.ai.hold}:{};
  const A=f.ai,i={},dx=o.x-f.x,dist=Math.abs(dx),tw=dx>0?'r':'l',aw=dx>0?'l':'r',r=Math.random();
  if(f.stun||f.atk||f.st==='ko')return i;
  if(f.y>0){if(dist<34&&r<.25)i.k=1;return i}
