@@ -7,6 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dükkan">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
 <title>Dükkan Kapışması</title>
 <meta name="claude:search" content="A pixel art 2D fighting game played in the browser, in the spirit of classic arcade fighters like Street Fighter. Players pick one of four café and bar staff characters (barista, bartender, chef, waiter), each with a special move, and fight best-of-three rounds on a café stage against the computer or a second player on the same keyboard or with on-screen touch controls on mobile.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,6 +37,11 @@ canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;back
 
 <style>
 .pad{display:none;flex-wrap:wrap;max-width:1000px;margin:12px auto 0;padding:0 16px;justify-content:space-between;align-items:flex-end;gap:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.ios{position:fixed;inset:0;z-index:50;background:rgba(10,5,4,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.ios[hidden]{display:none}
+.ios>div{background:var(--pan);border:3px solid var(--edge);border-radius:12px;padding:16px 18px;max-width:440px;max-height:100%;overflow:auto;font-size:15px;line-height:1.45}
+.ios b{color:#ffd23f}.ios ol{padding-left:20px;margin:8px 0 12px}.ios li{margin-bottom:6px}.ios .u{color:#4fd1ff}
+.ios button{width:100%;min-height:44px;border:0;border-radius:8px;background:var(--acc);color:#1a0f0c;font-weight:700}
 .turn{display:none;max-width:1000px;margin:10px auto 0;padding:0 16px;color:var(--mut);font-size:14px;text-align:center}
 @media (pointer:coarse){.pad{display:flex}.turn{display:block}}
 .pad>div{display:grid;gap:8px;touch-action:none}
@@ -80,6 +88,10 @@ html.fs .fsb{background:rgba(255,90,54,.8)!important}
   <div class="sys"><button type="button" class="fsb" id="fsb" aria-label="Tam ekran">⛶</button><button data-k="KeyP" aria-label="Duraklat">⏸</button><button data-k="Backspace" aria-label="Geri">↩</button></div>
   <div class="ac"><button data-k="KeyF">YUMRUK</button><button data-k="KeyG">TEKME</button><button data-k="KeyH" class="sp">ÖZEL</button></div>
 </div>
+<div class="ios" id="ios" hidden><div><b>iPhone'da tam ekran</b>
+<p id="iosIn">Bu ekran başka bir uygulamanın içinde açık. Önce oyunu Safari'de aç:<br><span class="u">taskiranme.github.io/dukkan-kapismasi</span></p>
+<ol><li>Safari'nin altındaki <b>Paylaş</b> butonuna dokun (yukarı oklu kare).</li><li>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'yi seç, sonra <b>Ekle</b>'ye bas.</li><li>Ana ekrandaki <b>Dükkan</b> ikonundan aç. Oyun adres çubuğu olmadan, tam ekran açılır.</li></ol>
+<button type="button" id="iosX">Tamam, şimdilik böyle oyna</button></div></div>
 <p class="turn">Daha rahat oynamak için telefonunu yan çevir.</p>
 
 <style>
@@ -418,7 +430,12 @@ addEventListener('blur',()=>dn.clear());
   g.addEventListener('pointermove',e=>{if(!held.has(e.pointerId)||g.classList.contains('sys'))return;const b=at(e,g),o=held.get(e.pointerId);if(b===o)return;held.set(e.pointerId,b);if(b){dn.add(b.dataset.k);prs.add(b.dataset.k)}sync()});
   const up=e=>{if(held.delete(e.pointerId))sync()};g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);g.addEventListener('lostpointercapture',up)}
  const de=document.documentElement,fsb=document.getElementById('fsb');
+ const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=navigator.standalone||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches;
+ let framed=false;try{framed=window.top!==window}catch(_){framed=true}
+ if(standalone)de.classList.add('fs');
+ const ios=document.getElementById('ios');document.getElementById('iosIn').hidden=!framed;document.getElementById('iosX').addEventListener('click',()=>{ios.hidden=true});
  fsb.addEventListener('click',async()=>{audioInit();const on=!de.classList.contains('fs');de.classList.toggle('fs',on);
+  if(on&&(iOS||framed)&&!standalone&&!(de.requestFullscreen&&!iOS&&!framed))ios.hidden=false;
   if(on){try{await (de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'})}catch(_){}try{await screen.orientation.lock('landscape')}catch(_){}scrollTo(0,0)}
   else{try{if(document.fullscreenElement)await document.exitFullscreen()}catch(_){}try{screen.orientation.unlock()}catch(_){}}});
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&de.dataset.wasFs)de.classList.remove('fs');de.dataset.wasFs=document.fullscreenElement?1:''});
