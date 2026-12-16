@@ -307,7 +307,7 @@ function buildP(c,ex,bare){
  if(ex==='h'){Rc(15,25,7,3,D);Rc(16,26,5,1,'#f0e8dc');S(18,26,'#c8bfb0')}
  else if(c.lip){const L=ramp(c.lip);Rc(17,25,4,1,L[2]);S(18,25,L[1]);S(19,25,L[1]);Rc(16,26,6,1,L[3]);Rc(16,27,5,1,L[1]);Rc(17,27,2,1,L[0]);S(15,26,K[2]);S(22,26,K[2])}
  else if(c.grin){Rc(16,26,5,1,K[4]);S(15,25,K[4]);S(21,25,K[4]);S(14,24,K[3]);S(22,24,K[3]);Rc(17,27,3,1,K[2]);S(16,27,K[3]);S(20,27,K[3])}
- else if(c.smile){Rc(15,25,7,1,K[4]);S(14,24,K[3]);S(22,24,K[3]);Rc(16,26,5,1,'#f4efe6');Rc(16,27,5,1,K[4]);S(15,26,K[4]);S(21,26,K[4])}
+ else if(c.smile){Rc(16,26,5,1,K[4]);S(15,25,K[4]);S(21,25,K[4]);S(14,24,K[3]);S(22,24,K[3]);Rc(17,27,3,1,K[2]);S(16,27,K[3]);S(20,27,K[3])}
  else if(c.smirk){Rc(16,26,5,1,K[4]);S(21,25,K[4]);S(22,25,K[3]);S(15,26,K[3]);Rc(17,27,3,1,K[2])}
  else if(c.pout){Rc(17,26,3,1,K[4]);S(16,27,K[4]);S(20,27,K[4]);Rc(17,27,3,1,K[2])}
  else{Rc(16,26,5,1,K[4]);S(15,26,K[3]);Rc(17,27,3,1,K[2])}
@@ -318,7 +318,7 @@ function buildP(c,ex,bare){
    if(inF&&(y>=24||x<=10))S(x,y,bp(x,y,y>29||x>=24?2:1))}
   Rc(15,25,8,1,Bh[2]);S(14,24,Bh[1]);S(23,24,Bh[1]);Rc(16,24,4,1,Bh[1]);
   if(ex!=='h'){Rc(16,26,5,1,'#3a1a12');Rc(17,27,3,1,'#8a4a3a')}else{Rc(15,26,7,3,D);Rc(16,27,5,1,'#f0e8dc')}}
- if(c.stub){for(let y=20;y<=31;y++)for(let x=7;x<=25;x++)if(face(x,y)&&(y>=25||x<=10||x>=24)&&(x+y*3)%4===0)S(x,y,Bh[1])}
+ if(c.stub){const pc=v=>{if(v[0]==='#'){const n=parseInt(v.slice(1),16);return[n>>16,n>>8&255,n&255]}return v.match(/\d+/g).map(Number)},mx=(a,b2,t)=>{const A=pc(a),B=pc(b2);return'rgb('+A.map((q,i)=>Math.round(q+(B[i]-q)*t)).join(',')+')'},s1=mx(K[1],Bh[1],.32),s2=mx(K[2],Bh[1],.38);for(let y=20;y<=31;y++)for(let x=7;x<=25;x++)if(face(x,y)&&(y>=25||x<=10||x>=24)&&!(y>=25&&y<=27&&x>=14&&x<=22))S(x,y,(x>=24||y>=29)?s2:s1)}
  if(c.mus2){Rc(15,25,8,1,Bh[1]);Rc(16,24,4,1,Bh[2]);S(14,25,Bh[2]);S(23,25,Bh[2]);S(19,25,Bh[0])}
  if(c.mus){Rc(15,25,8,1,Bh[1]);Rc(16,24,4,1,Bh[2]);S(14,24,Bh[1]);S(23,24,Bh[1]);S(18,25,Bh[0])}
  if(c.goatee){S(15,24,Bh[2]);S(21,24,Bh[2]);for(let y=28;y<=31;y++)for(let x=15;x<=20;x++)if(face(x,y)||y===31)S(x,y,bp(x,y,y>29?2:1));S(17,29,Bh[3]);S(18,32,Bh[2]);S(17,32,Bh[2])}
@@ -1527,7 +1527,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.84';
+const VER='v0.85';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
