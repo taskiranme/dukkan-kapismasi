@@ -117,7 +117,8 @@ html.paused .sys .resume{display:block}
  html.wide[data-screen=fight] .pad .sys{
    top:auto;bottom:max(5px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%)
  }
- html.wide:not([data-screen=fight]) .sys [data-k=KeyP],
+ html.wide:not([data-screen=fight]) .sys [data-k=KeyP]{display:none}
+ html.wide[data-screen=cards] .pad .sys{display:none!important}
  html.wide[data-screen=title] .sys [data-k=Backspace],
  html.wide:not([data-screen=title]) .sys .inb,
  html.wide:not([data-screen=title]):not([data-screen=fight]) .sys .fsb{display:none}
@@ -177,7 +178,7 @@ kbd{display:inline-block;min-width:28px;text-align:center;padding:0 6px;border-r
   </dl></div>
   <h2 style="grid-column:1/-1;margin:8px 0 -6px">Kadro</h2>
   <div class="roster" id="roster"></div>
-  <div class="row"><span>Menü: <kbd>Enter</kbd> veya ekrana dokun · Duraklat: <kbd>P</kbd> · Geri: <kbd>⌫ Backspace</kbd> · Ses: <kbd>M</kbd> · CPU'ya karşı her galibiyet yeni bir karakterin kilidini açar.</span><button id="mu" type="button">Ses: açık</button></div>
+  <div class="row"><span>Menü: <kbd>Enter</kbd> veya ekrana dokun · Duraklat: <kbd>P</kbd> · Geri: <kbd>⌫ Backspace</kbd> · Ses: <kbd>M</kbd> · Story Mode’da her galibiyette 5 karttan 2 ödül seç.</span><button id="mu" type="button">Ses: açık</button></div>
 </section>
 
 <script>
@@ -468,7 +469,15 @@ const lvR=(id,l)=>pkText(id,l)||LVR[l];
 function perks(id,l){const o={};(PERK[id]||[]).forEach((q,i)=>{if(l>=PKL[i])o[q[0]]=1});return o}
 const LVR=['','','+%2 güç','Altın kolye','2. kostüm: yeni Signature, Ultimate ve Finisher','+%4 güç, +5 can','Güneş gözlüğü','Karaktere özel yeni skill','Karakter avatarı hediye','Altın aura','USTA: +%6 güç, +10 can','Altın bilezik','Karaktere özel yeni skill','+%8 güç','Altın ayakkabı','Karaktere özel yeni skill','+%10 güç, +15 can','Uçan taç','Karaktere özel yeni skill','Ateş aurası','EFSANE: +%12 güç, +20 can'];
 const LPW=[1,1,1.02,1.02,1.02,1.04,1.04,1.04,1.04,1.04,1.06,1.06,1.06,1.08,1.08,1.08,1.10,1.10,1.10,1.10,1.12],LHP=l=>l>=20?20:l>=16?15:l>=10?10:l>=5?5:0,LACC=l=>(l>=3?1:0)|(l>=6?2:0)|(l>=9?4:0)|(l>=11?8:0)|(l>=14?16:0)|(l>=17?32:0)|(l>=19?64:0);
-const STLV={0:3,1:5,1.2:6,1.4:7,1.6:8,2:10,3:13,4:16,5:20};const cpuLv=id=>{const r=RANK[id];if(r>=5)return 20;return G.camp?(STLV[r]||5):1};
+function cpuLv(id){
+ const rank=RANK[id];
+ if(!G.camp)return rank>=5?20:1;
+ const playerLevel=LV(CH[G.cur[0]].id);
+ const index=CAMP().findIndex(c=>c.id===id);
+ if(index===0)return 1;
+ const target=rank>=5?20:1+Math.ceil(index/2);
+ return Math.min(target,playerLevel+1);
+}
 function proSave(){try{localStorage.setItem('dk-pro',JSON.stringify(PRO))}catch(e){}proPush()}
 let proPT=0;function proPush(){if(typeof rpc!=='function'||!ME)return;clearTimeout(proPT);proPT=setTimeout(()=>{const lv={};for(const k in PRO.xp){const l=LV(k);if(l>1)lv[k]=l}rpc('save_profile',{p_token:ME.token,p_data:proData()}).catch(()=>{})},1500)}
 function proData(){const lv={};for(const k in PRO.xp){const l=LV(k);if(l>1)lv[k]=l}return{lv,fn:PRO.fn||'',bio:PRO.bio||'',ig:PRO.ig||'',tt:PRO.tt||'',av:PRO.av,fr:PRO.fr,ti:PRO.ti,m:PRO.m,w:PRO.w,xp:Object.values(PRO.xp).reduce((a,b)=>a+b,0),pro:PRO,cw:CWN,unl:[...UNL]}}
@@ -481,14 +490,159 @@ const SGS={s1:{n:'ILY FEDO',f:'ozel/fedo',p:400},s2:{n:'Öldüm Kına Yak',f:'oz
 function sgFor(id,lost){SGNOW='';if(lost&&PRO.sg&&SGS[PRO.sg]&&PRO.own.includes(PRO.sg)){SGNOW=SGS[PRO.sg].n;return SGS[PRO.sg].f}return id}
 const accCache=new Map();function accC(c,a){let m=accCache.get(c);if(!m){m={};accCache.set(c,m)}return m[a]||(m[a]=Object.assign({},c,{gold:(a&1)?1:c.gold,shades:(a&2)?1:0,wrist:(a&8)?'#e8c860':c.wrist,shoe:(a&16)?'#e8c060':c.shoe,sole:(a&16)?'#fff2a0':c.sole,ck:(c.ck||c.id)+'_x'+a}))}
 const cwAdd=id=>{CWN[id]=(CWN[id]||0)+1;try{localStorage.setItem('dk-cw',JSON.stringify(CWN))}catch(e){}};
-const cosOK=p=>{if(CWALL||(NET&&NET.live)||G.cos[p]===0)return true;if(G.mode===1&&p===1)return true;return(CWN[CH[G.cur[p]].id]||0)>=3||LV(CH[G.cur[p]].id)>=4};
+const hasAlt=id=>PRO.own.includes('costume_'+id)||(CWN[id]||0)>=3||LV(id)>=4;
+const cosOK=p=>{if(CWALL||(NET&&NET.live)||G.cos[p]===0)return true;if(G.mode===1&&p===1)return true;returnhasAlt(CH[G.cur[p]].id)};
 const saveUnl=()=>{try{localStorage.setItem('dk-unl',JSON.stringify([...UNL]))}catch(e){}};
 const isU=i=>UNL.has(CH[i].id);const CAMP=()=>CH.filter(c=>!START.includes(c.id));
 const STO={asci:1,heval:1,ilayda:1,selma:1,emre:1,yildiz:3,yunus:3,barista:3,nazli:2,rifat:2,kadir:2,furkan:2,sina:2,eren:2,mert:2,irmak:2,kenan:2};
-function storyScene(a,b){const B=CH[b],L=CAMP(),k=L.indexOf(B);const stg=B.boss?0:(STO[B.id]??0);const oc=B.boss?(B.id==='tugser'?1:0):(k%2);const pid=CH[a].id;const pc=oc&&((CWN[pid]||0)>=3||LV(pid)>=4)?1:0;return{stg,oc,pc}}
-function campNext(){const L=CAMP();const n=L.find(c=>!UNL.has(c.id));if(n)return CH.indexOf(n);G.campR=((G.campR||0)+1)%L.length;return CH.indexOf(L[G.campR])}
+function storyScene(a,b){const B=CH[b],L=CAMP(),k=L.indexOf(B);const stg=B.boss?0:(STO[B.id]??0);const oc=B.boss?(B.id==='tugser'?1:0):(k%2);const pid=CH[a].id;const pc=oc&&hasAlt(pid)?1:0;return{stg,oc,pc}}
+function storyCleared(c){
+ return UNL.has(c.id)||(PRO.cleared||[]).includes(c.id);
+}
+function campNext(){
+ const lineup=CAMP();
+ const next=lineup.find(c=>!storyCleared(c));
+ if(next)return CH.indexOf(next);
+ const missing=lineup.filter(c=>!UNL.has(c.id));
+ const pool=missing.length?missing:lineup;
+ G.campR=((G.campR??-1)+1)%pool.length;
+ return CH.indexOf(pool[G.campR]);
+}
+function startCards(){
+ const rival=G.f[1];
+ const deck=['fighter','xp','accessory','costume','item'];
+ for(let i=deck.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [deck[i],deck[j]]=[deck[j],deck[i]];
+ }
+ G.cards={deck,level:rival.lvl,id:rival.c.id,opened:[],focus:2};
+ G.scr='cards';
+}
+function giveCard(kind,id,level){
+ const name=CH.find(c=>c.id===id).name;
+ const hero=G.f[0].c.id;
+ const bonus=()=>{PRO.pt+=15;return ' +15 COİN'};
+ if(kind==='fighter'){
+  let floor=0;
+  for(let l=1;l<level;l++)floor+=xpNeed(l);
+  const duplicate=UNL.has(id)&&LV(id)>=level;
+  PRO.xp[id]=Math.max(PRO.xp[id]||0,floor);
+  if(!UNL.has(id)){
+   UNL.add(id);
+   saveUnl();
+   G.unl=name;
+   rosterHTML();
+  }
+  return ['KARAKTER',name,duplicate?bonus():'LV '+LV(id)];
+ }
+ if(kind==='xp'){
+  PRO.xp[hero]=(PRO.xp[hero]||0)+level;
+  return ['DENEYİM','+'+level+' XP',G.f[0].c.name];
+ }
+ if(kind==='costume'){
+  const duplicate=hasAlt(id);
+  if(!duplicate)PRO.own.push('costume_'+id);
+  return ['KOSTÜM',name,duplicate?bonus():'2. KOSTÜM'];
+ }
+ if(kind==='accessory'){
+  const owned=(PRO.gear||={});
+  const mask=(owned[id]||0)|LACC(LV(id));
+  const options=[[8,'Bileklik'],[16,'Altın bot'],[1,'Kolye'],[32,'Taç'],[64,'Ateş aurası']];
+  const gift=options.find(([bit])=>!(mask&bit));
+  if(gift)owned[id]=(owned[id]||0)|gift[0];
+  return ['AKSESUAR',name,gift?gift[1]:bonus()];
+ }
+ const items=['f1','t1',...CH.filter(c=>!c.boss).map(c=>'a_'+c.id)].filter(k=>!PRO.own.includes(k));
+ if(!items.length)return ['HEDİYE','COİN',bonus()];
+ const key=items[Math.floor(Math.random()*items.length)];
+ PRO.own.push(key);
+ if(key==='f1')return ['HEDİYE','Bronz','Çerçeve'];
+ if(key==='t1')return ['HEDİYE','Kapanış','Ustası'];
+ return ['HEDİYE',CH.find(c=>'a_'+c.id===key).name,'Avatar'];
+}
+function pickCard(i){
+ const d=G.cards;
+ if(d.opened.length>=2||d.opened.some(o=>o.i===i))return;
+ const lines=giveCard(d.deck[i],d.id,d.level);
+ d.opened.push({i,lines,t:G.tk});
+ if(d.opened.length===2){
+  const cleared=(PRO.cleared||=[]);
+  if(!cleared.includes(d.id))cleared.push(d.id);
+  G.finishedStory=CAMP().every(storyCleared)&&!PRO.storyDone;
+  if(G.finishedStory)PRO.storyDone=true;
+ }
+ for(const id of [d.id,G.f[0].c.id]){
+  if(LV(id)>=8&&!PRO.own.includes('a_'+id))PRO.own.push('a_'+id);
+ }
+ if(AW)AW.l=LV(AW.id);
+ proSave();
+ sfx('sel');
+}
+function cardsReady(){
+ const picks=G.cards.opened;
+ return picks.length===2&&G.tk-picks[1].t>=18;
+}
+function cardKeys(){
+ const d=G.cards;
+ if(any(['KeyA','ArrowLeft']))d.focus=(d.focus+4)%5;
+ if(any(['KeyD','ArrowRight']))d.focus=(d.focus+1)%5;
+ if(any(OK)){
+  if(cardsReady())G.scr='result';
+  else pickCard(d.focus);
+ }
+}
+const cardLeft=i=>17+i*58;
+function cardTouch(x,y){
+ if(cardsReady()&&y>=140&&x>=100&&x<=220){G.scr='result';return}
+ if(y<48||y>131)return;
+ for(let i=0;i<5;i++)if(x>=cardLeft(i)&&x<cardLeft(i)+54){
+  G.cards.focus=i;
+  pickCard(i);
+  return;
+ }
+}
+function drawCards(){
+ const d=G.cards;
+ X.drawImage(bg,0,0,W,H);
+ R(0,0,W,H,'#130b09dc');
+ T('GALİBİYET ÖDÜLÜ',160,15,12,'#ffd23f');
+ T(G.f[1].c.name+'  ·  LV '+d.level+'     /     '+d.opened.length+' / 2 KART',160,33,7,'#ffebce');
+ for(let i=0;i<5;i++){
+  const pick=d.opened.find(o=>o.i===i);
+  const age=pick?G.tk-pick.t:0;
+  const face=pick&&age>=7;
+  const edge=face?'#ffd23f':i===d.focus&&d.opened.length<2?'#ffefd6':'#e85c38';
+  ctx.save();
+  ctx.translate(cardLeft(i)+27,48);
+  ctx.scale(Math.abs(Math.cos(Math.min(age,14)*Math.PI/14)),1);
+  if(!pick&&d.opened.length===2)ctx.globalAlpha=.42;
+  R(-27,3,54,83,'#090505');
+  R(-27,0,54,83,face?'#143a32':'#481e1c');
+  frame(-27,0,54,83,edge,1.5);
+  if(face){
+   const [type,label,detail]=pick.lines;
+   T(type,0,10,6,'#ffd23f');
+   const c=CH.find(c=>c.id===d.id);
+   if(['fighter','costume','accessory'].includes(d.deck[i]))drawP(c,'n',-12,17,.75,1);
+   else T(d.deck[i]==='xp'?'XP':'★',0,33,17,'#ffd23f');
+   T(label,0,58,6.5,'#fff3db');
+   T(detail,0,71,6,'#9bf3c8');
+  }else{
+   frame(-23,4,46,75,'#a3452b',1);
+   for(let k=-4;k<=4;k++)R(-20,40+k*7,40,2,'#612620');
+   T('?',0,40,26,'#ffcf49');
+   T('★',0,69,6,'#ff945e');
+  }
+  ctx.restore();
+ }
+ if(cardsReady()){
+  R(100,143,120,24,'#ff5a36');
+  T('DEVAM ET',160,155,8,'#210e08','center',null);
+ }else T('İki kart seç  ·  Dokun veya ← → ve ENTER',160,155,7,'#f3e6cf');
+}
+
 function rosterHTML(){const RN=['Runner','Staff','Captain','Chief','Manager','Boss'];let last=-1,h='';CH.forEach(c=>{const r=Math.floor(RANK[c.id]??1);if(r!==last){h+=`<h4 class="rk">${RN[r]}</h4>`;last=r}const u=UNL.has(c.id),st=c.st||[3,3,3],pip=v=>'■'.repeat(v)+'<s>'+'■'.repeat(5-v)+'</s>';
- h+=`<div class="ch${u?'':' lk'}"><i style="${u?`background:url(${getP(c).toDataURL()}) center/cover;`:''}image-rendering:pixelated;width:48px;height:60px"></i><div><b>${c.full}${u?'':' 🔒'}</b><span>${c.tag}${c.ph?' · '+c.cm+'cm · '+PHT[c.ph][0]:''}</span><div class="pp"><u>HIZ ${pip(st[0])}</u><u>GÜÇ ${pip(st[1])}</u><u>CAN ${pip(st[2])}</u></div><p><em>SIGNATURE · ${c.sp}</em><br>${c.spd}</p><p><em class="u">ULTIMATE · ${c.sp2||''}</em><br>${c.spd2||''}</p><p><em class="f">FINISHER · ${c.ult||''}</em><br>${c.ultd||''}</p>${u?'':'<p class="lt">Story Mode’da yenerek açılır</p>'}</div></div>`});document.getElementById('roster').innerHTML=h}
+ h+=`<div class="ch${u?'':' lk'}"><i style="${u?`background:url(${getP(c).toDataURL()}) center/cover;`:''}image-rendering:pixelated;width:48px;height:60px"></i><div><b>${c.full}${u?'':' 🔒'}</b><span>${c.tag}${c.ph?' · '+c.cm+'cm · '+PHT[c.ph][0]:''}</span><div class="pp"><u>HIZ ${pip(st[0])}</u><u>GÜÇ ${pip(st[1])}</u><u>CAN ${pip(st[2])}</u></div><p><em>SIGNATURE · ${c.sp}</em><br>${c.spd}</p><p><em class="u">ULTIMATE · ${c.sp2||''}</em><br>${c.spd2||''}</p><p><em class="f">FINISHER · ${c.ult||''}</em><br>${c.ultd||''}</p>${u?'':'<p class="lt">Story Mode’da karakter kartıyla açılır</p>'}</div></div>`});document.getElementById('roster').innerHTML=h}
 rosterHTML();
 
 /* ---------- arka plan ---------- */
@@ -1212,7 +1366,7 @@ function cpuIn(f,o){
  return i;
 }
 
-function resGo(){if(G.tm&&NET&&NET.live&&NET.role==='host'){tmRes();return}if(G.camp&&G.campWin){if(!CH.some(c=>!UNL.has(c.id))&&G.unl&&!G.stDone){G.stDone=1;startTalk(endLines(),()=>{G.scr='title'});return}G.cur[1]=campNext();const sc=storyScene(G.cur[0],G.cur[1]);G.cos=[sc.pc,sc.oc];G.stg=sc.stg;bg=BGS[G.stg]}goMatch()}
+function resGo(){if(G.tm&&NET&&NET.live&&NET.role==='host'){tmRes();return}if(G.camp&&G.campWin){if(G.finishedStory&&!G.stDone){G.stDone=1;startTalk(endLines(),()=>{G.scr='title'});return}G.cur[1]=campNext();const sc=storyScene(G.cur[0],G.cur[1]);G.cos=[sc.pc,sc.oc];G.stg=sc.stg;bg=BGS[G.stg]}goMatch()}
 function goSelect(){stopSong();G.scr='select';G.ok=[false,false];G.cph=[false,false];G.wait=0;sfx('sel')}
 /* ---------- STORY MODE: diyaloglar ---------- */
 const DL={
@@ -1392,7 +1546,7 @@ function storyLines(a,b,vs){const A=CH[a],B=CH[b],L=[];
  return L}
 function startTalk(L,done){G.tl=L;G.ti=0;G.tt=0;G.tdone=done;G.scr='talk'}
 function goMatch(){if(G.camp&&G.mode===1)startTalk(storyLines(G.cur[0],G.cur[1]),startMatch);else if(G.mode===1&&!(NET&&NET.live))startTalk(storyLines(G.cur[0],G.cur[1],1),startMatch);else startMatch()}
-function endLines(){const A=CH[G.cur[0]];return[[-1,'Son rakip de yere düştü. Federal\'de mezar sessizliği. Kelimenin tam anlamıyla.'],[-1,'Sabah olduğunda "Ayın Çalışanı" panosunda yeni bir fotoğraf vardı: '+A.full+'. Siyah kurdeleli değildi. Bu bir başarıydı.'],[0,(DL[A.id]||['',''])[1]],[-1,'Ödül: yarın yine shift var. Hem de açılış.'],[-1,'STORY MODE TAMAMLANDI · Artık herkes açık. Tebrikler, hayatta kaldın.']]}
+function endLines(){const A=CH[G.cur[0]];return[[-1,'Son rakip de yere düştü. Federal\'de mezar sessizliği. Kelimenin tam anlamıyla.'],[-1,'Sabah olduğunda "Ayın Çalışanı" panosunda yeni bir fotoğraf vardı: '+A.full+'. Siyah kurdeleli değildi. Bu bir başarıydı.'],[0,(DL[A.id]||['',''])[1]],[-1,'Ödül: yarın yine shift var. Hem de açılış.'],[-1,'STORY MODE TAMAMLANDI · Tüm rakipleri yendin. Tebrikler, hayatta kaldın.']]}
 function talkStep(){const l=G.tl[G.ti];if(!l){G.tdone();return}const n=l[1].length;if(G.tt<n)G.tt+=1.2;
  if(prs.has('Backspace')){G.tdone();return}
  if(any(OK)){if(G.tt<n)G.tt=n;else{G.ti++;G.tt=0;sfx('sel');if(G.ti>=G.tl.length)G.tdone()}}}
@@ -1408,7 +1562,7 @@ function drawTalk(){X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.72)');const
  T('ENTER / dokun: devam  ·  ⌫: atla',W/2,174,6,'#c9b49a')}
 function startMatch(){stopSong();bg=BGS[G.stg||0];G.f=[mk(G.cur[0],G.cos[0]),mk(G.cur[1],G.cos[1])];G.res=null;G.tagIn=[0,0];G.tagcd=[0,0];if(G.tm){const T=G.tm,A=T.teams[T.cur[0]],B=T.teams[T.cur[1]],cl=tmCtrl();if(T.kind==='tag'&&T.pick){const P=T.pick;G.res=[G.f[0],G.f[1]];G.f=[mk(P[0][0],P[0][1]),mk(P[1][0],P[1][1])];G.f[0].slot=A[0];G.f[1].slot=B[0];G.res[0].slot=A[1%A.length];G.res[1].slot=B[1%B.length]}else{G.f[0].slot=cl[0];G.f[1].slot=cl[1]}}applyLv();G.round=1;startRound();G.scr='fight';G.pause=false}
 function sideLv(f,side){const id=f.c.id;if(NET&&NET.live){const sl=f.slot!=null?f.slot:side;if(sl===0)return NET.role==='host'?LV(id):1;const c=NET.conns&&NET.conns.find(q=>q.slot===sl);return Math.max(1,Math.min(20,(c&&c.lvs&&c.lvs[id])|0||1))}return side===0?LV(id):cpuLv(id)}
-function applyLv(){const L=(f,s)=>{if(!f)return;const l=sideLv(f,s);f.lvl=l;f.pk=perks(f.c.id,l);f.lvp=LPW[l];f.max+=LHP(l);f.acc=LACC(l)&(f.c.boss?~2:~0)};G.f.forEach(L);if(G.res)G.res.forEach(L)}
+function applyLv(){const L=(f,s)=>{if(!f)return;const l=sideLv(f,s);f.lvl=l;f.pk=perks(f.c.id,l);f.lvp=LPW[l];f.max+=LHP(l);f.acc=(LACC(l)|(s===0&&!(NET&&NET.live)?PRO.gear?.[f.c.id]||0:0))&(f.c.boss?~2:~0)};G.f.forEach(L);if(G.res)G.res.forEach(L)}
 function startRound(){
  G.f.forEach((f,i)=>Object.assign(f,{uc:0,ucS:[],x:i?220:100,y:0,vx:0,vy:0,face:i?-1:1,hp:f.max,lag:f.max,en:f.pk&&f.pk.start?36:30,finU:0,sw:0,st:'idle',atk:null,mind:0,frz:0,charm:0,sleep:0,hide:0,blind:0,bub:null,stun:0,guard:false,call:null,ai:{t:0,hold:{}}}));
  if(G.res)G.res.forEach(f=>f&&Object.assign(f,{hp:f.max,lag:f.max,en:30,st:'idle',atk:null,stun:0,bub:null}));G.pr=[];G.fx=[];G.rs='intro';G.rt=110;G.clock=3600;G.final=G.f[0].wins===1&&G.f[1].wins===1;
@@ -1427,6 +1581,7 @@ function step(){
  }else if(G.scr==='select')selStep();
  else if(G.scr==='stage')stgStep();
  else if(G.scr==='fight')fightStep();
+ else if(G.scr==='cards')cardKeys();
  else if(G.scr==='talk')talkStep();
  else if(G.scr==='result'){G.win.t++;if(any(OK)||(G.tm&&NET&&NET.live&&G.win.t>600))resGo();else if(prs.has('Backspace')&&!G.tm)goSelect()}
  prs.clear();if(NET&&NET.p0)NET.p0.clear();
@@ -1499,7 +1654,7 @@ function fightStep(){
   if(G.rt===100&&G.rw>=0){const w=G.f[G.rw];if(w.st!=='ko')Object.assign(w,{atk:null,stun:0,st:'win',vx:0})}
   if(G.rt<=0){const w=G.f.findIndex(f=>f.wins>=2);
    if(w>=0){G.scr='result';G.win={c:G.f[w].c,face:1,y:0,atk:null,t:0,p:w,lc:G.f[1-w].c};{const wi=G.f[w].c.id,li=G.f[1-w].c.id,ro=RO[li]||[''];const q=wi==='selma'?'...':(say(wi,ro[(G.tk>>3)%ro.length])||'');G.win.q=q}G.unl='';playSong(sgFor(G.f[1-w].c.id,!(NET&&NET.live)?w!==0:(w!==mySide()&&!tmSpect())));AW=null;if(!(NET&&NET.live)){award(G.f[0].c.id,w===0,G.camp?'story':'cpu',G.f[0].wins)}else if(NET.role==='host'&&!tmSpect()){const ms=mySide();award(G.f[ms].c.id,w===ms,'online',G.f[ms].wins)}if(G.tm&&NET&&NET.live&&NET.role==='host'){lbResult(w);tmEnd(w)}if(!(NET&&NET.live)&&(G.mode===1?w===0:true))cwAdd(G.f[w].c.id);else if(NET&&NET.live&&w===mySide())cwAdd(G.f[w].c.id);
-    if(G.camp&&w===0){const oc=G.f[1].c;if(!UNL.has(oc.id)){UNL.add(oc.id);saveUnl();G.unl=oc.full;rosterHTML()}G.campWin=1}else G.campWin=0}else{G.round++;startRound()}}
+    if(G.camp&&w===0){G.campWin=1;startCards()}else G.campWin=0}else{G.round++;startRound()}}
  }
 }
 
@@ -1782,7 +1937,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.07';
+const VER='v1.08';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -1803,7 +1958,7 @@ function drawStage(){
 function drawSelect(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.8)');
  T('KARAKTERİNİ SEÇ',W/2,12,11,'#ffd23f');
- {const nl=CH.filter(c=>!UNL.has(c.id)).length;if(G.camp){const L=CAMP(),d=L.filter(c=>UNL.has(c.id)).length;T('STORY '+d+'/'+L.length,8,12,6,'#5fd38a','left')}if(nl)T(nl+' kilitli',W-(document.documentElement.classList.contains('wide')?34:8),12,6,'#c9b49a','right');if(G.lockMsg>0){G.lockMsg--;T('KİLİTLİ · KAMPANYADA YENEREK AÇ',W/2,90,7,'#ff5a36')}}
+ {const nl=CH.filter(c=>!UNL.has(c.id)).length;if(G.camp){const L=CAMP(),d=L.filter(storyCleared).length;T('STORY '+d+'/'+L.length,8,12,6,'#5fd38a','left')}if(nl)T(nl+' kilitli',W-(document.documentElement.classList.contains('wide')?34:8),12,6,'#c9b49a','right');if(G.lockMsg>0){G.lockMsg--;T('KİLİTLİ · KAMPANYADA YENEREK AÇ',W/2,90,7,'#ff5a36')}}
  CH.forEach((c,i)=>{const x=CX(i),y=CY(i);
   const sel0=G.cur[0]===i,sel1=G.mode===2&&G.cur[1]===i,cpu=G.mode===1&&G.ok[0]&&G.cur[1]===i,on=sel0||sel1||cpu;
   R(x,y,CW,CHH,'#120a08');ctx.save();ctx.beginPath();ctx.rect(x,y,CW,CHH);ctx.clip();drawP(c,(sel0&&G.ok[0])||((sel1||cpu)&&G.ok[1])?'h':'n',x+(CW-32*CS)/2,y,CS,1);ctx.restore();
@@ -1841,7 +1996,7 @@ function drawResult(){
  if(song&&w.lc){const n=(w.t>>4)%2;T(SGNOW?'♪ '+SGNOW.toLocaleUpperCase('tr')+' ♪':'♪ '+w.lc.name+' İÇİN ÖZEL ŞARKI ♪',W/2,162,7,n?'#ff9ab8':'#ffd23f')}
  if(AW&&w.t>30){AW.t++;const c=CH.find(q=>q.id===AW.id),I=lvInfo(PRO.xp[AW.id]);R(6,98,96,AW.ups.length?40:28,'rgba(10,5,4,.82)');T('+'+AW.xp+' XP  ·  +'+AW.pt+' COİN',54,104,5.5,'#5fd38a');T((c?c.sn||c.name:'')+' · LV '+AW.l,54,112,6,'#ffd23f');R(14,117,80,3,'#3a241c');R(14,117,I.n?80*I.x/I.n:80,3,'#ffd23f');if(AW.ups.length){const u=AW.ups[AW.ups.length-1];T('LEVEL ATLADI!',54,126,6,AW.t%20<12?'#ffffff':'#ffd23f');T(lvR(AW.id,u)||'',54,133,4.6,'#f3e6cf')}}
  if(G.unl){R(W/2-80,63,160,13,'#2f6b57');T('KİLİT AÇILDI: '+G.unl.toLocaleUpperCase('tr'),W/2,69.5,7,'#f3e6cf')}
- if(G.camp&&G.campWin&&!CH.some(c=>!UNL.has(c.id))&&G.unl)T('STORY MODE TAMAMLANDI! HERKES AÇIK',W/2,82,7,'#ffd23f');
+ if(G.camp&&G.campWin&&G.finishedStory)T('STORY MODE TAMAMLANDI!',W/2,82,7,'#ffd23f');
  T(G.camp?(G.campWin?'ENTER / dokun: sıradaki rakip  ·  ⌫: karakter seç':'ENTER / dokun: tekrar dene  ·  ⌫: karakter seç'):'ENTER / dokun: rövanş  ·  ⌫: karakter seç',W/2,172,6.5,'#f3e6cf');
 }
 // Extend the stage behind the fixed 16:9 playfield without scaling the fighters or inputs.
@@ -1889,7 +2044,7 @@ function draw(){
  updateScenery();
  {const np=G.scr!=='fight';if(np!==draw.np){draw.np=np;document.documentElement.classList.toggle('nopad',np)}const tg=!!(G.tm&&G.tm.kind==='tag'&&G.scr==='fight');if(tg!==draw.tg){draw.tg=tg;document.documentElement.classList.toggle('tagon',tg)}}
  ctx=X;X.setTransform(SC,0,0,SC,0,0);X.imageSmoothingEnabled=false;
- if(G.scr==='title')drawTitle();else if(G.scr==='select')drawSelect();else if(G.scr==='stage')drawStage();else if(G.scr==='fight')drawFight();else if(G.scr==='talk')drawTalk();else drawResult();
+ if(G.scr==='title')drawTitle();else if(G.scr==='select')drawSelect();else if(G.scr==='stage')drawStage();else if(G.scr==='fight')drawFight();else if(G.scr==='cards')drawCards();else if(G.scr==='talk')drawTalk();else drawResult();
  drawTM();
 }
 
@@ -2115,6 +2270,7 @@ cv.addEventListener('pointerdown',e=>{
   let p=G.ok[0]?1:0;if(NET&&NET.live){p=mySide();if(G.ok[p])return}
   if(G.cur[p]===i){prs.add(p&&G.mode!==1?'KeyJ':'KeyF')}else{G.cur[p]=i;if(G.cph)G.cph[p]=false;sfx('sel')}
  }
+ else if(G.scr==='cards')cardTouch(x,y);
  else if(G.scr==='result')resGo();
  else if(G.scr==='fight'&&G.pause)G.pause=false;
 });
