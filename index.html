@@ -718,8 +718,9 @@ const SP2={
 /* ---------- oyun durumu ---------- */
 const G={scr:'title',mode:1,tk:0,cur:[0,1],cos:[0,0],stg:0,sc:0,ok:[false,false],wait:0,f:[],pr:[],fx:[],stop:0,shake:0,pause:false,
  demo:[0,1,2,3].map((i,k)=>({c:CH[i],face:k<2?1:-1,y:0,atk:null,t:k*7,x:[38,82,238,282][k]}))};
-const COS=[{n:'KLASİK'},{n:'FEDERAL FORMA',o:{style:'tee',shirt:'#141416',apron:'#141416',pants:'#1c1c22',shoe:'#e8e8e8',flogo:1,scarf:0,wide:0,stripes:0,sun:0,guitar:0}},{n:'YILBAŞI',o:{style:'sweater',shirt:'#b01c28',apron:'#b01c28',pants:'#1c1c22',shoe:'#1a1a1a',santa:1,scarf:0,wide:0,stripes:0,sun:0}}];
-const COSV=CH.map(c=>COS.map((k,j)=>j?Object.assign({},c,k.o,{ck:c.id+'_'+j}):c));
+// her karakterin 2 kostümü var: 0 Klasik, 1 ikinci kostüm (c.alt ile karaktere özel olabilir; ileride kostüme göre skiller de değişebilir)
+const COS=[{n:'KLASİK'},{n:'YILBAŞI',o:{style:'sweater',shirt:'#b01c28',apron:'#b01c28',pants:'#1c1c22',shoe:'#1a1a1a',santa:1,scarf:0,wide:0,stripes:0,sun:0}}];
+const COSV=CH.map(c=>{const a=c.alt||COS[1];return[Object.assign(c,{cn:COS[0].n}),Object.assign({},c,a.o,{ck:c.id+'_1',cn:a.n})]});
 const mk=(i,j=0)=>({c:COSV[i][j],max:CH[i].hp,wins:0,t:0});
 function proj(f,k,vx,y,w,h,dmg,life,boom){G.pr.push({k,own:f,x:f.x+f.face*14,y,vx:vx*f.face,dir:f.face,w,h,dmg,life,boom,ret:0,hit:0,t:0})}
 function fx(x,y,c){G.fx.push({x,y,c,t:0})}
@@ -1035,7 +1036,7 @@ function drawSelect(){
  for(let p=0;p<2;p++){const x=p?165:10,y=110;R(x,y,145,58,'#1c0f0c');
   if(p===1&&G.mode===1&&!G.ok[0]){T('Sonra rakibini seçeceksin',x+72,y+29,6.5,'#c9b49a');continue}
   const c=CH[G.cur[p]],col=p?'#4fd1ff':'#ff5a36';
-  R(x+3,y+4,42,52,'#120a08');R(x+3,y+46,42,10,'#2a1712');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,42,52);ctx.clip();const fx0=x+24,fy0=y+55;ctx.translate(fx0,fy0);ctx.scale(.9,.9);ctx.translate(-fx0,-fy0);drawF({c:COSV[G.cur[p]][G.cos[p]],face:p?-1:1,y:0,atk:null},fx0,fy0,G.ok[p]?'win':'idle',G.tk);ctx.restore();R(x+3,y+50,42,6,'rgba(10,5,4,.75)');T('◀ '+COS[G.cos[p]].n+' ▶',x+24,y+53,4,'#ffd23f');frame(x+3,y+4,42,52,col,1);
+  R(x+3,y+4,42,52,'#120a08');R(x+3,y+46,42,10,'#2a1712');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,42,52);ctx.clip();const fx0=x+24,fy0=y+55;ctx.translate(fx0,fy0);ctx.scale(.9,.9);ctx.translate(-fx0,-fy0);drawF({c:COSV[G.cur[p]][G.cos[p]],face:p?-1:1,y:0,atk:null},fx0,fy0,G.ok[p]?'win':'idle',G.tk);ctx.restore();R(x+3,y+50,42,6,'rgba(10,5,4,.75)');T('◀ '+COSV[G.cur[p]][G.cos[p]].cn+' ▶',x+24,y+53,4,'#ffd23f');frame(x+3,y+4,42,52,col,1);
   const FT=(s,yy,sz,cl)=>{ctx.font=`700 ${sz}px ${FONT}`;const w=ctx.measureText(s).width;T(s,x+48,yy,w>93?sz*93/w:sz,cl,'left')};
   FT((p?(G.mode===1?'CPU':'2P'):'1P')+' · '+c.name,y+8,8,col);
   if(G.ok[p])T('HAZIR!',x+141,y+8,7,'#5fd38a','right');
