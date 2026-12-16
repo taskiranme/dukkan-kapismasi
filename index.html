@@ -734,7 +734,7 @@ const SF={hit:[190,55,'square',.13],block:[520,380,'triangle',.07],jump:[300,620
 let NET=null;
 function sfx(k){if(NET&&NET.live&&NET.role==='host')(G.snd||(G.snd=[])).push(k);if(!AC||muted)return;try{const m=SF[k],t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=m[2];o.frequency.setValueAtTime(m[0],t);o.frequency.exponentialRampToValueAtTime(m[1],t+m[3]);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+m[3]);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+m[3]+.02)}catch(e){}}
 const muBtn=document.getElementById('mu');
-const LS={barmen:1,barista:1,ozan:1,garson:1,yigit:1,firat:1,deniz:1,burak:1};let song=null;
+const LS={argun:1,asci:1,barista:1,barmen:1,burak:1,deniz:1,duru:1,elis:1,eren:1,eylul:1,firat:1,garson:1,gulin:1,heval:1,ilayda:1,irmak:1,kadir:1,kenan:1,mert:1,miray:1,nazli:1,ozan:1,ozlem:1,rifat:1,selma:1,sina:1,tugser:1,yagiz:1,yigit:1,yunus:1};let song=null;
 function stopSong(){if(song){try{song.pause()}catch(e){}song=null}if(sSrc){try{sSrc.stop()}catch(e){}sSrc=null}playSong.k=(playSong.k||0)+1}
 function songWA(id,k){if(!AC)return;const go=b=>{if(k!==playSong.k||muted)return;try{if(AC.state!=='running')AC.resume().catch(()=>{});const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.9;s.buffer=b;s.connect(g).connect(AC.destination);s.start(0);sSrc=s}catch(e){}};if(sBuf[id])return go(sBuf[id]);fetch('ses/'+id+'.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{sBuf[id]=b;go(b)}).catch(()=>{})}
 function playSong(id){stopSong();if(!LS[id]||muted)return;const k=playSong.k;try{const a=SE||new Audio();a.src='ses/'+id+'.mp3';a.volume=.9;a.currentTime=0;song=a;const p=a.play();if(p&&p.then)p.then(()=>{if(a===SE)seOk=true}).catch(()=>{if(k===playSong.k){song=null;songWA(id,k)}})}catch(e){song=null;songWA(id,k)}}
@@ -1612,7 +1612,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.94';
+const VER='v0.95';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
