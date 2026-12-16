@@ -1083,21 +1083,65 @@ asci:['Mutfakta sözüm geçer: ',' Servis!'],
 barmen:['Tutanağa geçiyorum: ',' İmzala.'],
 tugser:['Kısa bir toplantı: ',' Toplantı bitti.'],
 argun:['Aile babası olarak söylüyorum: ',' Tesla bekliyor.']};
-/* özel ikililer: [rakibin sözü, oyuncunun cevabı] */
-const PAIR={
-'barmen|tugser':['Patron, tutanak tutmak işim. Bugün de sizinkini tutacağım. Saygıyla.','Erdem, tutanakların masamda. Hepsinde senin imzan var, benim de cevabım.'],
-'tugser|barmen':['Operasyon müdürüm kapıda. Bu da bir toplantı mı?','Hayır patron. Bu bir tutanak.'],
-'ozan|garson':['İki salon şefi, tek salon. Biri fazla, Gökçe.','Kural kitabında yazıyor Ozan: salon şefi olan bir kişi kalır.'],
-'garson|ozan':['Ozan, rezervasyon yok demeyi bırak. Bugün sana masa yok.','Gökçe, kırmızı kalemini sakla. Bugün kırmızı başka şey olacak.'],
-'yigit|deniz':['Deniz, aynı barda iki kaptan olmaz.','Haklısın Yiğit. Biri buz kovasına girecek.'],
-'deniz|yigit':['Yiğit, küsmeden önce bir shake içelim mi?','Konuşmuyorum Deniz. Ama dövüşürüm.'],
-'argun|tugser':['Tuğser Hanım, Wi-Fi şifresini değiştirdim.','Argun Bey, fincanınızda yeni şifreyi gördüm. Siz kaybediyorsunuz.'],
-'tugser|argun':['Argun Bey, Tesla\'nızı benim Mercedes\'imin arkasına park etmişsiniz.','Tuğser Hanım, otopilot öyle istedi.']};
+const PR2=[
+['nazli','rifat','Rifat abi, ikimiz de runner\'ız ama ben koşuyorum, sen tepsiyi hesaplıyorsun.','Nazlı, sen koşarken ben açısını hesaplıyorum. Bu yüzden sen düşüyorsun, ben düşmüyorum.'],
+['nazli','ozan','Ozan, bugün bana kaç kere "koş" dedin biliyor musun? 47. Saydım.','Nazlı, 48. kere söylüyorum: koş. Ama bu sefer benden kaç.'],
+['rifat','sina','Sina, iki mühendis bir barda. Fıkra gibi ama sonu kötü bitiyor.','Rifat, statik hesabını gördüm. Hatalı. Seni de düzelteceğim.'],
+['eren','kadir','Kadir abi, senin minibüsle bir iş yapalım, kimse sormaz.','Evlat, o minibüse binen geri dönmüyor. Bilmem anlatabildim mi?'],
+['eren','garson','Gökçe Hanım, menüyü ezberledim! Yarısını. Çeyreğini. Tamam, hiç.','Eren, kural kitabının ilk maddesi menüyü bilmek. Senin için son madde.'],
+['eylul','firat','Fırat, hayranların varmış. Benim de var. Seninkiler benimkileri kıskanıyor.','Eylül, bu salonda tek bir yakışıklı olabilir. Ve bu bıyık bana ait.'],
+['eylul','duru','Duru, aynaya beraber baktık, ayna benden yana çıktı.','Eylül, ben kaybolmayı bilirim. Sen de birazdan kaybolacaksın, aynadan bile.'],
+['miray','ozlem','Özlem abla, kedim masaya tüy bıraktı, kızma ama.','Miray, o tüyleri tek tek topladım. Sırada sen varsın.'],
+['miray','yunus','Yunus, kediler varoluşu sorgular mı sence?','Miray, kediler sorgulamaz. Sadece masadan bardağı iter. Ben de seni iteceğim.'],
+['furkan','kadir','Kadir abi, senin minibüs mü hızlı benim motor mu?','Furkan, minibüs yavaştır ama seni ezer. Motor hızlıdır ama devrilir.'],
+['furkan','ozan','Ozan abi, rush hour diyorsun ama ben acele etmem.','Furkan, sen acele etmezsin, ben de beklemem. Seni ezip geçerim.'],
+['sina','yunus','Yunus, felsefe temel atmaz. Ben atarım.','Sina, temeli atarsın ama anlamını bilmezsin. Betonun ruhu yok.'],
+['elis','barista','Yağmur, zihin kontrolünü inceledim. Klinik olarak endişe verici.','Elis, gözlerime bak. Şimdi kendi terapini kendine yapacaksın.'],
+['elis','irmak','Irmak, 4 saattir konuşuyorsun. Bu bir seans olsa ücretin dudak uçuklatırdı.','Elis, beni analiz etme, dinle. Daha anlatacaklarım bitmedi.'],
+['yildiz','yunus','Yunus bilader, kahveyi demle, felsefeyi sonra yaparsın.','Yıldız, kahve de bir sorudur. Sen ise cevapsız bir siparişsin.'],
+['yildiz','barista','Yağmur abla, İzmir\'de bar şefleri böyle sert bakmaz bilader.','Yıldız, burası İzmir değil. Burada sert bakarım, sonra seni kontrol ederim.'],
+['heval','asci','Şefim, mutfakta benim sesim mi duyuluyor, sizin tavanız mı?','Heval, tavam konuşmaz. Vurur. Sen de birazdan susacaksın.'],
+['heval','selma','SELMA! NEDEN HİÇ KONUŞMUYORSUN?!','...'],
+['ilayda','asci','Şefim, o tabağı ben kırmadım. Tamam ben kırdım. Amcalarım öder.','İlayda, amcaların tabağı öder ama mutfağı ben yönetirim.'],
+['ilayda','emre','Emre, kazanını düşürürsem kızma, refleks.','İlayda, kazanım düşmez. Ama sen düşersin, ben de güldürürüm.'],
+['selma','asci','...','Selma, tek kelime etmeden mutfağı tertemiz yaptın. Şimdi beni de mi temizleyeceksin?'],
+['selma','ozlem','...','Selma, sen de mi temizlik manyağısın? Bu bar ikimize dar.'],
+['emre','asci','Şefim, Mengen usulü pilav mı yapsak, yoksa sizi mi pişirsek?','Emre, Mengen\'den gelen her aşçıyı tavamdan geçirdim. Sıra sende.'],
+['mert','ozan','Ozan Bey, misafiri ben karşılarım, siz kapıdan çevirirsiniz. Kibarca söylüyorum.','Mert abi, sen hoş geldin dersin, ben rezervasyon yok derim. İkisi de bir veda.'],
+['mert','garson','Gökçe Hanım, kural kitabınızda kibarlık maddesi var mı?','Mert, var. Kibarca yere serilmek de kurala dahil.'],
+['gulin','kenan','Kenan, gitarıma bir el öpücüğü daha atarsan teli kafana takarım.','Brocuğum Gülin, rock\'çılar da sevilmeyi hak eder. Mamma mia!'],
+['gulin','deniz','Deniz, shaker sesi gitarıma ritim tutamaz.','Gülin, gitarın sus diyor. Shaker konuşuyor.'],
+['kenan','burak','Brocuğum Burak, flört mü edelim kültürel sohbet mi?','Kenan, kültürel sohbetin ilk kuralı: el öpülmez.'],
+['ozlem','kadir','Kadir abi, minibüsünün içi çöplük olmuş. Önce onu temizleyeceğim, sonra seni.','Özlem, minibüsüme dokunma. Kardeşlerimi çağırırım, onlar da dağınık.'],
+['yagiz','deniz','Deniz, sen shaker sallarsın, ben shaker\'ı kaybolturum.','Yağız, numaraların güzel ama shaker\'ım hep geri döner. Yüzüne.'],
+['yagiz','barista','Yağmur, bir kart seç. Zihin kontrolüne karşı bir numaram var.','Yağız, ben kartı seçmem. Senin elinle sana seçtiririm.'],
+['kadir','barmen','Erdem, minibüsün sigortası bitti, tutanağa yazma.','Kadir abi, yazdım bile. İmzanızı bekliyorum.'],
+['yigit','deniz','Deniz, aynı barda iki kaptan olmaz.','Haklısın Yiğit. Biri buz kovasına girecek.'],
+['yigit','burak','Burak, kültürel sohbetini dinledim. Küstüm.','Yiğit, küsmen de bir kültür. Tezime ekliyorum.'],
+['yigit','barista','Şefim, sana küsmedim. Sadece buz kovasını saklıyorum.','Yiğit, gözlerime bak. Şimdi barışacaksın. Kendi yüzünle.'],
+['duru','irmak','Irmak, sen anlatmaya başlarken ben shiftten çıkmıştım. Döndüm, hâlâ anlatıyorsun.','Duru, dur bitiriyorum: sonra ne oldu biliyor musun... Neyse, dövüşelim.'],
+['duru','firat','Fırat, hayranların masaları doldurdu, servis yine bana kaldı.','Duru, sen kaybolursun, ben karizmayla kalırım.'],
+['irmak','firat','Fırat, sana bir şey anlatayım. Hayranlarınla ilgili. Uzun.','Irmak, hayranlarımı anlatmana gerek yok. Onlar zaten burada.'],
+['deniz','burak','Burak, ben shaker sallarım, sen kafa sallarsın. Kim kazanır?','Deniz, ben kazanırım. Çünkü bu konuda bir tez yazdım.'],
+['garson','barista','Yağmur, kural kitabında zihin kontrolü yasak.','Gökçe, kural kitabını ben yazdırdım sana. Hatırlamıyorsun bile.'],
+['ozan','asci','Hikmet şef, salon dolu! Tabaklar nerede?!','Ozan, tabaklar geliyor. Önce tavanın sıcaklığını kafanda test edelim.'],
+['ozan','barista','Yağmur, salon benden sorulur, zihinler senden.','Ozan, rush hour\'da bile zihnin bende. Koşmaya devam et.'],
+['asci','barmen','Erdem, mutfak benim krallığım. Tutanakla giremezsin.','Hikmet şef, tutanak her kapıdan girer. Tava dahil.'],
+['barmen','barista','Yağmur, bar şefi olarak tutanakları neden imzalamıyorsun?','Erdem, imzaladım. Sen öyle hatırlıyorsun çünkü öyle istedim.'],
+['barmen','ozan','Ozan, rush hour\'da kapıdan çevirdiğin misafirler tutanağa geçti.','Erdem, tutanağına rezervasyon yok. Sıraya gir.'],
+['barmen','tugser','Patron, tutanak tutmak işim. Bugün de sizinkini tutacağım. Saygıyla.','Erdem, tutanakların masamda. Hepsinde senin imzan var, benim de cevabım.'],
+['barmen','argun','Argun Bey, Wi-Fi yine çöktü, tutanak tuttum.','Erdem, Wi-Fi çökmedi. Ben kapattım. Sen gitme diye.'],
+['argun','tugser','Tuğser Hanım, Wi-Fi şifresini değiştirdim.','Argun Bey, fincanınızda yeni şifreyi gördüm. Siz kaybediyorsunuz.'],
+['tugser','nazli','Nazlı, en çalışkanımsın. Bu yüzden canını en son yakacağım.','Patron, ben dövüşmeye değil, terfiye geldim!'],
+['argun','kadir','Kadir, Tesla\'m senin minibüsü solladı.','Argun Bey, solladı ama minibüs hâlâ ayakta. Elektrik bitince ararsınız.'],
+['deniz','yigit','Yiğit, küsmeden önce bir shake içelim mi?','Konuşmuyorum Deniz. Ama dövüşürüm.'],
+['barmen','kadir','Kadir abi, minibüsün park cezaları masamda birikti.','Erdem, o cezaları kardeşlerim öder. Sen de birazdan ödersin.']];
+const PAIR={};for(const[x,y,a,b]of PR2){PAIR[x+'|'+y]=[a,b];if(!PAIR[y+'|'+x])PAIR[y+'|'+x]=[b,a]}
 function say(id,x){if(id==='selma')return null;const v=VO[id]||['',''];let s=x;if(v[0].endsWith(', '))s=s.charAt(0).toLocaleLowerCase('tr')+s.slice(1);return v[0]+s+v[1]}
 const NARR='ANLATICI';
-function storyLines(a,b){const A=CH[a],B=CH[b],L=[];
- if(!G.stIntro){G.stIntro=1;L.push([-1,'Yılbaşı gecesi, Federal kapanmak üzere. Kapanmayacak.'],[-1,'Patron bir duyuru astı: "Ayın Çalışanı panosuna fotoğrafı asılan yaşar. Diğerleri bu gece kapanışı yapar. Tek başına. Bütün bulaşıklarla." Geçen yıl kapanışa kalanlardan hâlâ haber yok.'],[-1,A.full+' önlüğünü bağladı. Kendi kefenini bağlar gibi.'])}
- if(B.boss&&!G.stBoss){G.stBoss=1;L.push([-1,'Bütün ekibi devirdin. Bar sessiz. Sadece buz makinesinin hıçkırığı duyuluyor.'],[-1,'Işıklar söndü. Kapı açıldı. İçeri patronlar girdi. Birinin elinde kürek var.'])}
+function storyLines(a,b,vs){const A=CH[a],B=CH[b],L=[];
+ if(vs){}else if(!G.stIntro){G.stIntro=1;L.push([-1,'Yılbaşı gecesi, Federal kapanmak üzere. Kapanmayacak.'],[-1,'Patron bir duyuru astı: "Ayın Çalışanı panosuna fotoğrafı asılan yaşar. Diğerleri bu gece kapanışı yapar. Tek başına. Bütün bulaşıklarla." Geçen yıl kapanışa kalanlardan hâlâ haber yok.'],[-1,A.full+' önlüğünü bağladı. Kendi kefenini bağlar gibi.'])}
+ if(vs){}else if(B.boss&&!G.stBoss){G.stBoss=1;L.push([-1,'Bütün ekibi devirdin. Bar sessiz. Sadece buz makinesinin hıçkırığı duyuluyor.'],[-1,'Işıklar söndü. Kapı açıldı. İçeri patronlar girdi. Birinin elinde kürek var.'])}
  else L.push([-1,DARK[(G.stN=(G.stN||0)+1)%DARK.length]]);
  L.push([-1,'RAKİP: '+B.full+' · '+B.tag]);
  if(a===b)return L;
@@ -1109,7 +1153,7 @@ function storyLines(a,b){const A=CH[a],B=CH[b],L=[];
  const t=(DL[B.id]||[''])[0];if(t&&B.id!=='selma')L.push([1,t]);
  return L}
 function startTalk(L,done){G.tl=L;G.ti=0;G.tt=0;G.tdone=done;G.scr='talk'}
-function goMatch(){if(G.camp&&G.mode===1)startTalk(storyLines(G.cur[0],G.cur[1]),startMatch);else startMatch()}
+function goMatch(){if(G.camp&&G.mode===1)startTalk(storyLines(G.cur[0],G.cur[1]),startMatch);else if(G.mode===1&&!(NET&&NET.live))startTalk(storyLines(G.cur[0],G.cur[1],1),startMatch);else startMatch()}
 function endLines(){const A=CH[G.cur[0]];return[[-1,'Son rakip de yere düştü. Federal\'de mezar sessizliği. Kelimenin tam anlamıyla.'],[-1,'Sabah olduğunda "Ayın Çalışanı" panosunda yeni bir fotoğraf vardı: '+A.full+'. Siyah kurdeleli değildi. Bu bir başarıydı.'],[0,(DL[A.id]||['',''])[1]],[-1,'Ödül: yarın yine shift var. Hem de açılış.'],[-1,'STORY MODE TAMAMLANDI · Artık herkes açık. Tebrikler, hayatta kaldın.']]}
 function talkStep(){const l=G.tl[G.ti];if(!l){G.tdone();return}const n=l[1].length;if(G.tt<n)G.tt+=1.2;
  if(prs.has('Backspace')){G.tdone();return}
@@ -1117,7 +1161,7 @@ function talkStep(){const l=G.tl[G.ti];if(!l){G.tdone();return}const n=l[1].leng
 function drawTalk(){X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.72)');const l=G.tl[G.ti];if(!l)return;
  const who=l[0];[0,1].forEach(p=>{const c=CH[G.cur[p]];const P=getP(c,who===p?'n':'n');const w=64,h=80,x=p?W-w-14:14,y=20;
   R(x,y,w,h,c.bgc||'#2a1a14');ctx.save();if(p){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(P,0,0,w,h)}else ctx.drawImage(P,x,y,w,h);ctx.restore();if(who!==p)R(x,y,w,h,'rgba(10,5,4,.6)');frame(x,y,w,h,who===p?'#ffd23f':'#3a241c',who===p?2:1);T(c.full.toLocaleUpperCase('tr'),x+w/2,y+h+7,7,who===p?'#ffd23f':'#8a7a6a')});
- T('STORY MODE',W/2,12,9,'#ffd23f');
+ T(G.camp?'STORY MODE':'VS',W/2,12,9,'#ffd23f');
  const bx=10,by=116,bw=W-20,bh=50;R(bx,by,bw,bh,'rgba(10,5,4,.92)');frame(bx,by,bw,bh,who<0?'#5fd38a':'#ff5a36',1);
  const nm=who<0?NARR:CH[G.cur[who]].full.toLocaleUpperCase('tr');T(nm,bx+6,by+7,7,who<0?'#5fd38a':'#ffd23f','left');
  const s=l[1].slice(0,Math.floor(G.tt));ctx.font=`700 7px ${FONT}`;const L=[];let ln='';for(const w of s.split(' ')){const t=ln?ln+' '+w:w;if(ctx.measureText(t).width>bw-14&&ln){L.push(ln);ln=w}else ln=t}if(ln)L.push(ln);
@@ -1213,7 +1257,7 @@ function fightStep(){
   G.rt--;
   if(G.rt===100&&G.rw>=0){const w=G.f[G.rw];if(w.st!=='ko')Object.assign(w,{atk:null,stun:0,st:'win',vx:0})}
   if(G.rt<=0){const w=G.f.findIndex(f=>f.wins>=2);
-   if(w>=0){G.scr='result';G.win={c:G.f[w].c,face:1,y:0,atk:null,t:0,p:w,lc:G.f[1-w].c};G.unl='';playSong(G.f[1-w].c.id);if(G.tm&&NET&&NET.role==='host')tmEnd(w);
+   if(w>=0){G.scr='result';G.win={c:G.f[w].c,face:1,y:0,atk:null,t:0,p:w,lc:G.f[1-w].c};{const wi=G.f[w].c.id,li=G.f[1-w].c.id,ro=RO[li]||[''];const q=wi==='selma'?'...':(say(wi,ro[(G.tk>>3)%ro.length])||'');G.win.q=q}G.unl='';playSong(G.f[1-w].c.id);if(G.tm&&NET&&NET.role==='host')tmEnd(w);
     if(G.camp&&w===0){const oc=G.f[1].c;if(!UNL.has(oc.id)){UNL.add(oc.id);saveUnl();G.unl=oc.full;rosterHTML()}G.campWin=1}else G.campWin=0}else{G.round++;startRound()}}
  }
 }
@@ -1479,7 +1523,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.81';
+const VER='v0.82';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -1533,6 +1577,7 @@ function drawResult(){
  T(w.c.name,W/2+1.5,37.5,24,'#7a1f2b','center',null);T(w.c.name,W/2,36,24,'#ffd23f','center','#000');
  shadow(W/2,0);drawF(w,W/2,156,'win',w.t,1.3);
  T(G.f[0].wins+' - '+G.f[1].wins,W/2,54,10,'#f3e6cf');
+ if(w.q&&w.t>20){ctx.font=`700 6px ${FONT}`;const L=[];let ln='';for(const x of ('"'+w.q+'"').split(' ')){const t=ln?ln+' '+x:x;if(ctx.measureText(t).width>250&&ln){L.push(ln);ln=x}else ln=t}if(ln)L.push(ln);const n=Math.min(3,L.length);R(W/2-130,80,260,n*8+5,'rgba(10,5,4,.8)');L.slice(0,3).forEach((t,i)=>T(t,W/2,85+i*8,6,'#f3e6cf','center',null))}
  if(song&&w.lc){const n=(w.t>>4)%2;T('♪ '+w.lc.name+' İÇİN ÖZEL ŞARKI ♪',W/2,162,7,n?'#ff9ab8':'#ffd23f')}
  if(G.unl){R(W/2-80,63,160,13,'#2f6b57');T('KİLİT AÇILDI: '+G.unl.toLocaleUpperCase('tr'),W/2,69.5,7,'#f3e6cf')}
  if(G.camp&&G.campWin&&!CH.some(c=>!UNL.has(c.id))&&G.unl)T('STORY MODE TAMAMLANDI! HERKES AÇIK',W/2,82,7,'#ffd23f');
