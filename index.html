@@ -731,26 +731,26 @@ const PS=['ben kimim?','neden buradayım?','çocukken de böyleydi...','hayat bu
 const KR=['Madde 4: Koşmak yasak!','Madde 7: Telefon yok!','Madde 2: Önlük şart!','Madde 9: Geç kalma!','Madde 1: Kural kuraldır!'];
 const SP={
  barista:{n:'sp',su:14,ac:22,re:12,psy:1,tick:(f,o,a)=>{if(a.t===a.d.su+6&&Math.abs(o.x-f.x)<100&&o.y<20&&o.st!=='down'&&o.st!=='ko'){o.mind=70;o.mline=(G.tk>>2)%PS.length;o.atk=null;o.guard=false;o.stun=0;o.st='idle';fx(o.x,FL-50,'#c89aff');sfx('sp')}}},
- barmen:{n:'sp',su:10,ac:40,re:14,dmg:3,rx:8,rw:36,ry:20,rh:16,kb:.7,hs:9,multi:7,weld:1},
- ozan:{n:'sp',su:6,ac:10,re:14,dmg:18,rx:2,rw:24,ry:8,rh:30,kb:7,hs:24,kd:1,dash:5.5},
- irmak:{n:'sp',su:8,ac:45,re:10,armor:1,tick:(f,o,a)=>{const d=a.d;
+ barmen:{n:'sp',su:10,ac:40,re:14,armor:1,dmg:3,rx:8,rw:36,ry:20,rh:16,kb:.7,hs:9,multi:7,weld:1},
+ ozan:{n:'sp',su:6,ac:10,re:14,dmg:19,rx:2,rw:24,ry:8,rh:30,kb:7,hs:24,kd:1,dash:5.5,armor:1},
+ irmak:{n:'sp',su:8,ac:45,re:36,armor:1,tick:(f,o,a)=>{const d=a.d;
   if(a.t===d.su&&(o.st==='down'||o.st==='ko')){a.t=d.su+d.ac;return}
   if(a.t<d.su||a.t>=d.su+d.ac||o.st==='ko')return;
   const k=a.t-d.su;o.atk=null;o.guard=false;o.stun=Math.max(o.stun,3);o.st='hit';o.vx=0;o.frz=G.tk+2;
   if(k%14===0){const n=k/14|0,side=n%2?-1:1;f.x=Math.max(14,Math.min(W-14,o.x+side*o.face*20));f.y=0;f.face=o.x>=f.x?1:-1;
    fx(f.x,FL-30,'#ffc4ec');o.hp=Math.max(1,o.hp-Math.round(4*f.c.power));o.en=Math.max(0,o.en-2);f.bub={s:BZ[n%BZ.length],t:16};sfx('sel')}}},
- firat:{n:'sp',su:26,ac:2,re:12,spawn:f=>{const o=G.f.find(q=>q!==f);[-18,18,0].forEach((off,i)=>{G.pr.push({k:'fan',own:f,x:o.x+off*1.6,y:0,vx:0,dir:1,w:26,h:40,dmg:1.6,life:72,home:o,off,tick:40,nocol:1,hit:0,hc:i*4,t:-i*6,v:i});fx(o.x+off*1.6,FL-20,'#ff9ad0')});sfx('sel')}},
+ firat:{n:'sp',su:34,ac:2,re:16,spawn:f=>{const o=G.f.find(q=>q!==f);[-18,18,0].forEach((off,i)=>{G.pr.push({k:'fan',own:f,x:o.x+off*1.6,y:0,vx:0,dir:1,w:26,h:40,dmg:1.6,life:72,home:o,off,tick:40,nocol:1,hit:0,hc:i*4,t:-i*6,v:i});fx(o.x+off*1.6,FL-20,'#ff9ad0')});sfx('sel')}},
  gulin:{n:'sp',su:10,ac:6,re:18,dmg:20,rx:0,rw:40,ry:6,rh:44,kb:4,hs:30,kd:1,shake:10,gtr:1,tick:(f,o,a)=>{if(a.t===a.d.su+1){for(let k=0;k<7;k++)G.fx.push({x:f.x+f.face*(14+k*3),y:FL-30-(k%3)*6,c:k%2?'#141418':'#c8a060',t:0});sfx('ko')}}},
  kenan:{n:'sp',su:6,ac:74,re:14,armor:1,dance:1,tick:(f,o,a)=>{const k=a.t-a.d.su;if(k===0)f.bub={s:'Brocuğuuum!',t:24};if(k>=0&&k%18===8&&k<72){f.bub={s:['Mmmwah!','Mamma mia!','Mmmwah!','Bellissimo!'][k/18|0],t:14};G.fx.push({x:f.x+f.face*6,y:FL-f.y-44,c:'heart',t:0});sfx('sel')}if(k===a.d.ac-1){proj(f,'kiss',3.4,30,12,10,18,110);sfx('sel')}}},
  deniz:{n:'sp',su:10,ac:40,re:14,dash:1.2,dmg:3.6,rx:2,rw:36,ry:14,rh:30,kb:.8,hs:10,multi:6,dshake:1,tick:(f,o,a)=>{if(a.t===2)f.bub={s:'Double shake!',t:24}}},
- burak:{n:'sp',su:14,ac:4,re:16,spawn:f=>{PJ(f,{k:'wink',vx:2.4*f.face,y:34,w:12,h:12,dmg:13,charm:1,nocol:1});f.bub={s:['Gözlerin çok güzel...','Burada mı çalışıyorsun?'][(G.tk>>3)%2],t:40};sfx('sel')}},
+ burak:{n:'sp',su:20,ac:4,re:24,spawn:f=>{PJ(f,{k:'wink',vx:2.4*f.face,y:34,w:12,h:12,dmg:13,charm:1,nocol:1});f.bub={s:['Gözlerin çok güzel...','Burada mı çalışıyorsun?'][(G.tk>>3)%2],t:40};sfx('sel')}},
  ozlem:{n:'sp',su:12,ac:22,re:14,dash:4.6,dmg:5,rx:0,rw:26,ry:2,rh:42,kb:1,hs:12,multi:5,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2){f.bub={s:'Aha gördüm!',t:26};G.fx.push({x:f.x,y:FL-f.y-58,c:'spark',t:0});sfx('sel')}if(k===10)f.bub={s:'Benden kaçamazsın!',t:20};if(k>=0&&k%5===0&&k<a.d.ac)G.fx.push({x:o.x+(Math.random()*16-8),y:FL-o.y-20-Math.random()*20,c:'spark',t:0});if(k===a.d.ac)f.bub={s:'Düzenledim!',t:24}}},
- kadir:{n:'sp',su:16,ac:4,re:16,tick:(f,o,a)=>{if(a.t===2)f.bub={s:'Yapracık turu başlıyor!',t:36}},spawn:f=>{PJ(f,{k:'wheel',vx:4.6*f.face,y:26,w:16,h:16,dmg:5,boom:1,tour:1,nocol:1,life:150});sfx('sp')}},
- yagiz:{n:'sp',su:14,ac:24,re:12,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)f.bub={s:'Bir kart seç...',t:22};if(k>=0&&k%6===0&&k<24){PJ(f,{k:'card',vx:4*f.face,y:38-k/3,w:8,h:6,dmg:5.2,nocol:1,s:k/6});sfx('whiff')}}},
- asci:{n:'sp',su:10,ac:5,re:18,dmg:15,rx:4,rw:30,ry:0,rh:36,kb:5,hs:30,kd:1,shake:8,spawn:f=>proj(f,'wave',2.6,0,10,10,7,60)},
- garson:{n:'sp',su:22,ac:2,re:14,book:1,tick:(f,o,a)=>{if(a.t===2)f.bub={s:KR[(G.tk>>3)%KR.length],t:50}},spawn:f=>{const o=G.f.find(q=>q!==f);G.pr.push({k:'book',own:f,x:o.x,y:96,vx:0,dir:f.face,w:22,h:12,dmg:12,life:80,fall:4,kd:1,nocol:1,hit:0,t:0})}},
+ kadir:{n:'sp',su:22,ac:4,re:16,tick:(f,o,a)=>{if(a.t===2)f.bub={s:'Yapracık turu başlıyor!',t:36}},spawn:f=>{PJ(f,{k:'wheel',vx:4.6*f.face,y:26,w:16,h:16,dmg:5,boom:1,tour:1,nocol:1,life:150});sfx('sp')}},
+ yagiz:{n:'sp',su:18,ac:24,re:12,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)f.bub={s:'Bir kart seç...',t:22};if(k>=0&&k%6===0&&k<24){PJ(f,{k:'card',vx:4*f.face,y:38-k/3,w:8,h:6,dmg:5.8,nocol:1,s:k/6});sfx('whiff')}}},
+ asci:{n:'sp',su:10,ac:5,re:18,armor:1,dmg:17,rx:4,rw:30,ry:0,rh:36,kb:5,hs:30,kd:1,shake:8,spawn:f=>proj(f,'wave',2.6,0,10,10,9,60)},
+ garson:{n:'sp',su:28,ac:2,re:14,book:1,tick:(f,o,a)=>{if(a.t===2)f.bub={s:KR[(G.tk>>3)%KR.length],t:50}},spawn:f=>{const o=G.f.find(q=>q!==f);G.pr.push({k:'book',own:f,x:o.x,y:96,vx:0,dir:f.face,w:22,h:12,dmg:12,life:80,fall:4,kd:1,nocol:1,hit:0,t:0})}},
  yigit:{n:'sp',su:6,ac:40,re:10,flip:1,armor:1,spawn:f=>{const o=G.f.find(q=>q!==f);G.pr.push({k:'cloud',own:f,x:o.x,y:0,vx:0,dir:f.face,w:22,h:60,dmg:2.4,life:60,home:o,tick:16,nocol:1,hit:0,hc:0,t:0})}},
- duru:{n:'sp',su:10,ac:30,re:12,flip:1,spawn:f=>G.pr.push({k:'gas',own:f,x:f.x+f.face*10,y:0,vx:f.face*1,dir:f.face,w:30,h:34,dmg:2.3,life:100,tick:11,nocol:1,hit:0,hc:0,t:0})}
+ duru:{n:'sp',su:10,ac:30,re:12,flip:1,spawn:f=>G.pr.push({k:'gas',own:f,x:f.x+f.face*10,y:0,vx:f.face*1,dir:f.face,w:30,h:34,dmg:2.3,life:100,tick:12,nocol:1,hit:0,hc:0,t:0})}
 };
 const PJ=(f,o)=>G.pr.push(Object.assign({own:f,x:f.x+f.face*14,y:24,vx:0,dir:f.face,w:12,h:10,dmg:10,life:120,ret:0,hit:0,t:0},o));
 const DK=['Duydun mu?','Aaa yok artık!','Kimseye söyleme ama...'];
@@ -761,15 +761,15 @@ const SP2={
  ozan:{n:'s2',su:20,ac:30,re:16,armor:1,aura:1,dash:3.6,dmg:5.6,rx:0,rw:26,ry:4,rh:40,kb:1.5,hs:12,multi:5,tick:(f,o,a)=>{if(a.t===2){f.bub={s:'Rush hour!',t:30};sfx('sp')}if(a.t===a.d.su)G.shake=5}},
  garson:{n:'s2',su:18,ac:20,re:14,angry:1,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)f.bub={s:'Yeter! Vardiyadan çıkıyorsun!',t:40};
   if(k===2&&Math.abs(o.x-f.x)<170&&o.y<20&&o.st!=='down'&&o.st!=='ko'){G.fx.push({x:o.x,y:FL-o.y-56,c:'shift',t:0});hurt(o.x,f,o,18*f.c.power,10,30,true,30);o.bub={s:'Ama daha 2 saatim var!',t:40};G.shake=6}}},
- yigit:{n:'s2',su:10,ac:48,re:12,tick:(f,o,a)=>{const k=a.t-a.d.su;const L=['İtiraz ediyorum!','Bu adil değil!','Neden hep ben?','Ben söylemiştim!'];if(k>=0&&k%12===0&&k<48){PJ(f,{k:'word',s:L[k/12],vx:2.8*f.face,y:24+(k/12%2)*10,w:22,h:12,dmg:4.5,nocol:1});f.bub={s:'Hıh!',t:8};sfx('block')}}},
+ yigit:{n:'s2',su:10,ac:48,re:12,tick:(f,o,a)=>{const k=a.t-a.d.su;const L=['İtiraz ediyorum!','Bu adil değil!','Neden hep ben?','Ben söylemiştim!'];if(k>=0&&k%12===0&&k<48){PJ(f,{k:'word',s:L[k/12],vx:2.8*f.face,y:24+(k/12%2)*10,w:22,h:12,dmg:5.8,nocol:1});f.bub={s:'Hıh!',t:8};sfx('block')}}},
  duru:{n:'s2',su:10,ac:34,re:12,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)f.bub={s:'Ben shiftten düştüm!',t:30};
   if(k===0){PJ(f,{k:'apron',vx:3.2*f.face,y:30,w:14,h:12,dmg:10,blind:1,nocol:1});f.hide=G.tk+30;fx(f.x,FL-30,'#ffffff')}
-  if(k===30){f.hide=0;if(o.st!=='ko'){f.x=Math.max(14,Math.min(W-14,o.x-o.face*18));f.face=o.x>=f.x?1:-1;fx(f.x,FL-30,'#ffffff');hurt(f.x,f,o,12*f.c.power,5,20,true,30)}}}},
+  if(k===30){f.hide=0;if(o.st!=='ko'){f.x=Math.max(14,Math.min(W-14,o.x-o.face*18));f.face=o.x>=f.x?1:-1;fx(f.x,FL-30,'#ffffff');hurt(f.x,f,o,14*f.c.power,5,20,true,30)}}}},
  irmak:{n:'s2',su:10,ac:40,re:12,tick:(f,o,a)=>{const k=a.t-a.d.su;if(k>=0&&k%13===0&&k<39){const j=k/13;PJ(f,{k:'word',s:DK[j],vx:(2.6+j*.3)*f.face,y:26+j*6,w:22,h:12,dmg:7.5,nocol:1});sfx('sel')}}},
  firat:{n:'s2',su:16,ac:2,re:16,spawn:f=>{PJ(f,{k:'rose',vx:3.6*f.face,y:30,w:14,h:6,dmg:16,kd:1});f.bub={s:'Bu sana...',t:30};sfx('sel')}},
  gulin:{n:'s2',su:10,ac:48,re:14,armor:1,tick:(f,o,a)=>{const k=a.t-a.d.su;if(k>=0&&k%12===0&&k<48){PJ(f,{k:'note',vx:2.8*f.face,y:18+(k/12%2)*12,w:10,h:10,dmg:6,nocol:1});sfx('sel')}}},
- kenan:{n:'s2',su:10,ac:64,re:14,armor:1,dmg:4.6,rx:-24,rw:48,ry:0,rh:44,kb:1.2,hs:10,multi:8,disco:1,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)f.bub={s:'Müzik!',t:20};if(k>=0&&k<a.d.ac)f.vx=(o.x>f.x?1:-1)*.9;if(k===30)f.bub={s:'Ooo yeah!',t:20}}},
- deniz:{n:'s2',su:22,ac:54,re:16,armor:1,drunk:1,dmg:5,rx:0,rw:34,ry:8,rh:34,kb:1,hs:10,multi:8,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)f.bub={s:'Bir tane daha...',t:20};if(k>=0){f.vx=(o.x>f.x?1:-1)*(1.1+Math.sin(k*.3)*.9);if(k%16===0)f.bub={s:['Hık!','Seni seviyorum kanka!','Hık!','Dünya dönüyor...'][(k/16|0)%4],t:14}}}},
+ kenan:{n:'s2',su:10,ac:64,re:14,armor:1,dmg:5.2,rx:-24,rw:48,ry:0,rh:44,kb:1.2,hs:10,multi:8,disco:1,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)f.bub={s:'Müzik!',t:20};if(k>=0&&k<a.d.ac)f.vx=(o.x>f.x?1:-1)*.9;if(k===30)f.bub={s:'Ooo yeah!',t:20}}},
+ deniz:{n:'s2',su:22,ac:54,re:16,armor:1,drunk:1,dmg:4.4,rx:0,rw:34,ry:8,rh:34,kb:1,hs:10,multi:8,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)f.bub={s:'Bir tane daha...',t:20};if(k>=0){f.vx=(o.x>f.x?1:-1)*(1.1+Math.sin(k*.3)*.9);if(k%16===0)f.bub={s:['Hık!','Seni seviyorum kanka!','Hık!','Dünya dönüyor...'][(k/16|0)%4],t:14}}}},
  burak:{n:'s2',su:10,ac:52,re:14,tick:(f,o,a)=>{const k=a.t-a.d.su;const L=['Tarkovski izledin mi?','Dostoyevski diyor ki...','Aslında Nietzsche...','Postmodernizm bence...'];
   if(k>=0&&k%13===0&&k<52){PJ(f,{k:'word',s:L[k/13],vx:2.4*f.face,y:30+(k/13%2)*8,w:22,h:12,dmg:4.5,nocol:1});f.bub={s:'...',t:10};sfx('sel')}
   if(k===a.d.ac-1&&Math.abs(o.x-f.x)<180&&o.st!=='down'&&o.st!=='ko'){o.stun=Math.max(o.stun,50);o.st='hit';o.atk=null;o.sleep=G.tk+50;o.bub={s:'Zzz...',t:50}}}},
@@ -1075,7 +1075,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.56';
+const VER='v0.57';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
