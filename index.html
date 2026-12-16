@@ -39,6 +39,8 @@ canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;back
 .pad{display:none;flex-wrap:wrap;max-width:1000px;margin:12px auto 0;padding:0 16px;justify-content:space-between;align-items:flex-end;gap:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .ios{position:fixed;inset:0;z-index:50;background:rgba(10,5,4,.88);display:flex;align-items:center;justify-content:center;padding:16px}
 .ios[hidden]{display:none}
+@media (max-width:700px){.ios{padding-top:64px}}
+.ios .bk{position:fixed;width:auto;right:auto;margin:0;display:block;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:60;min-width:88px;min-height:44px;font-size:17px;font-weight:bold;border-radius:22px;border:2px solid var(--edge);background:#3a2a24;color:#ffd23f;padding:6px 14px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 #nCode{width:100%;min-height:44px;font-size:22px;text-align:center;letter-spacing:8px;border-radius:8px;border:2px solid var(--edge);background:#120a08;color:#ffd23f;margin-bottom:8px}.ios button.sec{background:#3a2a24;color:#f3e6cf;margin-top:6px}
 #toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;background:#ffd23f;color:#1a0f0c;font-weight:700;padding:8px 14px;border-radius:8px;font-size:15px}#toast[hidden]{display:none}
 .ios>div{background:var(--pan);border:3px solid var(--edge);border-radius:12px;padding:16px 18px;max-width:440px;max-height:100%;overflow:auto;font-size:15px;line-height:1.45}
@@ -1618,7 +1620,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.00';
+const VER='v1.01';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -1838,6 +1840,10 @@ function openProf(name){pfOT=performance.now();pfEl.hidden=false;if(name&&!(ME&&
  pfRender(null,true)}
 const pfClose=()=>'<button type="button" class="sec pfX" style="margin-top:12px">Kapat</button>';
 function pfBind(){pfBox.querySelectorAll('.pfX').forEach(b=>b.addEventListener('click',()=>{if(performance.now()-pfOT<600)return;pfEl.hidden=true;stopSong()}))}
+
+// v1.01: her pencerede sabit Geri tuşu (mobilde kapatmak kolay olsun)
+[['net','nX'],['rank','rX'],['prof',null],['ios','iosX']].forEach(([id,x])=>{const el=document.getElementById(id);if(!el)return;const b=document.createElement('button');b.type='button';b.className='bk';b.textContent='← Geri';b.setAttribute('aria-label','Geri');
+ b.addEventListener('click',e=>{e.stopPropagation();const t=x?document.getElementById(x):el.querySelector('.pfX');if(t){t.click();if(!el.hidden&&id!=='net'){el.hidden=true;if(id==='prof')stopSong()}}else{el.hidden=true;if(id==='prof')stopSong()}});el.appendChild(b)});
 function pfRender(d,own){if(own){const lv={};for(const k in PRO.xp)lv[k]=LV(k);d={name:ME?ME.name:'Misafir',av:PRO.av,fr:PRO.fr,ti:PRO.ti,lv,m:PRO.m,w:PRO.w,xp:Object.values(PRO.xp).reduce((a,b)=>a+b,0)}}
  const fr=FRM[d.fr]||FRM.f0,ti=TIT[d.ti]||TIT.t0,av=d.av&&d.av.startsWith('a_')?avImg(d.av.slice(2)):'';
  let h='<div style="display:flex;gap:14px;align-items:center"><div style="width:72px;height:90px;flex:none;border-radius:8px;background:#120a08 '+(av?'url('+av+') center/cover':'')+';image-rendering:pixelated;'+fr.c+';display:flex;align-items:center;justify-content:center;font-size:30px;color:#5a3a2a">'+(av?'':'?')+'</div><div style="flex:1;min-width:0"><div style="font-size:20px;color:#ffd23f;font-weight:bold;word-break:break-word">'+esc(d.name)+'</div><div style="color:#ff9a6a;font-size:14px">'+esc(ti.n)+'</div><div style="font-size:13px;margin-top:4px">Hesap Level <b>'+accLv(d.xp)+'</b> · '+(d.m||0)+' maç · '+(d.w||0)+' galibiyet</div>'+(own?'<div style="font-size:15px;margin-top:4px">🪙 <b>'+PRO.pt+'</b> coin</div>':'')+'</div></div>';
