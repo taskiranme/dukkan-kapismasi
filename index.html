@@ -737,7 +737,7 @@ function step(){
  else if(G.scr==='result'){G.win.t++;if(any(OK))startMatch();else if(prs.has('Backspace'))goSelect()}
  prs.clear();
 }
-const NC=CH.length,COLS=Math.ceil(NC/2),CW=34,CHH=42,CX=i=>(W-(COLS*CW+(COLS-1)*8))/2+(i%COLS)*(CW+8),CY=i=>20+Math.floor(i/COLS)*(CHH+4);
+const NC=CH.length,COLS=Math.ceil(NC/2),CW=30,CHH=40,CGAP=COLS>7?5:8,CX=i=>{const n=Math.min(COLS,NC-(i/COLS|0)*COLS);return(W-(n*CW+(n-1)*CGAP))/2+(i%COLS)*(CW+CGAP)},CY=i=>20+Math.floor(i/COLS)*(CHH+4);
 function mv(p,d){G.cur[p]=(G.cur[p]+d+NC)%NC;sfx('sel')}
 function selStep(){
  G.demo.forEach(d=>d.t++);
@@ -917,7 +917,7 @@ function drawSelect(){
  T((LOCK.length-WINS)+' kilitli',W-8,12,6,'#c9b49a','right');
  CH.forEach((c,i)=>{const x=CX(i),y=CY(i);
   const sel0=G.cur[0]===i,sel1=G.mode===2&&G.cur[1]===i,cpu=G.mode===1&&G.ok[0]&&G.cur[1]===i,on=sel0||sel1||cpu;
-  R(x,y,CW,CHH,'#120a08');drawP(c,(sel0&&G.ok[0])||((sel1||cpu)&&G.ok[1])?'h':'n',x+1,y+1,1,1);
+  R(x,y,CW,CHH,'#120a08');ctx.save();ctx.beginPath();ctx.rect(x,y,CW,CHH);ctx.clip();drawP(c,(sel0&&G.ok[0])||((sel1||cpu)&&G.ok[1])?'h':'n',x-1,y,1,1);ctx.restore();
   if(!on){ctx.globalAlpha=.35;R(x,y,CW,CHH,'#120a08');ctx.globalAlpha=1}
   R(x,y+CHH-8,CW,8,'rgba(10,5,4,.85)');T(c.sn||c.name,x+CW/2,y+CHH-4,5.5,on?'#ffd23f':'#f3e6cf');
   frame(x,y,CW,CHH,'#3a241c',1);
