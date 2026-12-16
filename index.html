@@ -88,6 +88,7 @@ html.fs .pad button.on{background:rgba(255,90,54,.85);color:#1a0f0c}
 html.fs .sys{position:fixed;top:10px;right:max(8px,env(safe-area-inset-right));width:auto;flex-direction:column;gap:8px}
 html.fs .pad .sys button{height:40px;width:52px;background:rgba(0,0,0,.5)}
 html.fs .pad{display:flex}
+html.nopad .pad .joy,html.nopad .pad .ac{visibility:hidden!important;pointer-events:none!important}
 @media (orientation:portrait){html.fs canvas{width:100vw;height:auto}}
 html.fs .fsb{background:rgba(255,90,54,.8)!important}
 .inb[hidden]{display:none!important}.inb.rdy{background:rgba(255,210,63,.85)!important}
@@ -1389,7 +1390,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.78';
+const VER='v0.79';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -1448,7 +1449,7 @@ function drawResult(){
  if(G.camp&&G.campWin&&!CH.some(c=>!UNL.has(c.id))&&G.unl)T('STORY MODE TAMAMLANDI! HERKES AÇIK',W/2,82,7,'#ffd23f');
  T(G.camp?(G.campWin?'ENTER / dokun: sıradaki rakip  ·  ⌫: karakter seç':'ENTER / dokun: tekrar dene  ·  ⌫: karakter seç'):'ENTER / dokun: rövanş  ·  ⌫: karakter seç',W/2,172,6.5,'#f3e6cf');
 }
-function draw(){
+function draw(){{const np=G.scr!=='fight';if(np!==draw.np){draw.np=np;document.documentElement.classList.toggle('nopad',np)}}
  ctx=X;X.setTransform(SC,0,0,SC,0,0);X.imageSmoothingEnabled=false;
  if(G.scr==='title')drawTitle();else if(G.scr==='select')drawSelect();else if(G.scr==='stage')drawStage();else if(G.scr==='fight')drawFight();else if(G.scr==='talk')drawTalk();else drawResult();
 }
