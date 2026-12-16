@@ -466,19 +466,22 @@ tugser:[['blk','ASALET'],['regen','ZARAFET'],['dodge','FAL TUTTU'],['en','LÜKS'
 argun:[['blk','SİBER KALKAN'],['regen','AİLE BABASI'],['crit','ŞAMPİYON'],['en','TESLA ŞARJI']]};
 const PKL=[7,12,15,18];
 const pkText=(id,l)=>{const i=PKL.indexOf(l),q=PERK[id]&&PERK[id][i];return q?'YENİ SKILL · '+q[1]+': '+PKD[q[0]]:null};
-const lvR=(id,l)=>pkText(id,l)||LVR[l];
+const lvR=(id,l)=>[pkText(id,l)||LVR[l],l===altLevel(id)&&!PRO.own.includes('costume_'+id)?'2. kostüm':''].filter(Boolean).join(' · ');
 function perks(id,l){const o={};(PERK[id]||[]).forEach((q,i)=>{if(l>=PKL[i])o[q[0]]=1});return o}
-const LVR=['','','+%2 güç','Altın kolye','2. kostüm: yeni Signature, Ultimate ve Finisher','+%4 güç, +5 can','Güneş gözlüğü','Karaktere özel yeni skill','Karakter avatarı hediye','Altın aura','USTA: +%6 güç, +10 can','Altın bilezik','Karaktere özel yeni skill','+%8 güç','Altın ayakkabı','Karaktere özel yeni skill','+%10 güç, +15 can','Uçan taç','Karaktere özel yeni skill','Ateş aurası','EFSANE: +%12 güç, +20 can'];
+const LVR=['','','+%2 güç','Altın kolye','XP ilerlemesi','+%4 güç, +5 can','Güneş gözlüğü','Karaktere özel yeni skill','Karakter avatarı hediye','Altın aura','USTA: +%6 güç, +10 can','Altın bilezik','Karaktere özel yeni skill','+%8 güç','Altın ayakkabı','Karaktere özel yeni skill','+%10 güç, +15 can','Uçan taç','Karaktere özel yeni skill','Ateş aurası','EFSANE: +%12 güç, +20 can'];
 const LPW=[1,1,1.02,1.02,1.02,1.04,1.04,1.04,1.04,1.04,1.06,1.06,1.06,1.08,1.08,1.08,1.10,1.10,1.10,1.10,1.12],LHP=l=>l>=20?20:l>=16?15:l>=10?10:l>=5?5:0,LACC=l=>(l>=3?1:0)|(l>=6?2:0)|(l>=9?4:0)|(l>=11?8:0)|(l>=14?16:0)|(l>=17?32:0)|(l>=19?64:0);
-function cpuLv(id){
- const rank=RANK[id];
- if(!G.camp)return rank>=5?20:1;
- const playerLevel=LV(CH[G.cur[0]].id);
- const index=CAMP().findIndex(c=>c.id===id);
- if(index===0)return 1;
- const target=rank>=5?20:1+Math.ceil(index/2);
- return Math.min(target,playerLevel+2);
+const isBossId=id=>RANK[id]>=5;
+function storyBase(id){
+ if(isBossId(id))return LVMAX;
+ const i=CAMP().findIndex(c=>c.id===id);
+ return 1+Math.ceil(Math.max(0,i)/2)
 }
+function cpuLv(id){
+ if(isBossId(id))return LVMAX;
+ return G.camp?Math.min(storyBase(id),LV(CH[G.cur[0]].id)+2):1
+}
+const altLevel=id=>isBossId(id)?null:storyBase(id)+4;
+const bossWins=5;
 function proSave(){try{localStorage.setItem('dk-pro',JSON.stringify(PRO))}catch(e){}proPush()}
 let proPT=0;function proPush(){if(typeof rpc!=='function'||!ME)return;clearTimeout(proPT);proPT=setTimeout(()=>{const lv={};for(const k in PRO.xp){const l=LV(k);if(l>1)lv[k]=l}rpc('save_profile',{p_token:ME.token,p_data:proData()}).catch(()=>{})},1500)}
 function proData(){const lv={};for(const k in PRO.xp){const l=LV(k);if(l>1)lv[k]=l}return{lv,fn:PRO.fn||'',bio:PRO.bio||'',ig:PRO.ig||'',tt:PRO.tt||'',av:PRO.av,fr:PRO.fr,ti:PRO.ti,m:PRO.m,w:PRO.w,xp:Object.values(PRO.xp).reduce((a,b)=>a+b,0),pro:PRO,cw:CWN,unl:[...UNL]}}
@@ -490,9 +493,15 @@ function award(id,win,kind,rw){const l0=LV(id);let xp=win?60:25,pt=win?30:10;if(
 const SGS={s1:{n:'ILY FEDO',f:'ozel/fedo',p:400},s2:{n:'Öldüm Kına Yak',f:'ozel/kina',p:400},s3:{n:'Allah Kahretsin',f:'ozel/kahretsin',p:400}};let SGNOW='';
 function sgFor(id,lost){SGNOW='';if(lost&&PRO.sg&&SGS[PRO.sg]&&PRO.own.includes(PRO.sg)){SGNOW=SGS[PRO.sg].n;return SGS[PRO.sg].f}return id}
 const accCache=new Map();function accC(c,a){let m=accCache.get(c);if(!m){m={};accCache.set(c,m)}return m[a]||(m[a]=Object.assign({},c,{gold:(a&1)?1:c.gold,shades:(a&2)?1:0,wrist:(a&8)?'#e8c860':c.wrist,shoe:(a&16)?'#e8c060':c.shoe,sole:(a&16)?'#fff2a0':c.sole,ck:(c.ck||c.id)+'_x'+a}))}
-const cwAdd=id=>{CWN[id]=(CWN[id]||0)+1;try{localStorage.setItem('dk-cw',JSON.stringify(CWN))}catch(e){}};
-const hasAlt=id=>PRO.own.includes('costume_'+id)||(CWN[id]||0)>=3||LV(id)>=4;
-const cosOK=p=>{if(CWALL||(NET&&NET.live)||G.cos[p]===0)return true;if(G.mode===1&&p===1)return true;const id=CH[G.cur[p]].id;return G.cos[p]===1?hasAlt(id):(CWN[id]||0)>=3||LV(id)>=4};
+const cwAdd=id=>{CWN[id]=(CWN[id]||0)+1;try{localStorage.setItem('dk-cw',JSON.stringify(CWN))}catch(e){}if(isBossId(id)&&(CWN[id]===bossWins||id==='argun'&&CWN[id]===10)){proSave();sendName();toast((CWN[id]===10?'3':'2')+'. kostüm açıldı!')}};
+const hasAlt=id=>PRO.own.includes('costume_'+id)||(isBossId(id)?(CWN[id]||0)>=bossWins:LV(id)>=altLevel(id));
+const altHint=id=>isBossId(id)?(CWN[id]||0)+'/'+bossWins+' zafer':'Lv '+altLevel(id)+' / Kart';
+const canWear=(id,n)=>n===1?hasAlt(id):(CWN[id]||0)>=bossWins*n;
+const cosOK=p=>{if(CWALL||G.cos[p]===0)return true;if(G.mode===1&&p===1)return true;const id=CH[G.cur[p]].id;if(NET?.live){
+ if(NET.role==='guest')return p!==mySide()||canWear(id,G.cos[p]);
+ const slot=tmCtrl()[p];if(slot!==0)return !!NET.conns.find(q=>q.slot===slot)?.alts?.includes(id+G.cos[p])
+ }
+ return canWear(id,G.cos[p])};
 const saveUnl=()=>{try{localStorage.setItem('dk-unl',JSON.stringify([...UNL]))}catch(e){}};
 const isU=i=>UNL.has(CH[i].id);const CAMP=()=>CH.filter(c=>!START.includes(c.id));
 const STO={asci:1,heval:1,ilayda:1,selma:1,emre:1,yildiz:3,yunus:3,barista:3,nazli:2,rifat:2,kadir:2,furkan:2,sina:2,eren:2,mert:2,irmak:2,kenan:2};
@@ -552,6 +561,7 @@ function giveCard(kind,id,level){
   return ['DENEYİM','+'+xp+' XP','LV '+before+' → '+after];
  }
  if(kind==='costume'){
+  if(isBossId(id)){PRO.pt+=50;return ['BONUS',name,'+50 COİN']}
   const duplicate=hasAlt(id);
   if(!duplicate)PRO.own.push('costume_'+id);
   return ['KOSTÜM',name,duplicate?bonus():'2. KOSTÜM'];
@@ -1985,7 +1995,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.11';
+const VER='v1.12';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -2021,7 +2031,7 @@ function drawSelect(){
  for(let p=0;p<2;p++){const x=p?162:6,y=95,PWd=152,PHd=73;R(x,y,PWd,PHd,'#1c0f0c');
   if(p===1&&G.mode===1&&!G.ok[0]){T('Sonra rakibini seçeceksin',x+PWd/2,y+PHd/2,6.5,'#c9b49a');continue}
   const c=COSV[G.cur[p]][G.cos[p]]||CH[G.cur[p]],col=p?'#4fd1ff':'#ff5a36';
-  R(x+3,y+4,40,PHd-8,'#120a08');R(x+3,y+PHd-16,40,12,'#2a1712');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,40,PHd-8);ctx.clip();const fx0=x+23,fy0=y+PHd-8;ctx.translate(fx0,fy0);ctx.scale(.95,.95);ctx.translate(-fx0,-fy0);drawF({c:COSV[G.cur[p]][G.cos[p]],face:p?-1:1,y:0,atk:null},fx0,fy0,G.ok[p]?'win':'idle',G.tk);ctx.restore();R(x+3,y+PHd-10,40,6,'rgba(10,5,4,.8)');const cp=G.cph&&G.cph[p]&&!G.ok[p];const cnS=(cp?'◀ ':'')+COSV[G.cur[p]][G.cos[p]].cn+(cp?' ▶':'');ctx.font=`700 4.5px ${FONT}`;T(cnS,x+23,y+PHd-7,Math.min(4.5,4.5*38/ctx.measureText(cnS).width),cp&&G.tk%30<20?'#ffffff':'#ffd23f');frame(x+3,y+4,40,PHd-8,col,1);if(G.cph&&G.cph[p]&&!G.ok[p]&&G.cos[p]>0&&!cosOK(p)){R(x+3,y+20,40,22,'rgba(10,5,4,.82)');T('🔒 KİLİTLİ',x+23,y+26,5,'#ffd23f');T(G.cos[p]===1?'Kart / 3 zafer / Lv 4':'3 zafer / Lv 4',x+23,y+32,3.4,'#f3e6cf');T('Şu an Lv '+LV(CH[G.cur[p]].id),x+23,y+37,3.6,'#f3e6cf')}
+  R(x+3,y+4,40,PHd-8,'#120a08');R(x+3,y+PHd-16,40,12,'#2a1712');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,40,PHd-8);ctx.clip();const fx0=x+23,fy0=y+PHd-8;ctx.translate(fx0,fy0);ctx.scale(.95,.95);ctx.translate(-fx0,-fy0);drawF({c:COSV[G.cur[p]][G.cos[p]],face:p?-1:1,y:0,atk:null},fx0,fy0,G.ok[p]?'win':'idle',G.tk);ctx.restore();R(x+3,y+PHd-10,40,6,'rgba(10,5,4,.8)');const cp=G.cph&&G.cph[p]&&!G.ok[p];const cnS=(cp?'◀ ':'')+COSV[G.cur[p]][G.cos[p]].cn+(cp?' ▶':'');ctx.font=`700 4.5px ${FONT}`;T(cnS,x+23,y+PHd-7,Math.min(4.5,4.5*38/ctx.measureText(cnS).width),cp&&G.tk%30<20?'#ffffff':'#ffd23f');frame(x+3,y+4,40,PHd-8,col,1);if(G.cph&&G.cph[p]&&!G.ok[p]&&G.cos[p]>0&&!cosOK(p)){R(x+3,y+20,40,22,'rgba(10,5,4,.82)');T('🔒 KİLİTLİ',x+23,y+26,5,'#ffd23f');T(G.cos[p]===1?altHint(c.id):(CWN[c.id]||0)+'/'+(bossWins*G.cos[p])+' zafer',x+23,y+32,3.4,'#f3e6cf');T('Şu an Lv '+LV(CH[G.cur[p]].id),x+23,y+37,3.6,'#f3e6cf')}
   const tx=x+47,tw=PWd-50;const FT=(s2,yy,sz,cl)=>{ctx.font=`700 ${sz}px ${FONT}`;const w=ctx.measureText(s2).width;T(s2,tx,yy,w>tw?sz*tw/w:sz,cl,'left')};
   FT((p?(G.mode===1?'CPU':'2P'):'1P')+' · '+c.name,y+7,8,col);
   if(G.ok[p])T('HAZIR!',x+PWd-4,y+7,7,'#5fd38a','right');else if(cp)T('KOSTÜM ◀▶',x+PWd-4,y+7,6,G.tk%30<20?'#ffd23f':'#ff5a36','right');
@@ -2140,7 +2150,7 @@ function netJoin(code){netClose();const peer=new Peer(PO);NET={role:'guest',peer
   c.on('open',()=>{me.live=true;stopSong();dn.clear();prs.clear();netStatus('Bağlandı! Oda sahibinin başlatması bekleniyor...')});
   c.on('data',m=>{if(NET===me)guestData(m)});c.on('close',()=>{if(NET===me)netLost()});c.on('error',()=>{if(NET===me)netLost()})});
  peer.on('error',e=>{if(NET!==me)return;if(e.type==='peer-unavailable'){netClose();netStatus('Bu kodla açık oda bulunamadı.');netA.hidden=false}else if(!me.live){netClose();netStatus('Hata: '+(e.type||'bağlantı')+'. Tekrar dene.');netA.hidden=false}})}
-function hostData(m,c){if(!m||typeof m!=='object'||!c)return;if(m.t==='nm'){c.nm=typeof m.n==='string'?m.n.slice(0,16):'';const lv={};if(m.lv&&typeof m.lv==='object')for(const k in m.lv)if(CH.some(q=>q.id===k))lv[k]=Math.max(1,Math.min(10,m.lv[k]|0));c.lvs=lv;c.equip=loadout(m.equip);return}const s=tmCtrl().indexOf(c.slot);if(s<0)return;
+function hostData(m,c){if(!m||typeof m!=='object'||!c)return;if(m.t==='nm'){c.nm=typeof m.n==='string'?m.n.slice(0,16):'';const lv={};if(m.lv&&typeof m.lv==='object')for(const k in m.lv)if(CH.some(q=>q.id===k))lv[k]=Math.max(1,Math.min(10,m.lv[k]|0));c.lvs=lv;c.alts=Array.isArray(m.alts)?m.alts.slice(0,CH.length*2):[];c.equip=loadout(m.equip);return}const s=tmCtrl().indexOf(c.slot);if(s<0)return;
  if(m.t==='in'){let d=(m.d||[]).filter(k=>P2C.has(k));if(s===0)d=d.map(k=>M21[k]).filter(Boolean);c.rdn.forEach(k=>{if(!d.includes(k)){dn.delete(k);NET.r0.delete(k)}});d.forEach(k=>{dn.add(k);if(s===0)NET.r0.add(k)});c.rdn=new Set(d);for(const[id,k]of(m.p||[]))if(id>c.lid){c.lid=id;if(P2C.has(k)){const q=s===0?M21[k]:k;if(q){prs.add(q);if(s===0)NET.p0.add(q)}}}}
  else if(m.t==='stg'&&G.scr==='stage'&&!G.wait){const i=m.i|0;if(i<0||i>=STG.length)return;if(G.sc===i){const k=s?'KeyJ':'KeyF';prs.add(k);NET.p0.add(k)}else{G.sc=i;sfx('sel')}}
  else if(m.t==='cos'&&G.scr==='select'&&!G.ok[s]){if(G.cph)G.cph[s]=true;G.cos[s]=(G.cos[s]+1)%COSV[G.cur[s]].length;sfx('sel')}
@@ -2210,7 +2220,7 @@ const gBtn=t=>'<button type="button" class="gIn" style="width:100%;margin:8px 0 
 const gDate=()=>GDL?new Date(GDL).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'yarın';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LBM={elim1:'tekli',elim:'takim',tag:'ciftler',cup:'turnuva',tcup:'takim-turnuva'},LBN={tekli:'Tekli','takim':'Takım',ciftler:'Çiftler',turnuva:'Turnuva','takim-turnuva':'Takım Turnuvası'};
-function sendName(){if(NET&&NET.role==='guest'&&NET.conn&&NET.conn.open)try{NET.conn.send({t:'nm',n:ME?ME.name:'',lv:lvMap(),equip:myGear()})}catch(_){}}
+function sendName(){if(NET&&NET.role==='guest'&&NET.conn&&NET.conn.open)try{NET.conn.send({t:'nm',n:ME?ME.name:'',lv:lvMap(),equip:myGear(),alts:CH.flatMap((c,i)=>COSV[i].flatMap((_,n)=>n&&canWear(c.id,n)?[c.id+n]:[]))})}catch(_){}}
 function meHTML(el){if(!el)return;if(ME){el.innerHTML='Kullanıcı adın: <b>'+esc(ME.name)+'</b>'+(ME.g?' <span style="color:#5fd38a;font-size:12px">✓ Google ile doğrulandı</span>':'')+' <a href="#" class="nmOut" style="font-size:12px;color:#4fd1ff">çıkış yap</a><br>'+(ME.g?'<span style="font-size:13px;color:#c9b49a">Başka cihazdan da Google ile girebilirsin.</span>':'<div style="font-size:13px;color:#ff9a6a;margin-top:4px">⚠ Hesabın doğrulanmadı. Google ile doğrulamazsan hesabın <b>'+gDate()+'</b> tarihinde kapatılacak. Verilerin silinmez, doğruladığında kaldığın yerden devam edersin.</div>'+gBtn('Google ile doğrula'));const gi=el.querySelector('.gIn');if(gi)gi.addEventListener('click',gLogin);
   el.querySelector('.nmOut').addEventListener('click',e=>{e.preventDefault();clearTimeout(proPT);const done=()=>{['dk-me','dk-pro','dk-cw','dk-unl'].forEach(k=>localStorage.removeItem(k));location.reload()};if(!ME)return done();rpc('save_profile',{p_token:ME.token,p_data:proData()}).then(done,done)});return}
  const IS='font-size:16px;padding:8px;border-radius:8px;border:2px solid var(--edge);background:#120a08;color:#ffd23f;width:100%;margin-top:6px;box-sizing:border-box';
@@ -2284,10 +2294,10 @@ function pfRender(d,own){if(own){const lv={};for(const k in PRO.xp)lv[k]=LV(k);d
  if(own&&pfTab==='relic')h+=relicPanel();else if(own&&pfTab==='ed'){const I=(c,l,v,m,ph)=>'<label style="display:block;font-size:13px;margin:8px 0 2px">'+l+'</label><input class="pfF" data-k="'+c+'" maxlength="'+m+'" value="'+esc(v||'')+'" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:8px;border:2px solid var(--edge);background:#120a08;color:#f3e6cf">';
   h+=(ME?'':'<p style="color:#ff9a6a;font-size:13px">Önce hesap açman gerekiyor, yoksa profilin sadece bu cihazda kalır.</p>')+'<p style="font-size:13px;color:#c9b49a;margin:0">Kullanıcı adın: <b>'+esc(d.name)+'</b> (değiştirilemez)</p>'+I('fn','Ad Soyad',PRO.fn,40,'İsteğe bağlı')+'<label style="display:block;font-size:13px;margin:8px 0 2px">Biyografi <span style="color:#c9b49a">(en fazla 160 harf)</span></label><textarea class="pfF" data-k="bio" maxlength="160" rows="3" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:8px;border:2px solid var(--edge);background:#120a08;color:#f3e6cf;resize:vertical">'+esc(PRO.bio||'')+'</textarea>'+I('ig','Instagram kullanıcı adı',PRO.ig?'@'+PRO.ig:'',40,'@kullaniciadi')+I('tt','TikTok kullanıcı adı',PRO.tt?'@'+PRO.tt:'',40,'@kullaniciadi')+'<button type="button" class="pfSave" style="margin-top:12px;width:100%">Kaydet</button><p class="pfMsg" style="font-size:13px;color:#5fd38a;margin:6px 0 0"></p>'}
  else if(!own||pfTab==='ch'){const rows=CH.map(c=>({c,l:own?LV(c.id):(d.lv[c.id]||1),x:own?PRO.xp[c.id]||0:0})).filter(r=>own||r.l>1).sort((a,b)=>b.l-a.l||b.x-a.x);
-  if(own)h+='<label style="font-size:13px;display:block;margin-bottom:6px"><input type="checkbox" class="pfAcc" '+(PRO.acc!==0?'checked':'')+'> Kazandığım aksesuarlar oyunda görünsün</label><p style="font-size:12px;color:#c9b49a;margin:0 0 6px">Bir karakterle oynadıkça XP kazanırsın. Level atladıkça güç, can, aksesuar, 2. kostüm ve yeni Signature açılır.</p>';
+  if(own)h+='<label style="font-size:13px;display:block;margin-bottom:6px"><input type="checkbox" class="pfAcc" '+(PRO.acc!==0?'checked':'')+'> Kazandığım aksesuarlar oyunda görünsün</label><p style="font-size:12px;color:#c9b49a;margin:0 0 6px">2. kostüm için Story temel seviyesinin 4 üstüne çık veya kostüm kartını bul. Boss kostümü için o boss ile 5 maç kazan.</p>';
   if(!rows.length)h+='<p style="color:#c9b49a">Henüz level atlamış karakteri yok.</p>';
   h+='<div style="max-height:46vh;overflow:auto">'+rows.map(r=>{const I=own?lvInfo(r.x):{l:r.l,x:0,n:0},nx=r.l<LVMAX?'Lv'+(r.l+1)+': '+lvR(r.c.id,r.l+1):'MAKSİMUM LEVEL';
-   return'<div style="display:flex;gap:8px;align-items:center;border-top:1px solid #3a2a24;padding:5px 0"><i style="width:30px;height:38px;flex:none;background:url('+getP(r.c).toDataURL()+') center/cover;image-rendering:pixelated;border-radius:4px"></i><div style="flex:1;min-width:0"><div><b style="color:'+(r.l>=10?'#ffd23f':'#f3e6cf')+'">'+r.c.full+'</b> <span style="color:#5fd38a">Lv '+r.l+'</span></div>'+(own?'<div style="height:5px;background:#3a241c;border-radius:3px;margin:3px 0"><div style="height:5px;width:'+(I.n?Math.round(100*I.x/I.n):100)+'%;background:#ffd23f;border-radius:3px"></div></div><div style="font-size:11px;color:#c9b49a">'+(I.n?I.x+'/'+I.n+' XP · ':'')+nx+'</div>':'')+'</div></div>'}).join('')+'</div>'}
+   return'<div style="display:flex;gap:8px;align-items:center;border-top:1px solid #3a2a24;padding:5px 0"><i style="width:30px;height:38px;flex:none;background:url('+getP(r.c).toDataURL()+') center/cover;image-rendering:pixelated;border-radius:4px"></i><div style="flex:1;min-width:0"><div><b style="color:'+(r.l>=10?'#ffd23f':'#f3e6cf')+'">'+r.c.full+'</b> <span style="color:#5fd38a">Lv '+r.l+'</span></div>'+(own?'<div style="height:5px;background:#3a241c;border-radius:3px;margin:3px 0"><div style="height:5px;width:'+(I.n?Math.round(100*I.x/I.n):100)+'%;background:#ffd23f;border-radius:3px"></div></div><div style="font-size:11px;color:#c9b49a">'+(I.n?I.x+'/'+I.n+' XP · ':'')+nx+'</div><div style="font-size:12px;color:#ffd23f">2. kostüm · '+(hasAlt(r.c.id)?'Açık':altHint(r.c.id))+(r.c.id==='argun'?' · 3. kostüm '+(canWear('argun',2)?'Açık':(CWN.argun||0)+'/10 zafer'):'')+'</div>':'')+'</div></div>'}).join('')+'</div>'}
  else{const item=(id,label,price,owned,eq,img)=>'<div style="border:1px solid #3a2a24;border-radius:8px;padding:6px;text-align:center;font-size:12px">'+img+'<div style="margin:4px 0">'+label+'</div>'+(eq?'<span style="color:#5fd38a">✓ Kullanılıyor</span>':owned?'<button type="button" class="pfEq sec" data-i="'+id+'" style="margin:0;padding:4px 8px;font-size:12px">Kullan</button>':'<button type="button" class="pfBuy" data-i="'+id+'" data-p="'+price+'" style="margin:0;padding:4px 8px;font-size:12px"'+(PRO.pt<price?' disabled':'')+'>🪙 '+price+'</button>')+'</div>';
   const grid=a=>'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px">'+a.join('')+'</div>';
   h+='<div style="max-height:52vh;overflow:auto"><p style="margin:4px 0"><b>Çerçeveler</b></p>'+grid(Object.entries(FRM).map(([k,f])=>item(k,f.n,f.p,PRO.own.includes(k)||!f.p,PRO.fr===k,'<div style="width:40px;height:50px;margin:auto;border-radius:6px;background:#120a08;'+f.c+'"></div>')));
