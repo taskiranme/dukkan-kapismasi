@@ -828,7 +828,7 @@ function trySp(f){
 function canUlt(f,o){return !f.c.autoFin&&f.en>=100&&!G.ult&&G.rs==='fight'&&o.hp>0&&o.hp<o.max*.2&&o.st!=='ko'}
 function doUlt(f,o){f.en=0;f.atk=null;f.vx=0;f.st='idle';o.atk=null;o.vx=0;G.ult={a:G.f.indexOf(f),t:0};G.pr=[];sfx('ko');G.shake=8}
 function ultStep(){const U=G.ult,f=G.f[U.a],o=G.f[1-U.a];U.t++;f.t++;o.t++;if(U.t>60&&U.t<200&&(U.t-60)%35===20){G.shake=5;sfx('hit')}if(U.t===60)sfx('sp');
- if(U.t>=210){G.ult=null;Object.assign(o,{hide:0,frz:0,charm:0,sleep:0,mind:0,stun:0,blind:0,guard:false,atk:null,st:'idle',y:0});o.face=f.x>=o.x?1:-1;hurt(f.x,f,o,o.hp+50,6,30,true,24);G.shake=12;sfx('ko')}}
+ if(U.t>=210){G.ult=null;Object.assign(o,{hide:0,frz:0,charm:0,sleep:0,mind:0,stun:0,blind:0,guard:false,atk:null,st:'idle',y:0});o.face=f.x>=o.x?1:-1;if(f.c.boss&&o.c.boss){hurt(f.x,f,o,Math.min(o.hp-1,Math.ceil(o.hp/2)),6,30,true,24);o.bub={s:'Boss ölmez!',t:40};G.shake=8}else{hurt(f.x,f,o,o.hp+50,6,30,true,24);G.shake=12;sfx('ko')}}}
 function trySp2(f){if(f.en<70)return;f.en-=70;startAtk(f,SP2[f.c.id]);f.call={s:f.c.sp2,t:55};sfx('sp');G.shake=4}
 function hurt(sx,at,df,dmg,kb,hs,kd,hy){
  if(df.st==='down'||df.st==='ko'||df.hide>G.tk)return 0;
@@ -1224,7 +1224,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.62';
+const VER='v0.63';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
