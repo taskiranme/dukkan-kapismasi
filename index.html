@@ -1013,7 +1013,7 @@ argun:['Wi-Fi şifresini sorma. Vasiyetini yaz.','Tesla\'yı otopilota aldım. C
 const DARK=['Barın arka odasında daha önce kaybedenlerin önlükleri asılı. Hepsi yıkanmamış.','Kasada bir not var: "Ölürsen shiftini kimse almaz."','Müzik çalıyor. Kimse dans etmiyor. Biri ağlıyor.','Bulaşıkçı makinesi kendi kendine çalışmaya başladı. Kötüye işaret.','Duvardaki saat durdu. Burada zaman sadece kapanışta ilerler.','Mutfaktan yanık kokusu geliyor. Muhtemelen bir hayal.','Fırat\'ın hayranları kapıda bekliyor. Kimi beklediklerini kendileri de bilmiyor.','Buzdolabının üstünde bir isim listesi var. Bazıları çizilmiş.'];
 const NARR='ANLATICI';
 function storyLines(a,b){const A=CH[a],B=CH[b],L=[];
- if(!G.stIntro){G.stIntro=1;L.push([-1,'Yılbaşı gecesi, Federal kapanmak üzere. Kapanmayacak.'],[-1,'Patron bir duyuru astı: "Ayın Çalışanı panosuna fotoğrafı asılan yaşar. Diğerleri sabah kapanışı yapar." Herkes biliyor, sabah kapanışından kimse dönmedi.'],[-1,A.full+' önlüğünü bağladı. Kendi kefenini bağlar gibi.'])}
+ if(!G.stIntro){G.stIntro=1;L.push([-1,'Yılbaşı gecesi, Federal kapanmak üzere. Kapanmayacak.'],[-1,'Patron bir duyuru astı: "Ayın Çalışanı panosuna fotoğrafı asılan yaşar. Diğerleri bu gece kapanışı yapar. Tek başına. Bütün bulaşıklarla." Geçen yıl kapanışa kalanlardan hâlâ haber yok.'],[-1,A.full+' önlüğünü bağladı. Kendi kefenini bağlar gibi.'])}
  if(B.boss&&!G.stBoss){G.stBoss=1;L.push([-1,'Bütün ekibi devirdin. Bar sessiz. Sadece buz makinesinin hıçkırığı duyuluyor.'],[-1,'Işıklar söndü. Kapı açıldı. İçeri patronlar girdi. Birinin elinde kürek var.'])}
  else L.push([-1,DARK[(G.stN=(G.stN||0)+1)%DARK.length]]);
  L.push([-1,'RAKİP: '+B.full+' · '+B.tag]);
@@ -1389,7 +1389,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.77';
+const VER='v0.78';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
