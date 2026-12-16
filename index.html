@@ -381,6 +381,7 @@ function buildP(c,ex,bare){
 function getP(c,ex='n',bare){const k=(c.ck||c.id)+ex+(bare?'b':'');return PC[k]||(PC[k]=buildP(c,ex,bare))}
 function drawP(c,ex,x,y,s,dir){const p=getP(c,ex),w=PW*s,h=PH*s;ctx.save();ctx.imageSmoothingEnabled=false;
  if(dir<0){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(p,0,0,w,h)}else ctx.drawImage(p,x,y,w,h);ctx.restore()}
+const EPOCH='2026-12-16';try{if(localStorage.getItem('dk-epoch')!==EPOCH){['dk-unl','dk-cw','dk-pro','dk-wins','dk-me'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('dk-epoch',EPOCH)}}catch(e){}
 let WINS=0;try{WINS=+localStorage.getItem('dk-wins')||0}catch(e){}
 const START=CH.filter(c=>(RANK[c.id]??1)<1).map(c=>c.id);let UNL=new Set(START);try{JSON.parse(localStorage.getItem('dk-unl')||'[]').forEach(i=>UNL.add(i))}catch(e){}
 if(/[?&]hepsi\b/.test(location.search))CH.forEach(c=>UNL.add(c.id));
@@ -1611,7 +1612,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.93';
+const VER='v0.94';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
