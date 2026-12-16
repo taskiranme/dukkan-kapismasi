@@ -124,6 +124,7 @@ kbd{display:inline-block;min-width:28px;text-align:center;padding:0 6px;border-r
 .ch p{margin:6px 0 0;font-size:15px}
 .ch em{font-style:normal;color:#ffd23f}
 .ch.lk{opacity:.6}.ch.lk i{background:repeating-linear-gradient(45deg,#3a241c 0 4px,#160d0a 4px 8px)}
+.rk{grid-column:1/-1;margin:14px 0 0;font-size:18px;color:#ff5a36;letter-spacing:1px}.pp{font-size:12px;color:var(--mut);margin-top:4px}.pp s{text-decoration:none;opacity:.25}.pp u{text-decoration:none;white-space:nowrap;display:inline-block;margin-right:8px}.ch em.u{color:#ff8a3d}.ch em.f{color:#ff5a5a}.ch .lt{color:#ff5a36}
 .row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:var(--mut);font-size:14px}
 .row button{background:var(--edge);border:0;border-radius:8px;padding:8px 14px;min-height:44px;font-size:16px}
 </style>
@@ -368,7 +369,8 @@ if(/[?&]hepsi\b/.test(location.search))CH.forEach(c=>UNL.add(c.id));
 const saveUnl=()=>{try{localStorage.setItem('dk-unl',JSON.stringify([...UNL]))}catch(e){}};
 const isU=i=>UNL.has(CH[i].id);const CAMP=()=>CH.filter(c=>!START.includes(c.id));
 function campNext(){const L=CAMP();const n=L.find(c=>!UNL.has(c.id));if(n)return CH.indexOf(n);G.campR=((G.campR||0)+1)%L.length;return CH.indexOf(L[G.campR])}
-function rosterHTML(){document.getElementById('roster').innerHTML=CH.map(c=>`<div class="ch"><i style="background:url(${getP(c).toDataURL()}) center/cover;image-rendering:pixelated;width:48px;height:60px"></i><div><b>${c.full}</b><span>${c.tag}</span><p><em>${c.sp}</em> · ${c.spd}</p></div></div>`).join('')+LOCK.map((n,i)=>`<div class="ch lk"><i></i><div><b>${n}</b><span>${i<WINS?'Kilit açıldı · tasarım yakında':'Kilitli · CPU\'ya karşı '+(i+1)+'. galibiyette açılır'}</span></div></div>`).join('')}
+function rosterHTML(){const RN=['Runner','Staff','Captain','Chief','Manager','Boss'];let last=-1,h='';CH.forEach(c=>{const r=RANK[c.id]??1;if(r!==last){h+=`<h4 class="rk">${RN[r]}</h4>`;last=r}const u=UNL.has(c.id),st=c.st||[3,3,3],pip=v=>'■'.repeat(v)+'<s>'+'■'.repeat(5-v)+'</s>';
+ h+=`<div class="ch${u?'':' lk'}"><i style="${u?`background:url(${getP(c).toDataURL()}) center/cover;`:''}image-rendering:pixelated;width:48px;height:60px"></i><div><b>${c.full}${u?'':' 🔒'}</b><span>${c.tag}</span><div class="pp"><u>HIZ ${pip(st[0])}</u><u>GÜÇ ${pip(st[1])}</u><u>CAN ${pip(st[2])}</u></div><p><em>SIGNATURE · ${c.sp}</em><br>${c.spd}</p><p><em class="u">ULTIMATE · ${c.sp2||''}</em><br>${c.spd2||''}</p><p><em class="f">FINISHER · ${c.ult||''}</em><br>${c.ultd||''}</p>${u?'':'<p class="lt">Kampanyada yenerek açılır</p>'}</div></div>`});document.getElementById('roster').innerHTML=h}
 rosterHTML();
 
 /* ---------- arka plan ---------- */
@@ -1247,7 +1249,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.72';
+const VER='v0.73';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
