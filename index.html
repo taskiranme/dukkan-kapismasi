@@ -100,7 +100,7 @@ html.fs .fsb{background:rgba(255,90,54,.8)!important}
   <div class="ac"><button data-k="KeyY" class="sp u3" id="bU3" hidden>FINISHER</button><button data-k="KeyH" class="sp" id="bU1">SIGNATURE</button><button data-k="KeyT" class="sp sp2" id="bU2">ULTIMATE</button><button data-k="KeyF">YUMRUK</button><button data-k="KeyG">TEKME</button><button data-k="KeyR" class="tagb">TAG</button></div>
 </div>
 <div class="ios" id="net" hidden><div><b>Online oyun · oda koduyla</b>
-<div id="netA"><p>Biriniz oda açsın, diğerleri kodu girip katılsın.</p><p style="margin:8px 0 4px">Oda türü:</p><select id="nKind" style="font-size:16px;padding:6px;border-radius:8px;max-width:100%"><option value="elim1">1v1 · tek maç</option><option value="elim">Takım eleme · kaybedenin yerine arkadaşı girer</option><option value="tag">Tag Team · 2v2</option><option value="cup">Turnuva · bireysel</option><option value="tcup">Takım turnuvası</option></select> <span id="nSzW" hidden><select id="nSize" style="font-size:16px;padding:6px;border-radius:8px"><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></span><br><button type="button" id="nHost" style="margin-top:10px">Oda aç</button>
+<div id="netA"><p>Biriniz oda açsın, diğerleri kodu girip katılsın.</p><p style="margin:8px 0 4px">Oda türü:</p><select id="nKind" style="font-size:16px;padding:6px;border-radius:8px;max-width:100%"><option value="elim1">Tekli Maç</option><option value="elim">Takım Maçı</option><option value="tag">Çiftler Maçı</option><option value="cup">Turnuva</option><option value="tcup">Takım Turnuvası</option></select> <span id="nSzW" hidden><select id="nSize" style="font-size:16px;padding:6px;border-radius:8px"><option value="2">Takımlar 2 kişi</option><option value="3">Takımlar 3 kişi</option><option value="4">Takımlar 4 kişi</option><option value="5">Takımlar 5 kişi</option></select></span><p id="nHint" style="margin:6px 0 0;font-size:14px;color:#cfd6e6">2 kişi, bire bir tek maç.</p><button type="button" id="nHost" style="margin-top:10px">Oda aç</button>
 <p style="margin:14px 0 6px">Arkadaşının kodu:</p><input id="nCode" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"><button type="button" id="nJoin">Odaya katıl</button></div>
 <p id="netS" style="margin:12px 0;color:#ffd23f;font-size:17px"></p><button type="button" id="nGo" hidden>Başlat</button> <button type="button" id="nX" class="sec">Kapat</button></div></div>
 <div id="toast" hidden></div>
@@ -1530,7 +1530,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.86';
+const VER='v0.87';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -1616,8 +1616,8 @@ function titleGo(){G.camp=false;if(G.mode===4){if(NET)netClose();G.camp=true;G.s
 document.getElementById('nX').addEventListener('click',()=>{if(netGuard())return;netEl.hidden=true;if(NET&&!NET.live)netClose()});
 document.getElementById('nHost').addEventListener('click',()=>{if(netGuard())return;audioInit();netA.hidden=true;netStatus('Oda açılıyor...');loadPeer(()=>netHost(0))});
 document.getElementById('nJoin').addEventListener('click',()=>{if(netGuard())return;audioInit();const code=document.getElementById('nCode').value.replace(/\D/g,'');if(code.length!==4){netStatus('4 haneli kodu gir.');return}netA.hidden=true;netStatus('Bağlanılıyor...');loadPeer(()=>netJoin(code))});
-const KN={elim1:'1v1',elim:'Takım eleme',tag:'Tag Team 2v2',cup:'Turnuva',tcup:'Takım turnuvası'},nGo=document.getElementById('nGo'),nKind=document.getElementById('nKind'),nSize=document.getElementById('nSize');
-nKind.addEventListener('change',()=>{document.getElementById('nSzW').hidden=!['elim','tcup'].includes(nKind.value)});
+const KN={elim1:'Tekli Maç',elim:'Takım Maçı',tag:'Çiftler Maçı',cup:'Turnuva',tcup:'Takım Turnuvası'},KH={elim1:'2 kişi, bire bir tek maç.',elim:'İki takım. Kaybeden çıkar, yerine takım arkadaşı girer. Son kalan takım kazanır.',tag:'4 kişi, 2\'ye 2. Maç içinde arkadaşınla yer değiştirebilirsin.',cup:'Herkes tek başına. Eleme usulü, en sona kalan şampiyon.',tcup:'Takımlar eleme usulü kapışır, en sona kalan takım şampiyon.'},nGo=document.getElementById('nGo'),nKind=document.getElementById('nKind'),nSize=document.getElementById('nSize');
+nKind.addEventListener('change',()=>{document.getElementById('nSzW').hidden=!['elim','tcup'].includes(nKind.value);document.getElementById('nHint').textContent=KH[nKind.value]});
 nGo.addEventListener('click',()=>{if(NET&&NET.role==='host'&&!NET.live&&NET.conns.length)hostGo()});
 function netHost(tries){netClose();const code=String(1000+Math.floor(Math.random()*9000));const peer=new Peer(NETP+code,PO);
  const kv=nKind.value,kind=kv==='elim1'?'elim':kv,n=kv==='elim1'?1:kind==='tag'?2:(+nSize.value||2),cap=kv==='elim1'?2:kind==='tag'?4:kind==='elim'?2*n:10;
