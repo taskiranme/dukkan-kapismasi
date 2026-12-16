@@ -129,7 +129,7 @@ kbd{display:inline-block;min-width:28px;text-align:center;padding:0 6px;border-r
 .row button{background:var(--edge);border:0;border-radius:8px;padding:8px 14px;min-height:44px;font-size:16px}
 </style>
 <section class="info">
-  <div><h2>1. Oyuncu</h2><dl class="keys">
+  <div><h2>Kontroller</h2><dl class="keys">
     <dt>Hareket</dt><dd><kbd>A</kbd> <kbd>D</kbd></dd>
     <dt>Zıpla / Blok</dt><dd><kbd>W</kbd> / <kbd>S</kbd></dd>
     <dt>Yumruk</dt><dd><kbd>F</kbd></dd>
@@ -137,15 +137,6 @@ kbd{display:inline-block;min-width:28px;text-align:center;padding:0 6px;border-r
     <dt>Signature</dt><dd><kbd>H</kbd> (enerji 1. çizgiyi geçince)</dd>
     <dt>Ultimate</dt><dd><kbd>T</kbd> (enerji sarı çizgiyi geçince)</dd>
     <dt>Finisher</dt><dd><kbd>H</kbd>+<kbd>T</kbd> veya <kbd>Y</kbd> (bar tam dolu ve rakibin canı %20'nin altındaysa)</dd>
-  </dl></div>
-  <div><h2>2. Oyuncu</h2><dl class="keys">
-    <dt>Hareket</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd>
-    <dt>Zıpla / Blok</dt><dd><kbd>↑</kbd> / <kbd>↓</kbd></dd>
-    <dt>Yumruk</dt><dd><kbd>J</kbd> veya Numpad <kbd>1</kbd></dd>
-    <dt>Tekme</dt><dd><kbd>K</kbd> veya Numpad <kbd>2</kbd></dd>
-    <dt>Signature</dt><dd><kbd>L</kbd> veya Numpad <kbd>3</kbd></dd>
-    <dt>Ultimate</dt><dd><kbd>I</kbd> veya Numpad <kbd>4</kbd></dd>
-    <dt>Finisher</dt><dd><kbd>L</kbd>+<kbd>I</kbd> veya <kbd>O</kbd></dd>
   </dl></div>
   <h2 style="grid-column:1/-1;margin:8px 0 -6px">Kadro</h2>
   <div class="roster" id="roster"></div>
@@ -344,7 +335,7 @@ function buildP(c,ex,bare){
  if(hs==='short'&&c.quiff){span(0,[[14,21],[11,23],[9,24]]);Rc(14,1,6,1,Hr[0]);Rc(12,2,4,1,Hr[0])}
  if(hs==='buzz'){span(4,[[11,21],[9,23],[8,24],[7,25],[7,25]]);for(let x=9;x<25;x+=2)S(x,5,Hr[2]);for(let x=10;x<24;x+=3)S(x,7,Hr[2]);Rc(7,9,3,6,ramp(c.skin)[3]);Rc(7,9,2,3,Hr[2]);Rc(22,9,3,1,Hr[2])}
  if(hs==='fade'){span(3,[[11,21],[9,23],[8,24],[7,25],[7,25],[7,25],[8,24]]);Rc(10,4,11,1,Hr[0]);Rc(12,5,7,1,Hr[0]);for(let x=9;x<24;x+=3)S(x,6,Hr[2]);const fd=ramp(c.skin)[3];Rc(6,10,3,7,fd);Rc(6,9,4,1,Hr[2]);Rc(7,12,2,4,Hr[3]);Rc(24,10,2,4,fd)}
- if(hs==='slick'){const G2=['#c8c4bc','#9a958e','#6e6a66','#4a4642'];for(const[y,l,r]of[[3,11,21],[4,9,23],[5,7,25],[6,6,26],[7,6,10],[7,21,26],[8,6,9],[8,23,25],[9,6,8]])for(let x=l;x<=r;x++)S(x,y,G2[(x+y*2)%4===0?0:(x-y+30)%3===0?3:x>22?2:1]);Rc(6,10,3,8,G2[2]);Rc(6,10,1,8,G2[3])}
+ if(hs==='slick'){const G2=c.id==='asci'?['#c8c4bc','#9a958e','#6e6a66','#4a4642']:['#4a3628',Hr[1],Hr[2],Hr[3]];for(const[y,l,r]of[[3,11,21],[4,9,23],[5,7,25],[6,6,26],[7,6,10],[7,21,26],[8,6,9],[8,23,25],[9,6,8]])for(let x=l;x<=r;x++)S(x,y,G2[(x+y*2)%4===0?0:(x-y+30)%3===0?3:x>22?2:1]);Rc(6,10,3,8,G2[2]);Rc(6,10,1,8,G2[3])}
  if(hs==='gbob'){span(3,[[11,20],[9,23],[7,25],[6,26],[6,26],[6,26],[6,26],[6,24],[6,22],[6,19],[6,16],[6,13]]);Rc(10,5,10,1,Hr[0]);S(20,9,Hr[2]);S(23,10,Hr[2]);S(24,11,Hr[2])}
  if(hs==='longc'||hs==='curtain'||hs==='wavy'){span(3,[[11,20],[9,23],[7,25],[6,26],[6,26],[6,14,16,26],[6,12,18,26]]);span(10,[[6,10,21,26],[6,9,23,26],[6,9,24,26],[6,8,24,26],[6,8,25,26]]);if(!c.fem){Rc(10,5,4,1,Hr[0]);Rc(18,5,4,1,Hr[0])}S(15,3,Hr[3]);S(15,4,Hr[3]);S(15,5,Hr[4])}
  if(hs==='curtain'){[[13,9],[12,10],[11,11],[10,12],[10,13],[9,14],[9,15]].forEach(([x,y])=>Rc(x-1,y,3,1,Hr[1]));[[17,9],[19,10],[20,11],[21,12],[22,13],[22,14],[23,15]].forEach(([x,y])=>Rc(x,y,3,1,Hr[1]));[[6,23],[5,24],[4,25],[4,26],[4,27],[5,28],[6,29],[7,29],[8,28],[9,27],[9,26],[9,25],[8,24]].forEach(([x,y],i)=>S(x,y,i%4?'#c8c8d4':'#ffffff'))}
@@ -385,7 +376,7 @@ const saveUnl=()=>{try{localStorage.setItem('dk-unl',JSON.stringify([...UNL]))}c
 const isU=i=>UNL.has(CH[i].id);const CAMP=()=>CH.filter(c=>!START.includes(c.id));
 function campNext(){const L=CAMP();const n=L.find(c=>!UNL.has(c.id));if(n)return CH.indexOf(n);G.campR=((G.campR||0)+1)%L.length;return CH.indexOf(L[G.campR])}
 function rosterHTML(){const RN=['Runner','Staff','Captain','Chief','Manager','Boss'];let last=-1,h='';CH.forEach(c=>{const r=Math.floor(RANK[c.id]??1);if(r!==last){h+=`<h4 class="rk">${RN[r]}</h4>`;last=r}const u=UNL.has(c.id),st=c.st||[3,3,3],pip=v=>'■'.repeat(v)+'<s>'+'■'.repeat(5-v)+'</s>';
- h+=`<div class="ch${u?'':' lk'}"><i style="${u?`background:url(${getP(c).toDataURL()}) center/cover;`:''}image-rendering:pixelated;width:48px;height:60px"></i><div><b>${c.full}${u?'':' 🔒'}</b><span>${c.tag}</span><div class="pp"><u>HIZ ${pip(st[0])}</u><u>GÜÇ ${pip(st[1])}</u><u>CAN ${pip(st[2])}</u></div><p><em>SIGNATURE · ${c.sp}</em><br>${c.spd}</p><p><em class="u">ULTIMATE · ${c.sp2||''}</em><br>${c.spd2||''}</p><p><em class="f">FINISHER · ${c.ult||''}</em><br>${c.ultd||''}</p>${u?'':'<p class="lt">Kampanyada yenerek açılır</p>'}</div></div>`});document.getElementById('roster').innerHTML=h}
+ h+=`<div class="ch${u?'':' lk'}"><i style="${u?`background:url(${getP(c).toDataURL()}) center/cover;`:''}image-rendering:pixelated;width:48px;height:60px"></i><div><b>${c.full}${u?'':' 🔒'}</b><span>${c.tag}</span><div class="pp"><u>HIZ ${pip(st[0])}</u><u>GÜÇ ${pip(st[1])}</u><u>CAN ${pip(st[2])}</u></div><p><em>SIGNATURE · ${c.sp}</em><br>${c.spd}</p><p><em class="u">ULTIMATE · ${c.sp2||''}</em><br>${c.spd2||''}</p><p><em class="f">FINISHER · ${c.ult||''}</em><br>${c.ultd||''}</p>${u?'':'<p class="lt">Story Mode’da yenerek açılır</p>'}</div></div>`});document.getElementById('roster').innerHTML=h}
 rosterHTML();
 
 /* ---------- arka plan ---------- */
@@ -982,8 +973,67 @@ function cpuIn(f,o){
  return i;
 }
 
-function resGo(){if(G.camp&&G.campWin){G.cur[1]=campNext();G.cos[1]=0}startMatch()}
+function resGo(){if(G.camp&&G.campWin){if(!CH.some(c=>!UNL.has(c.id))&&G.unl&&!G.stDone){G.stDone=1;startTalk(endLines(),()=>{G.scr='title'});return}G.cur[1]=campNext();G.cos[1]=0}goMatch()}
 function goSelect(){stopSong();G.scr='select';G.ok=[false,false];G.cph=[false,false];G.wait=0;sfx('sel')}
+/* ---------- STORY MODE: diyaloglar ---------- */
+const DL={
+nazli:['Abla, ben en küçüğüm ama en çok ben koşuyorum. Bir selfie çekelim mi, sonra seni yere sererim!','Benim boyuma bakma, bütün gece masa masa koşan benim!'],
+rifat:['Hesapladım: kazanma ihtimalin yüzde on iki. Yuvarlarsak sıfır.','Formülü yazdım, sonuç belli. Sakin ol, acımayacak.'],
+eren:['Kardeşim gel bir iş yapalım, sen yenil ben sana yarısını vereyim. Olmaz mı? Peki.','Bu işte bir alavere var ama çözeceğim, merak etme.'],
+eylul:['Aynaya her baktığımda kazanan birini görüyorum. Bugün de öyle olacak.','Kendime güveniyorum, sen de bana güvenebilirsin: kaybedeceksin.'],
+miray:['Mmmerhabaaa! Ay pardon, ne diyordum? Haa evet, kavga!','Çok pozitif hissediyorum! Kediler de benimle!'],
+furkan:['Acele etme. Motor da ısınmadan gitmez. Ben ısındım bu arada.','Yavaş ama emin adımlarla. Vrrrm.'],
+sina:['Önce sağlam bir temel atacağım, sonra seni betona gömeceğim.','Statik hesabını yaptım, bu yapı yıkılmaz.'],
+elis:['Bana biraz çocukluğundan bahset... Sonra seni yere sereceğim.','Bu dövüş bir terapi seansı. Seans bitince ağlayacaksın.'],
+yildiz:['Bilader, İzmir\'de böyle mi kavga edilir? Gel göstereyim.','Kahven benden bilader, dayak da benden.'],
+yunus:['Kavga etmek mi, etmemek mi? Asıl soru bu. Cevap: etmek.','Düşünüyorum, öyleyse varım. Sen ise birazdan yoksun.'],
+heval:['LAAAA! Pardon, ısınıyordum. Şimdi asıl sesimi duyacaksın.','Mutfaktan salona sesim yetiyorsa sana da yeter!'],
+ilayda:['Dikkat et, bir şey düşürebilirim. Bir de amcalarım var, söylemedi deme.','Sakarım ama ailem hiç sakar değil.'],
+selma:['...','...'],
+emre:['Mengen\'den geldim, kazanımı da getirdim! Önce çorba, sonra kavga.','Demir ebesi! Sen ebesin bu arada.'],
+mert:['Hoş geldiniz efendim, size en güzel masayı ayırdım: yer.','Buyurun, şöyle geçelim. Ringe tabii.'],
+gulin:['Bu akşamki konserin baş konuğu sensin. Gitarı da sana çalacağım.','Rock\'n\'roll! Akort tamam, sen hazır mısın?'],
+kenan:['Brocuğum, gel bir el öpeyim sonra seni yere yatırayım. Mamma mia!','Brocuğum, dans pistine hoş geldin!'],
+ozlem:['Bu ne dağınıklık? Önce burayı topluyorum, sonra seni.','Aha gördüm! Orada bir leke var. Bir de sen varsın.'],
+yagiz:['Bir kart seç. Herhangi bir kart. Kaybettin.','Şapkamdan tavşan değil, galibiyet çıkacak.'],
+kadir:['Gel bakalım, Yapracık\'a bir tur atalım. Kardeşlerim de geliyor.','Lojistik bende evlat. Seni de bir yerden bir yere taşırım.'],
+yigit:['Küsmüyorum. Sadece buz kovası yanımda.','İtiraz etme. Bar benim, kural benim.'],
+duru:['Shift bitmeden seni bitiririm. Sonra da kaybolurum.','Bir göründüm bir kayboldum, şimdi arkandayım.'],
+irmak:['Dur sana bir şey anlatacağım... Uzun bir hikaye. Çok uzun.','Grup sohbetine yazdım bile: "kazandım".'],
+firat:['Hayranlarım beni izliyor, ayıp olmasın. Bıyığı bir düzelteyim.','Bıyık yerinde, karizma yerinde. Hadi bakalım.'],
+deniz:['İki shaker, iki el, tek hareket. Hazır mısın?','Son sipariş benden. Shake shake!'],
+burak:['Bu dövüşü kültürel bir sohbetle açmak isterim. Ama önce tez savunmam var.','Doktora tezimin konusu: seni yenmek.'],
+barista:['Gözlerime bak... Şimdi ellerin kendi yüzüne vuracak.','Zihnin artık bana ait. Rahat ol.'],
+garson:['Kural kitabının 47. maddesi: Salon şefini yenemezsin.','Kırmızı kalemim hazır. Not veriyorum: sıfır.'],
+ozan:['Rezervasyonunuz yok. Ama dayak için yer açabiliriz.','Rush hour başladı! Kenara çekil!'],
+asci:['Mutfakta benim sözüm geçer. Tavam da kızgın.','Şefin özel menüsü: bir porsiyon yenilgi.'],
+barmen:['Operasyon müdürü olarak söylüyorum: bu kavganın tutanağı şimdiden hazır.','Tutanağı tuttum, imzayı attım. Başlayalım.'],
+tugser:['Buraya kadar gelmişsin. Bakalım fincanında ne çıkacak.','Patron benim. Toplantı kısa sürecek.'],
+argun:['Wi-Fi şifresini sorma, cevap yok. Ama dayak var.','Tesla\'yı park ettim. İşimiz kısa.']};
+const NARR='ANLATICI';
+function storyLines(a,b){const A=CH[a],B=CH[b],L=[];
+ if(!G.stIntro){G.stIntro=1;L.push([-1,'Yılbaşı gecesi, Federal kapanmak üzere. "Ayın Çalışanı" panosu hâlâ boş.'],[-1,'Kural basit: Runner\'dan Boss\'a herkes kapışacak. Panoya fotoğrafı asılan, son ayakta kalan olacak.'],[-1,A.full+' önlüğünü bağladı. İlk rakip kapıda bekliyor...'])}
+ const r=RANK[B.id]??1;
+ if(B.boss&&!G.stBoss){G.stBoss=1;L.push([-1,'Bütün ekibi devirdin. Işıklar söndü, kapı açıldı...'],[-1,'Ve içeri patronlar girdi.'])}
+ L.push([-1,'RAKİP: '+B.full+' · '+B.tag]);
+ const d1=DL[B.id],d0=DL[A.id];if(a!==b){if(d1)L.push([1,d1[0]]);if(d0)L.push([0,d0[1]])}
+ return L}
+function startTalk(L,done){G.tl=L;G.ti=0;G.tt=0;G.tdone=done;G.scr='talk'}
+function goMatch(){if(G.camp&&G.mode===1)startTalk(storyLines(G.cur[0],G.cur[1]),startMatch);else startMatch()}
+function endLines(){const A=CH[G.cur[0]];return[[-1,'Son rakip de yere düştü. Federal\'de sessizlik...'],[-1,'Sabah olduğunda "Ayın Çalışanı" panosunda yeni bir fotoğraf vardı: '+A.full+'!'],[0,(DL[A.id]||['',''])[1]],[-1,'STORY MODE TAMAMLANDI · Artık herkes açık. Tebrikler!']]}
+function talkStep(){const l=G.tl[G.ti];if(!l){G.tdone();return}const n=l[1].length;if(G.tt<n)G.tt+=1.2;
+ if(prs.has('Backspace')){G.tdone();return}
+ if(any(OK)){if(G.tt<n)G.tt=n;else{G.ti++;G.tt=0;sfx('sel');if(G.ti>=G.tl.length)G.tdone()}}}
+function drawTalk(){X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.72)');const l=G.tl[G.ti];if(!l)return;
+ const who=l[0];[0,1].forEach(p=>{const c=CH[G.cur[p]];const P=getP(c,who===p?'n':'n');const w=64,h=80,x=p?W-w-14:14,y=20;
+  R(x,y,w,h,c.bgc||'#2a1a14');ctx.save();if(p){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(P,0,0,w,h)}else ctx.drawImage(P,x,y,w,h);ctx.restore();if(who!==p)R(x,y,w,h,'rgba(10,5,4,.6)');frame(x,y,w,h,who===p?'#ffd23f':'#3a241c',who===p?2:1);T(c.full.toLocaleUpperCase('tr'),x+w/2,y+h+7,7,who===p?'#ffd23f':'#8a7a6a')});
+ T('STORY MODE',W/2,12,9,'#ffd23f');
+ const bx=10,by=116,bw=W-20,bh=50;R(bx,by,bw,bh,'rgba(10,5,4,.92)');frame(bx,by,bw,bh,who<0?'#5fd38a':'#ff5a36',1);
+ const nm=who<0?NARR:CH[G.cur[who]].full.toLocaleUpperCase('tr');T(nm,bx+6,by+7,7,who<0?'#5fd38a':'#ffd23f','left');
+ const s=l[1].slice(0,Math.floor(G.tt));ctx.font=`700 7px ${FONT}`;const L=[];let ln='';for(const w of s.split(' ')){const t=ln?ln+' '+w:w;if(ctx.measureText(t).width>bw-14&&ln){L.push(ln);ln=w}else ln=t}if(ln)L.push(ln);
+ L.slice(0,4).forEach((t,i)=>T(t,bx+7,by+18+i*9,7,who<0?'#d8f0dc':'#f3e6cf','left',null));
+ if(G.tt>=l[1].length&&G.tk%40<26)T('▼',bx+bw-8,by+bh-7,7,'#ffd23f');
+ T('ENTER / dokun: devam  ·  ⌫: atla',W/2,174,6,'#c9b49a')}
 function startMatch(){stopSong();bg=BGS[G.stg||0];G.f=[mk(G.cur[0],G.cos[0]),mk(G.cur[1],G.cos[1])];G.round=1;startRound();G.scr='fight';G.pause=false}
 function startRound(){
  G.f.forEach((f,i)=>Object.assign(f,{x:i?220:100,y:0,vx:0,vy:0,face:i?-1:1,hp:f.max,lag:f.max,en:30,finU:0,st:'idle',atk:null,mind:0,frz:0,charm:0,sleep:0,hide:0,blind:0,bub:null,stun:0,guard:false,call:null,ai:{t:0,hold:{}}}));
@@ -997,12 +1047,13 @@ function step(){
  G.tk++;
  if(prs.has('KeyM'))toggleMute();
  if(G.scr==='title'){
-  {const k=TM.indexOf(G.mode);if(any(['KeyW','ArrowUp'])){G.mode=TM[(k+3)%4];sfx('sel')}if(any(['KeyS','ArrowDown'])){G.mode=TM[(k+1)%4];sfx('sel')}}
+  {const k=TM.indexOf(G.mode);if(any(['KeyW','ArrowUp'])){G.mode=TM[(k+2)%3];sfx('sel')}if(any(['KeyS','ArrowDown'])){G.mode=TM[(k+1)%3];sfx('sel')}}
   if(any(OK))titleGo();
   G.demo.forEach(d=>d.t++);
  }else if(G.scr==='select')selStep();
  else if(G.scr==='stage')stgStep();
  else if(G.scr==='fight')fightStep();
+ else if(G.scr==='talk')talkStep();
  else if(G.scr==='result'){G.win.t++;if(any(OK))resGo();else if(prs.has('Backspace'))goSelect()}
  prs.clear();
 }
@@ -1010,7 +1061,7 @@ const NC=CH.length,ROWS=NC>22?3:2,COLS=Math.ceil(NC/ROWS),RG=ROWS>2?2:3,CHH=ROWS
 function mv(p,d){G.cur[p]=(G.cur[p]+d+NC)%NC;sfx('sel')}
 function selStep(){
  G.demo.forEach(d=>d.t++);
- if(G.wait){if(--G.wait===0)startMatch();return}
+ if(G.wait){if(--G.wait===0)goMatch();return}
  if(!G.cph)G.cph=[false,false];
  if(prs.has('Backspace')){if(G.ok[0]||G.ok[1]||G.cph[0]||G.cph[1]){G.ok=[false,false];G.cph=[false,false]}else G.scr='title';return}
  const one=G.mode===1;
@@ -1023,7 +1074,7 @@ function selStep(){
  if(G.ok[0]&&G.ok[1]){G.scr='stage';G.sc=G.stg||0;G.ok=[false,false];G.cph=[false,false];sfx('round')}
 }
 function stgStep(){G.demo.forEach(d=>d.t++);
- if(G.wait){if(--G.wait===0)startMatch();return}
+ if(G.wait){if(--G.wait===0)goMatch();return}
  if(prs.has('Backspace')){G.scr='select';G.ok=[false,false];return}
  const n=STG.length;if(any(['KeyA','ArrowLeft'])){G.sc=(G.sc+n-1)%n;sfx('sel')}if(any(['KeyD','ArrowRight'])){G.sc=(G.sc+1)%n;sfx('sel')}if(any(['KeyW','ArrowUp','KeyS','ArrowDown'])){G.sc=(G.sc+2)%n;sfx('sel')}
  if(any(OK.concat(['KeyJ']))){G.stg=G.sc;bg=BGS[G.stg];G.wait=30;sfx('round')}}
@@ -1337,18 +1388,18 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.74';
+const VER='v0.75';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
  T('DÜKKAN',W/2+1.5,37.5,30,'#7a1f2b','center',null);T('DÜKKAN',W/2,36,30,'#ffd23f','center','#000');
  T('KAPIŞMASI',W/2+1.5,65.5,30,'#3a0f08','center',null);T('KAPIŞMASI',W/2,64,30,'#ff5a36','center','#000');
- [['KAMPANYA · karakter aç',4],['1 OYUNCU · CPU\'ya karşı',1],['2 OYUNCU · aynı klavye',2],['ONLİNE · oda koduyla',3]].forEach(([s,m],k)=>{const y=92+k*14,on=G.mode===m;
+ [['STORY MODE',4],['VS CPU',1],['ONLİNE VS',3]].forEach(([s,m],k)=>{const y=98+k*14,on=G.mode===m;
   if(on)R(W/2-68,y-6,136,12,'#ff5a36');T(s,W/2,y,8,on?'#1a0f0c':'#f3e6cf','center',on?null:'#000')});
  if(G.tk%60<40)T('ENTER veya dokun',W/2,172,7,'#f3e6cf');
  T(VER,W-4,173,7,'#c9b49a','right');
 }
-const TM=[4,1,2,3];const SX=i=>W/2-128+(i%2)*132,SY=i=>24+(i>>1)*68;
+const TM=[4,1,3];const SX=i=>W/2-128+(i%2)*132,SY=i=>24+(i>>1)*68;
 function drawStage(){
  X.drawImage(BGS[G.sc],0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.86)');
  T('SAHNE SEÇ',W/2,12,11,'#ffd23f');
@@ -1358,7 +1409,7 @@ function drawStage(){
 function drawSelect(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.8)');
  T('KARAKTERİNİ SEÇ',W/2,12,11,'#ffd23f');
- {const nl=CH.filter(c=>!UNL.has(c.id)).length;if(G.camp){const L=CAMP(),d=L.filter(c=>UNL.has(c.id)).length;T('KAMPANYA '+d+'/'+L.length,8,12,6,'#5fd38a','left')}if(nl)T(nl+' kilitli',W-8,12,6,'#c9b49a','right');if(G.lockMsg>0){G.lockMsg--;T('KİLİTLİ · KAMPANYADA YENEREK AÇ',W/2,90,7,'#ff5a36')}}
+ {const nl=CH.filter(c=>!UNL.has(c.id)).length;if(G.camp){const L=CAMP(),d=L.filter(c=>UNL.has(c.id)).length;T('STORY '+d+'/'+L.length,8,12,6,'#5fd38a','left')}if(nl)T(nl+' kilitli',W-8,12,6,'#c9b49a','right');if(G.lockMsg>0){G.lockMsg--;T('KİLİTLİ · KAMPANYADA YENEREK AÇ',W/2,90,7,'#ff5a36')}}
  CH.forEach((c,i)=>{const x=CX(i),y=CY(i);
   const sel0=G.cur[0]===i,sel1=G.mode===2&&G.cur[1]===i,cpu=G.mode===1&&G.ok[0]&&G.cur[1]===i,on=sel0||sel1||cpu;
   R(x,y,CW,CHH,'#120a08');ctx.save();ctx.beginPath();ctx.rect(x,y,CW,CHH);ctx.clip();drawP(c,(sel0&&G.ok[0])||((sel1||cpu)&&G.ok[1])?'h':'n',x+(CW-32*CS)/2,y,CS,1);ctx.restore();
@@ -1393,12 +1444,12 @@ function drawResult(){
  T(G.f[0].wins+' - '+G.f[1].wins,W/2,54,10,'#f3e6cf');
  if(song&&w.lc){const n=(w.t>>4)%2;T('♪ '+w.lc.name+' İÇİN ÖZEL ŞARKI ♪',W/2,162,7,n?'#ff9ab8':'#ffd23f')}
  if(G.unl){R(W/2-80,63,160,13,'#2f6b57');T('KİLİT AÇILDI: '+G.unl.toLocaleUpperCase('tr'),W/2,69.5,7,'#f3e6cf')}
- if(G.camp&&G.campWin&&!CH.some(c=>!UNL.has(c.id))&&G.unl)T('KAMPANYA TAMAMLANDI! HERKES AÇIK',W/2,82,7,'#ffd23f');
+ if(G.camp&&G.campWin&&!CH.some(c=>!UNL.has(c.id))&&G.unl)T('STORY MODE TAMAMLANDI! HERKES AÇIK',W/2,82,7,'#ffd23f');
  T(G.camp?(G.campWin?'ENTER / dokun: sıradaki rakip  ·  ⌫: karakter seç':'ENTER / dokun: tekrar dene  ·  ⌫: karakter seç'):'ENTER / dokun: rövanş  ·  ⌫: karakter seç',W/2,172,6.5,'#f3e6cf');
 }
 function draw(){
  ctx=X;X.setTransform(SC,0,0,SC,0,0);X.imageSmoothingEnabled=false;
- if(G.scr==='title')drawTitle();else if(G.scr==='select')drawSelect();else if(G.scr==='stage')drawStage();else if(G.scr==='fight')drawFight();else drawResult();
+ if(G.scr==='title')drawTitle();else if(G.scr==='select')drawSelect();else if(G.scr==='stage')drawStage();else if(G.scr==='fight')drawFight();else if(G.scr==='talk')drawTalk();else drawResult();
 }
 
 /* ---------- online (oda koduyla) ---------- */
@@ -1417,7 +1468,7 @@ function netClose(){if(!NET)return;const n=NET;NET=null;try{n.conn&&n.conn.close
 function netLost(){if(!NET)return;const was=NET.live;netClose();if(was){dn.clear();prs.clear();stopSong();G.mode=1;G.pause=false;G.scr='title';toast('Bağlantı koptu')}else netStatus('Bağlantı kurulamadı, tekrar dene.');netA.hidden=false}
 let netOT=0;const netGuard=()=>performance.now()-netOT<600;
 function openNet(){netOT=performance.now();netClose();netA.hidden=false;netStatus('');netEl.hidden=false}
-function titleGo(){G.camp=false;if(G.mode===4){if(NET)netClose();G.camp=true;G.mode=1;goSelect();G.cur[1]=campNext();if(!isU(G.cur[0]))G.cur[0]=0;return}if(G.mode===3){if(NET&&NET.live&&NET.role==='host'){G.mode=2;goSelect()}else openNet()}else{if(NET)netClose();goSelect()}}
+function titleGo(){G.camp=false;if(G.mode===4){if(NET)netClose();G.camp=true;G.stIntro=0;G.stBoss=0;G.stDone=0;G.mode=1;goSelect();G.cur[1]=campNext();if(!isU(G.cur[0]))G.cur[0]=0;return}if(G.mode===3){if(NET&&NET.live&&NET.role==='host'){G.mode=2;goSelect()}else openNet()}else{if(NET)netClose();goSelect()}}
 document.getElementById('nX').addEventListener('click',()=>{if(netGuard())return;netEl.hidden=true;if(NET&&!NET.live)netClose()});
 document.getElementById('nHost').addEventListener('click',()=>{if(netGuard())return;audioInit();netA.hidden=true;netStatus('Oda açılıyor...');loadPeer(()=>netHost(0))});
 document.getElementById('nJoin').addEventListener('click',()=>{if(netGuard())return;audioInit();const code=document.getElementById('nCode').value.replace(/\D/g,'');if(code.length!==4){netStatus('4 haneli kodu gir.');return}netA.hidden=true;netStatus('Bağlanılıyor...');loadPeer(()=>netJoin(code))});
@@ -1446,7 +1497,8 @@ function guestData(m){if(typeof m!=='string')return;let o;try{o=JSON.parse(m)}ca
 cv.addEventListener('pointerdown',e=>{
  audioInit();const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
  if(NET&&NET.live&&NET.role==='guest'){if(G.scr==='stage'){const i=STG.findIndex((_,k)=>x>=SX(k)&&x<=SX(k)+124&&y>=SY(k)&&y<=SY(k)+62);if(i>=0)try{NET.conn.send({t:'stg',i})}catch(_){}return}if(G.scr==='select'&&x>=165&&x<=205&&y>=99&&y<=164){try{NET.conn.send({t:'cos'})}catch(_){}return}if(G.scr==='select'){const i=CH.findIndex((_,k)=>x>=CX(k)&&x<=CX(k)+CW&&y>=CY(k)&&y<=CY(k)+CHH);if(i>=0)try{NET.conn.send({t:'pick',i})}catch(_){}}return}
- if(G.scr==='title'){const k=Math.floor((y-85)/14);if(k>=0&&k<4){G.mode=TM[k];titleGo()}}
+ if(G.scr==='title'){const k=Math.floor((y-91)/14);if(k>=0&&k<3){G.mode=TM[k];titleGo()}}
+ else if(G.scr==='talk'){prs.add('Enter')}
  else if(G.scr==='stage'){if(G.wait)return;const i=STG.findIndex((_,k)=>x>=SX(k)&&x<=SX(k)+124&&y>=SY(k)&&y<=SY(k)+62);if(i<0)return;if(G.sc===i)prs.add('KeyF');else{G.sc=i;sfx('sel')}}
  else if(G.scr==='select'){
   if(G.wait)return;
