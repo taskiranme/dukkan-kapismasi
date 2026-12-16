@@ -1012,13 +1012,100 @@ barmen:['Operasyon müdürü olarak söylüyorum: tutanağın şimdiden yazıld�
 tugser:['Buraya kadar gelmişsin. Bakalım fincanında ne çıkacak... Hmm. Mezar.','Toplantı kısa sürecek. Sen de.'],
 argun:['Wi-Fi şifresini sorma. Vasiyetini yaz.','Tesla\'yı otopilota aldım. Cenazene kendi gider.']};
 const DARK=['Barın arka odasında daha önce kaybedenlerin önlükleri asılı. Hepsi yıkanmamış.','Kasada bir not var: "Ölürsen shiftini kimse almaz."','Müzik çalıyor. Kimse dans etmiyor. Biri ağlıyor.','Bulaşıkçı makinesi kendi kendine çalışmaya başladı. Kötüye işaret.','Duvardaki saat durdu. Burada zaman sadece kapanışta ilerler.','Mutfaktan yanık kokusu geliyor. Muhtemelen bir hayal.','Fırat\'ın hayranları kapıda bekliyor. Kimi beklediklerini kendileri de bilmiyor.','Buzdolabının üstünde bir isim listesi var. Bazıları çizilmiş.'];
+/* her karakter HAKKINDA söylenen laflar (karşısındaki kendi ağzıyla söyler) */
+const RO={
+nazli:['Bu kadar küçüksün ki seni dövünce tutanağa iş kazası mı yazacaklar, çocuk parkı kazası mı?','Selfie çekmeyi bırak, son fotoğrafın vesikalık olacak.'],
+rifat:['Mühendis olacaktın, tepsi taşıyorsun. Hayat sana da hesap sormuş.','Formülün var ama kaderin yok.'],
+eren:['Senin verdiğin paranın üstündeki Atatürk bile göz kırpıyor.','Menüyü hâlâ bilmiyorsun. Mezar taşına da "bilmiyorum" yazarız.'],
+eylul:['Aynaya bakmaktan kendi yansımana kira ödüyorsun.','Herkes sana aşık diyorlar. Ambulans şoförü de aşık olur birazdan.'],
+miray:['Kedilerin bile seni dinlemiyor.','Dalgınlığın yüzünden geçen hafta masa yerine duvara servis yaptın.'],
+furkan:['Motorun senden hızlı. Cenazen de motorundan hızlı olur.','O kadar yavaşsın ki yumruğum sana ulaşmadan emekli olurum.'],
+sina:['İnşaat mühendisisin ama kendi hayatının temelini atamamışsın.','Makaleni kimse okumadı. Benim dayağımı herkes izleyecek.'],
+elis:['Psikolog adayısın ama asıl tedavi gereken sensin.','Dövmelerinin arasına bir de benim yumruğumun izini ekleyelim.'],
+yildiz:['İzmir\'e dönmen için sana tek yön bilet aldım. Tabutla.','Biladerlik bitti, şimdi kan davası.'],
+yunus:['Mağaradan çıkmışsın ama aklın içeride kalmış.','Varoluşunu sorguluyorsun. Ben cevaplayayım: birazdan yoksun.'],
+heval:['Sesin o kadar yüksek ki mutfaktaki fareler göç etti.','Arya söyleme, ağıt söyle. Kendine.'],
+ilayda:['Sakarlığına güvenme, amcaların da seni kurtaramaz.','Bu akşam düşürdüğün tabak sayısı rekor. Sıra sende.'],
+selma:['Hiç konuşmuyorsun. İyi, son sözünü de söyleme zahmetine girme.','Her yeri tertemiz yapıyorsun. Kendi kanını da silersin herhalde.'],
+emre:['Mengen\'in yetiştirdiği en komik şeysin. Bu da Mengen için üzücü.','Kaydıraktan kaydığın gibi kariyerinden de kayıyorsun.'],
+mert:['Hoş geldiniz demekten boğazında nasır çıkmış.','Gözlüğünü çıkar, ne olduğunu görmek istemezsin.'],
+gulin:['Gitarın senden daha çok sahneye çıktı.','Rock\'n\'roll öldü. Sen de ölmek üzeresin.'],
+kenan:['Elini öptüğün herkes elini yıkadı.','Brocuğum deme bana, mezarlık yöneticisi seni bekliyor.'],
+ozlem:['O kadar titizsin ki toz bile senden korkuyor. Ben korkmuyorum.','Çöpü atarken kendini de atmayı unutma.'],
+yagiz:['Sihirbazsın ama en büyük numaran hâlâ bardağı düşürmeden servis yapmak.','Kartından tavşan çıkarıyorsun, ben de senden ruh çıkaracağım.'],
+kadir:['Yapracık turu dediğin şey kaçırılma vakası.','Kardeşlerini çağırma. Onlar da senden sıkılmış.'],
+yigit:['Herkese küsüyorsun. Mezarına da kimse gelmeyecek, sen küstün diye.','Buz kovasıyla yatıp kalkıyorsun. Kalbin de o yüzden soğuk.'],
+duru:['Shiftten düşüyorsun, tepsiden düşüyorsun, şimdi de nakavtla düşeceksin.','Kaybolma numarası yapıyorsun. Bu gece gerçekten kaybolacaksın.'],
+irmak:['Bir anlatmaya başladın, üç müşteri vefat etti.','Grup sohbetinde dedikodu yapıyorsun. Bu gece dedikodu sensin.'],
+firat:['Bıyığın senden daha karizmatik.','Hayranların seni değil, bıyığını seviyor.'],
+deniz:['Shaker sallamaktan başın dönmüş, şimdi ben döndüreceğim.','Galatasaray kazanır, sen kaybedersin. Denge.'],
+burak:['Doktora tezini bitiremedin, bu dövüşü de bitiremeyeceksin.','Kültürel sohbet ettiğin müşteriler kaçmak için pencereden atladı.'],
+barista:['Zihin kontrolün var ama kendi hayatını kontrol edemiyorsun.','Bar şefisin ama ruhun sek bitmiş.'],
+garson:['Kural kitabını o kadar okudun ki kural kitabı senden sıkıldı.','Kırmızı kalemini kendi karnenden başlat.'],
+ozan:['Rezervasyon yok diyerek kaç kişiyi kapıdan çevirdin, şimdi seni de cennetten çevirecekler.','O kadar hızlısın ki kendi cenazene geç kalırsın diye korkuyorum, yetişirsin.'],
+asci:['Tavan kızgın ama sen soğuk bir yemeksin.','Saçların ağarmış, yenilgiden olsa gerek.'],
+barmen:['Tutanak tutmaktan elinde kalem nasırı çıkmış.','Operasyon müdürüsün ama bu operasyonu yönetemeyeceksin.'],
+tugser:['Mercedes\'in güzel, ama hız sınırı benim yumruğum.','Fincanına baktım, bu gece şanssızsın.'],
+argun:['Wi-Fi\'ın çekmiyor, ömrün de çekmeyecek.','Tesla\'n kendi kendine gidiyor, sen de birazdan kendi kendine gideceksin.']};
+/* konuşma tarzı: [başı, sonu] */
+const VO={
+nazli:['Bak, ,' Selfie\'yi sonra çekeriz.'],
+rifat:['Sakin ol ve dinle: ',' Bu bir hesap, kişisel değil.'],
+eren:['Kardeşim bak, ',' Ama istersen anlaşırız, komisyon benden.'],
+eylul:['Canım, ',' Ben yine de çok güzelim bu arada.'],
+miray:['Mmmerhabaaa! ',' ...Ay ne diyordum?'],
+furkan:['Şimdi... yavaşça... şunu söyleyeyim: ',' Vrrrm.'],
+sina:['Statik olarak konuşursak, ',' Kaynakça: ben.'],
+elis:['Bunu terapötik bir yaklaşımla söylüyorum: ',' Bu seans bitti.'],
+yildiz:['Bilader, ',' Hadi bakalım bilader.'],
+yunus:['Bir düşün: ',' Bu da bir varoluş meselesi.'],
+heval:['DİNLE BENİ! ',' LAAAAA!'],
+ilayda:['Ay pardon bir şey düşürdüm... Neyse, ',' Amcalarıma selam söylerim.'],
+selma:['',''],
+emre:['Yaa Mengen usulü söyleyeyim: ',' Çorba bedava, dayak da.'],
+mert:['Efendim çok kibarca belirtmek isterim ki ',' Buyurun, yere şöyle geçelim.'],
+gulin:['Akort tamam, söz bende: ',' Rock\'n\'roll!'],
+kenan:['Brocuğum, ',' Mamma mia!'],
+ozlem:['Aha gördüm! ',' Şimdi toplama vakti.'],
+yagiz:['Bir kart seç... Üstünde şu yazıyor: ',' Ta-daa!'],
+kadir:['Evlat, ',' Kardeşlerim yolda.'],
+yigit:['Küsmeden önce son kez söylüyorum: ',' Konuşmuyorum artık.'],
+duru:['Shift bitmeden söyleyeyim: ',' Şimdi arkandayım.'],
+irmak:['Dur sana bir şey anlatayım, uzun hikaye ama: ',' ...Neyse, devamı grup sohbetinde.'],
+firat:['Bıyığımı düzelterek söylüyorum: ',' Hayranlarım alkışlasın.'],
+deniz:['İki shaker arasında söyleyeyim: ',' Shake shake!'],
+burak:['Kültürel bir parantez açmak istiyorum: ',' Bu da tezimin 4. bölümü.'],
+barista:['Gözlerime bak ve tekrar et: ',' Şimdi kendine vur.'],
+garson:['Kural kitabı, madde 12: ',' Not: sıfır.'],
+ozan:['Rezervasyonunuz yok ama şunu söyleyeyim: ',' Rush hour!'],
+asci:['Mutfakta sözüm geçer: ',' Servis!'],
+barmen:['Tutanağa geçiyorum: ',' İmzala.'],
+tugser:['Kısa bir toplantı: ',' Toplantı bitti.'],
+argun:['Aile babası olarak söylüyorum: ',' Tesla bekliyor.']};
+/* özel ikililer: [rakibin sözü, oyuncunun cevabı] */
+const PAIR={
+'barmen|tugser':['Patron, tutanak tutmak işim. Bugün de sizinkini tutacağım. Saygıyla.','Erdem, tutanakların masamda. Hepsinde senin imzan var, benim de cevabım.'],
+'tugser|barmen':['Operasyon müdürüm kapıda. Bu da bir toplantı mı?','Hayır patron. Bu bir tutanak.'],
+'ozan|garson':['İki salon şefi, tek salon. Biri fazla, Gökçe.','Kural kitabında yazıyor Ozan: salon şefi olan bir kişi kalır.'],
+'garson|ozan':['Ozan, rezervasyon yok demeyi bırak. Bugün sana masa yok.','Gökçe, kırmızı kalemini sakla. Bugün kırmızı başka şey olacak.'],
+'yigit|deniz':['Deniz, aynı barda iki kaptan olmaz.','Haklısın Yiğit. Biri buz kovasına girecek.'],
+'deniz|yigit':['Yiğit, küsmeden önce bir shake içelim mi?','Konuşmuyorum Deniz. Ama dövüşürüm.'],
+'argun|tugser':['Tuğser Hanım, Wi-Fi şifresini değiştirdim.','Argun Bey, fincanınızda yeni şifreyi gördüm. Siz kaybediyorsunuz.'],
+'tugser|argun':['Argun Bey, Tesla\'nızı benim Mercedes\'imin arkasına park etmişsiniz.','Tuğser Hanım, otopilot öyle istedi.']};
+function say(id,x){if(id==='selma')return null;const v=VO[id]||['',''];let s=x;if(v[0].endsWith(', '))s=s.charAt(0).toLocaleLowerCase('tr')+s.slice(1);return v[0]+s+v[1]}
 const NARR='ANLATICI';
 function storyLines(a,b){const A=CH[a],B=CH[b],L=[];
  if(!G.stIntro){G.stIntro=1;L.push([-1,'Yılbaşı gecesi, Federal kapanmak üzere. Kapanmayacak.'],[-1,'Patron bir duyuru astı: "Ayın Çalışanı panosuna fotoğrafı asılan yaşar. Diğerleri bu gece kapanışı yapar. Tek başına. Bütün bulaşıklarla." Geçen yıl kapanışa kalanlardan hâlâ haber yok.'],[-1,A.full+' önlüğünü bağladı. Kendi kefenini bağlar gibi.'])}
  if(B.boss&&!G.stBoss){G.stBoss=1;L.push([-1,'Bütün ekibi devirdin. Bar sessiz. Sadece buz makinesinin hıçkırığı duyuluyor.'],[-1,'Işıklar söndü. Kapı açıldı. İçeri patronlar girdi. Birinin elinde kürek var.'])}
  else L.push([-1,DARK[(G.stN=(G.stN||0)+1)%DARK.length]]);
  L.push([-1,'RAKİP: '+B.full+' · '+B.tag]);
- const d1=DL[B.id],d0=DL[A.id];if(a!==b){if(d1)L.push([1,d1[0]]);if(d0)L.push([0,d0[1]])}
+ if(a===b)return L;
+ const P=PAIR[B.id+'|'+A.id];if(P){L.push([1,P[0]],[0,P[1]]);return L}
+ const k=(a*7+b*3)%2,ra=(RO[A.id]||[''])[k],rb=(RO[B.id]||[''])[1-k];
+ const sb=say(B.id,ra),sa=say(A.id,rb);
+ if(sb)L.push([1,sb]);else L.push([1,'...'],[-1,'Selma hiçbir şey söylemedi. Ama gözleri şunu dedi: "'+ra+'"']);
+ if(sa)L.push([0,sa]);else L.push([0,'...'],[-1,'Selma sustu. Susuşunda şu vardı: "'+rb+'"']);
+ const t=(DL[B.id]||[''])[0];if(t&&B.id!=='selma')L.push([1,t]);
  return L}
 function startTalk(L,done){G.tl=L;G.ti=0;G.tt=0;G.tdone=done;G.scr='talk'}
 function goMatch(){if(G.camp&&G.mode===1)startTalk(storyLines(G.cur[0],G.cur[1]),startMatch);else startMatch()}
@@ -1390,7 +1477,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.79';
+const VER='v0.80';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
