@@ -163,7 +163,7 @@ const shade=(h,k=.7)=>{const n=parseInt(h.slice(1),16),f=v=>Math.round(v*k);retu
 function frame(x,y,w,h,c,t){R(x,y,w,t,c);R(x,y+h-t,w,t,c);R(x,y,t,h,c);R(x+w-t,y,t,h,c)}
 
 const CH=[
- {id:'barmen',alt:{n:"TADİLAT MODU",o:{shirt:'#f07818',apron:'#f07818',style:'hivis',pants:'#3a3a34',shoe:'#4a3220'}},ult:'MÜDÜR ODASI',ultd:'Rakibi odasına çağırır, içeriden kaynak sesi gelir, rakip elinde tutanakla dışarı uçar',cm:186,by:1.016,bx:1.127,name:'ERDEM',full:'Erdem',tag:'Operasyon Müdürü · dengeli kombocu',skin:'#dca883',hair:'#2a1c16',beardc:'#4a3022',eye:'#6a7040',hs:'short',quiff:1,beard:1,thick:1,ear:'#d8d8e0',style:'blazer',shirt:'#18181c',apron:'#101014',pants:'#141418',shoe:'#0a0a0a',bgc:'#5a1e2a',st:[2,5,2],speed:1.25,power:1.05,hp:105,sp:'KAYNAK MAKİNESİ',spd:'Maskeyi indirir, kıvılcım saçarak yakar',sp2:'TUTANAK!',spd2:'Tutanak tutar, rakip cezalı kalıp donar'},
+ {id:'barmen',alt:{n:"TADİLAT MODU",o:{shirt:'#f07818',apron:'#f07818',style:'hivis',pants:'#3a3a34',shoe:'#4a3220'}},ult:'MÜDÜR ODASI',ultd:'Rakibi odasına çağırır, yazıcıdan metrelerce tutanak çıkar, dev ONAYLANDI mühürüyle damgalar',cm:186,by:1.016,bx:1.127,name:'ERDEM',full:'Erdem',tag:'Operasyon Müdürü · dengeli kombocu',skin:'#dca883',hair:'#2a1c16',beardc:'#4a3022',eye:'#6a7040',hs:'short',quiff:1,beard:1,thick:1,ear:'#d8d8e0',style:'blazer',shirt:'#18181c',apron:'#101014',pants:'#141418',shoe:'#0a0a0a',bgc:'#5a1e2a',st:[2,5,2],speed:1.25,power:1.05,hp:105,sp:'KAYNAK MAKİNESİ',spd:'Maskeyi indirir, kıvılcım saçarak yakar',sp2:'TUTANAK!',spd2:'Tutanak tutar, rakip cezalı kalıp donar'},
  {id:'barista',alt:{n:"KLİNİK STAJI",o:{style:'jacket',shirt:'#e86aa0',apron:'#e86aa0',inner:'#f6f4f0',glasses:'#2a2a30',scarf:0,pants:'#2a2a34',shoe:'#141414',heel:1}},ult:'TAM ZİHİN KONTROLÜ',ultd:'Rakip kendi kendini yumruklar, "ben kimim?" diye yere yığılır',cm:173,by:0.945,bx:0.978,fem:1,name:'YAĞMUR',full:'Yağmur',tag:'Bar Şefi · hızlı ve çevik',skin:'#f2d3c0',hair:'#3a2620',hs:'longc',eye:'#5e6e62',lip:'#c98a86',blush:1,scarf:'#7d877c',style:'tee',shirt:'#26262c',apron:'#26262c',pants:'#2b2b33',shoe:'#1a1a1a',bgc:'#2f6b57',st:[1,3,5],speed:1.55,power:0.95,hp:95,sp:'PSİŞİK',spd:'Rakibi ikna eder, istemediği şeyleri yaptırır',sp2:'ŞOK TERAPİ',spd2:'Rakibi yere seren bir psişik dalga gönderir',long:1},
  {id:'ozan',alt:{n:"DÜĞÜN AFTERI",o:{style:'jacket',shirt:'#f2f0ea',apron:'#f2f0ea',inner:'#ffffff',bowt:'#141418',flower:'#c8202c',pants:'#ecebe6',shoe:'#1a1a1a',fore:0}},ult:'KAPIDA BEKLETME',ultd:'"Masanız hazırlanıyor" der, rakip saatlerce bekleyip iskelete döner',cm:192,by:1.049,bx:0.897,name:'OZAN',full:'Ozan',tag:'Salon Şefi · ağır ve kararlı',skin:'#c99470',hair:'#1a1210',hs:'short',beard:1,thick:1,fore:1,style:'tee',shirt:'#ecebe6',apron:'#ecebe6',pants:'#2a2e38',shoe:'#1c1c1c',bgc:'#6a4a2a',st:[4,4,1],speed:1.1,power:1.15,hp:105,sp:'REZERVASYON YOK!',spd:'Omuz atıp rakibini kapıya kadar savurur',sp2:'RUSH HOUR',spd2:'Rock n roll işareti yapar, alev alıp rakibe dalar'},
  {id:'garson',alt:{n:"KARADENİZ KIZI",o:{style:'horon',shirt:'#f4f0e8',apron:'#8a1a2a',vest:'#141418',skirt:'#8a1a2a',skirt2:'#e0b84a',skirtL:6,pants:'#1a1a1e',shoe:'#1a1a1a',hat:'yemeni'}},ult:'KIRMIZI KALEM',ultd:'Bütün hataları dev kırmızı kalemle yazar, kâğıt buruşup çöpe gider',cm:168,by:0.918,bx:0.967,fem:1,name:'GÖKÇE',full:'Gökçe',tag:'Salon Şefi · uzun menzil',skin:'#efc3a4',hair:'#6e2e22',hs:'wavy',lash:1,wing:1,lip:'#c4687a',nose:'#d8d8e0',style:'aviator',collar:'#e6d3b8',shirt:'#1c1a1e',apron:'#1c1a1e',pants:'#1a1a1e',shoe:'#0a0a0a',bgc:'#7a2a3a',st:[2,4,3],speed:1.4,power:0.95,hp:105,sp:'KURAL KİTABI',spd:'Kitaptan madde okur, rakibin tepesine kitap iner',sp2:'SHİFTTEN ÇIKAR',spd2:'Sinirlenir, rakibi vardiyadan çıkarıp kapıya yollar',long:1},
@@ -1095,12 +1095,17 @@ const FIN=(()=>{
  const FR=(c,st,face,t,oy=0)=>drawF({c,face,y:0,atk:null,t},0,oy,st,t);
  const b9=(x,y,s)=>{for(const[a,c,r,col]of[[-14,4,9,'#3a3a48'],[0,0,12,'#4a4a5a'],[14,4,9,'#3a3a48'],[-6,6,9,'#2a2a36'],[8,7,8,'#2a2a36']]){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x+a*s,y+c*s,r*s,0,7);ctx.fill()}};
  return{
-  barmen:(k,f,o)=>{const dx=160;R(dx-22,60,44,92,'#5a3a24');R(dx-22,60,44,3,'#7a5234');R(dx-14,48,28,10,'#c8a050');T('MÜDÜR',dx,53,6,'#2a1810','center',null);
-   if(k<34){R(dx-18,66,36,86,'#1a1010');F(f.c,dx-40,'idle',1,k);F(o.c,dx+50-k*1.5,'walk',-1,k);if(k<24)BB(dx-40,40,'Odama gel.')}
-   else if(k<104){R(dx-18,66,36,86,'#7a5234');R(dx-18,66,36,2,'#9a7254');R(dx+12,108,3,3,'#e0b84a');const sh=(k%6<3?1:-1);ctx.save();ctx.translate(sh,0);R(dx-18,66,36,86,'#7a5234');R(dx+12,108,3,3,'#e0b84a');ctx.restore();
-    for(let q=0;q<6;q++){const sx=dx+18+((k*7+q*13)%20),sy=72+((k*11+q*29)%78);star(sx,sy,q%2?'#fff3a0':'#9ff3ea')}
-    if(k%30<18)BOOM(dx,40,['TSSSS!','ÇAT!','TUTANAK!'][(k/30|0)%3],9);BB(dx+60,90,'Ama ben...');}
-   else{R(dx-18,66,36,86,'#1a1010');const t=k-104;F(f.c,dx-40,'win',1,k);ROT(dx+t*6,120-t*1.5,t*.3,()=>FR(o.c,'ko',-1,k));R(dx+t*6-6,112-t*1.5,12,14,'#f4f2ec');R(dx+t*6-6,112-t*1.5,12,2,'#c8202c');CAP('TUTANAK TUTULDU!')}},
+  barmen:(k,f,o)=>{R(96,34,128,13,'#5a3a24');R(98,36,124,9,'#c8a050');T('MÜDÜR ODASI',160,41,7,'#2a1810','center',null);const ox=Math.max(196,250-k*2);
+   R(70,118,70,6,'#6a4630');R(70,118,70,1,'#8a6244');R(74,124,4,28,'#4a3020');R(132,124,4,28,'#4a3020');R(120,108,16,10,'#d8d8dc');R(120,108,16,2,'#f4f4f6');R(123,110,10,1,'#2a2a30');
+   F(f.c,92,k>=104?'win':'idle',1,k);
+   if(k<30){F(o.c,ox,'walk',-1,k);BB(92,62,'Otur bakalım.')}
+   else if(k<84){const L=Math.min(1,(k-30)/40),px=136,pw=(ox-12-px)*L;F(o.c,ox,k%10<5?'hit':'idle',-1,k);R(px,112,pw,3,'#f8f6f0');for(let q=8;q<pw;q+=6)R(px+q,113,3,.6,'#9a9aa4');
+    const pile=Math.min(34,(k-50)*1.2);if(pile>0){R(ox-12,FL-pile,26,pile,'#f4f2ec');for(let q=0;q<pile;q+=3)R(ox-12,FL-pile+q,26,.6,'#c8c4bc')}
+    if(k%24<16)BOOM(160,70,['TUTANAK!','MADDE 1!','MADDE 2!'][(k/24|0)%3],9);BB(ox,58,'Ama ben...')}
+   else{const t=k-84,sy=Math.min(FL-46,-40+t*9);R(ox-18,FL-34,38,34,'#f4f2ec');for(let q=0;q<34;q+=3)R(ox-18,FL-34+q,38,.6,'#c8c4bc');T('TUTANAK',ox+1,FL-22,6,'#2a1810','center',null);
+    if(sy<FL-46||t<20){R(ox-4,sy-30,8,22,'#6a3a1a');R(ox-12,sy-8,24,8,'#3a2418');R(ox-14,sy,28,4,'#c8202c')}
+    if(t>=8){ctx.save();ctx.translate(ox+1,FL-14);ctx.rotate(-.15);R(-17,-5,34,10,'rgba(200,32,44,.15)');ctx.strokeStyle='#c8202c';ctx.lineWidth=1.2;ctx.strokeRect(-17,-5,34,10);T('ONAYLANDI',0,0,6,'#c8202c','center',null);ctx.restore();if(t<20)BOOM(ox,60,'DAMGA!',11,'#ff5a5a')}
+    if(t>=24)CAP('TUTANAK İMZALANDI!')}},
   barista:(k,f,o)=>{const x=200;ctx.strokeStyle='#c89aff';ctx.lineWidth=1.5;for(let r=0;r<4;r++){const rr=(k*3+r*20)%80;ctx.globalAlpha=Math.max(0,1-rr/80);ctx.beginPath();ctx.arc(x,100,rr,0,7);ctx.stroke()}ctx.globalAlpha=1;
    F(f.c,90,k<110?'idle':'win',1,k);
    if(k<110){const hit=(k%20)<10;F(o.c,x,hit?'hit':'idle',-1,k);if(hit){R(x-12,92,5,4,'#f4c8a8');star(x-6,82,'#ffffff')}BB(x,46,PS[(k/22|0)%PS.length],'#e8d8ff');if(k%20===9)BOOM(x+20,70,'PAT!',7)}
@@ -1235,7 +1240,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.67';
+const VER='v0.68';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
