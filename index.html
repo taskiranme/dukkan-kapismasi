@@ -491,7 +491,7 @@ function sgFor(id,lost){SGNOW='';if(lost&&PRO.sg&&SGS[PRO.sg]&&PRO.own.includes(
 const accCache=new Map();function accC(c,a){let m=accCache.get(c);if(!m){m={};accCache.set(c,m)}return m[a]||(m[a]=Object.assign({},c,{gold:(a&1)?1:c.gold,shades:(a&2)?1:0,wrist:(a&8)?'#e8c860':c.wrist,shoe:(a&16)?'#e8c060':c.shoe,sole:(a&16)?'#fff2a0':c.sole,ck:(c.ck||c.id)+'_x'+a}))}
 const cwAdd=id=>{CWN[id]=(CWN[id]||0)+1;try{localStorage.setItem('dk-cw',JSON.stringify(CWN))}catch(e){}};
 const hasAlt=id=>PRO.own.includes('costume_'+id)||(CWN[id]||0)>=3||LV(id)>=4;
-const cosOK=p=>{if(CWALL||(NET&&NET.live)||G.cos[p]===0)return true;if(G.mode===1&&p===1)return true;returnhasAlt(CH[G.cur[p]].id)};
+const cosOK=p=>{if(CWALL||(NET&&NET.live)||G.cos[p]===0)return true;if(G.mode===1&&p===1)return true;const id=CH[G.cur[p]].id;return G.cos[p]===1?hasAlt(id):(CWN[id]||0)>=3||LV(id)>=4};
 const saveUnl=()=>{try{localStorage.setItem('dk-unl',JSON.stringify([...UNL]))}catch(e){}};
 const isU=i=>UNL.has(CH[i].id);const CAMP=()=>CH.filter(c=>!START.includes(c.id));
 const STO={asci:1,heval:1,ilayda:1,selma:1,emre:1,yildiz:3,yunus:3,barista:3,nazli:2,rifat:2,kadir:2,furkan:2,sina:2,eren:2,mert:2,irmak:2,kenan:2};
@@ -1948,7 +1948,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.09';
+const VER='v1.10';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -1984,7 +1984,7 @@ function drawSelect(){
  for(let p=0;p<2;p++){const x=p?162:6,y=95,PWd=152,PHd=73;R(x,y,PWd,PHd,'#1c0f0c');
   if(p===1&&G.mode===1&&!G.ok[0]){T('Sonra rakibini seçeceksin',x+PWd/2,y+PHd/2,6.5,'#c9b49a');continue}
   const c=COSV[G.cur[p]][G.cos[p]]||CH[G.cur[p]],col=p?'#4fd1ff':'#ff5a36';
-  R(x+3,y+4,40,PHd-8,'#120a08');R(x+3,y+PHd-16,40,12,'#2a1712');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,40,PHd-8);ctx.clip();const fx0=x+23,fy0=y+PHd-8;ctx.translate(fx0,fy0);ctx.scale(.95,.95);ctx.translate(-fx0,-fy0);drawF({c:COSV[G.cur[p]][G.cos[p]],face:p?-1:1,y:0,atk:null},fx0,fy0,G.ok[p]?'win':'idle',G.tk);ctx.restore();R(x+3,y+PHd-10,40,6,'rgba(10,5,4,.8)');const cp=G.cph&&G.cph[p]&&!G.ok[p];const cnS=(cp?'◀ ':'')+COSV[G.cur[p]][G.cos[p]].cn+(cp?' ▶':'');ctx.font=`700 4.5px ${FONT}`;T(cnS,x+23,y+PHd-7,Math.min(4.5,4.5*38/ctx.measureText(cnS).width),cp&&G.tk%30<20?'#ffffff':'#ffd23f');frame(x+3,y+4,40,PHd-8,col,1);if(G.cph&&G.cph[p]&&!G.ok[p]&&G.cos[p]>0&&!cosOK(p)){R(x+3,y+20,40,22,'rgba(10,5,4,.82)');T('🔒 KİLİTLİ',x+23,y+26,5,'#ffd23f');T('Level 4\'te açılır',x+23,y+32,3.6,'#f3e6cf');T('Şu an Lv '+LV(CH[G.cur[p]].id),x+23,y+37,3.6,'#f3e6cf')}
+  R(x+3,y+4,40,PHd-8,'#120a08');R(x+3,y+PHd-16,40,12,'#2a1712');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,40,PHd-8);ctx.clip();const fx0=x+23,fy0=y+PHd-8;ctx.translate(fx0,fy0);ctx.scale(.95,.95);ctx.translate(-fx0,-fy0);drawF({c:COSV[G.cur[p]][G.cos[p]],face:p?-1:1,y:0,atk:null},fx0,fy0,G.ok[p]?'win':'idle',G.tk);ctx.restore();R(x+3,y+PHd-10,40,6,'rgba(10,5,4,.8)');const cp=G.cph&&G.cph[p]&&!G.ok[p];const cnS=(cp?'◀ ':'')+COSV[G.cur[p]][G.cos[p]].cn+(cp?' ▶':'');ctx.font=`700 4.5px ${FONT}`;T(cnS,x+23,y+PHd-7,Math.min(4.5,4.5*38/ctx.measureText(cnS).width),cp&&G.tk%30<20?'#ffffff':'#ffd23f');frame(x+3,y+4,40,PHd-8,col,1);if(G.cph&&G.cph[p]&&!G.ok[p]&&G.cos[p]>0&&!cosOK(p)){R(x+3,y+20,40,22,'rgba(10,5,4,.82)');T('🔒 KİLİTLİ',x+23,y+26,5,'#ffd23f');T(G.cos[p]===1?'Kart / 3 zafer / Lv 4':'3 zafer / Lv 4',x+23,y+32,3.4,'#f3e6cf');T('Şu an Lv '+LV(CH[G.cur[p]].id),x+23,y+37,3.6,'#f3e6cf')}
   const tx=x+47,tw=PWd-50;const FT=(s2,yy,sz,cl)=>{ctx.font=`700 ${sz}px ${FONT}`;const w=ctx.measureText(s2).width;T(s2,tx,yy,w>tw?sz*tw/w:sz,cl,'left')};
   FT((p?(G.mode===1?'CPU':'2P'):'1P')+' · '+c.name,y+7,8,col);
   if(G.ok[p])T('HAZIR!',x+PWd-4,y+7,7,'#5fd38a','right');else if(cp)T('KOSTÜM ◀▶',x+PWd-4,y+7,6,G.tk%30<20?'#ffd23f':'#ff5a36','right');
