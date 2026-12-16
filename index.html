@@ -1075,6 +1075,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
+const VER='v0.50';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -1083,6 +1084,7 @@ function drawTitle(){
  [['1 OYUNCU · CPU\'ya karşı',1],['2 OYUNCU · aynı klavye',2],['ONLİNE · oda koduyla',3]].forEach(([s,m],k)=>{const y=98+k*15,on=G.mode===m;
   if(on)R(W/2-68,y-6,136,12,'#ff5a36');T(s,W/2,y,8,on?'#1a0f0c':'#f3e6cf','center',on?null:'#000')});
  if(G.tk%60<40)T('ENTER veya dokun',W/2,172,7,'#f3e6cf');
+ T(VER,W-4,173,7,'#c9b49a','right');
 }
 const SX=i=>W/2-128+(i%2)*132,SY=i=>24+(i>>1)*68;
 function drawStage(){
