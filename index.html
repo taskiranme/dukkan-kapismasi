@@ -105,6 +105,7 @@ html.fs .fsb{background:rgba(255,90,54,.8)!important}
 <p id="netS" style="margin:12px 0;color:#ffd23f;font-size:17px"></p><button type="button" id="nGo" hidden>Başlat</button> <button type="button" id="nX" class="sec">Kapat</button></div></div>
 <div class="ios" id="rank" hidden><div style="min-width:min(420px,92vw)"><b style="font-size:18px">🏆 RANK LİSTESİ</b><p style="margin:4px 0 8px;font-size:13px;color:#c9b49a">Online maçlarda kazananlar burada sıralanır. Sonucun işlenmesi için iki oyuncunun da kullanıcı adı olmalı.</p><div id="rMe" style="margin-bottom:10px"></div><div id="rList">Yükleniyor...</div><p style="margin:12px 0 4px"><b>Son maçlar</b></p><div id="rRec" style="font-size:13px"></div><button type="button" id="rX" class="sec" style="margin-top:12px">Kapat</button></div></div>
 <div class="ios" id="prof" hidden><div id="pfBox" style="min-width:min(460px,94vw);max-width:520px"></div></div>
+<div class="ios" id="gate" hidden style="z-index:70"><div style="max-width:380px"><b style="font-size:20px">👋 Hoş geldin!</b><p style="margin:6px 0 10px">Oynamak için bir kullanıcı adı seç. Rank listesinde ve profilinde bu isim görünecek.</p><div id="gMe"></div></div></div>
 <div id="toast" hidden></div>
 <div class="ios" id="ios" hidden><div><b id="iosT">iPhone'da tam ekran</b>
 <p id="iosIn">Bu ekran başka bir uygulamanın içinde açık. Önce oyunu Safari'de aç:<br><span class="u">taskiranme.github.io/dukkan-kapismasi</span></p>
@@ -1614,7 +1615,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.97';
+const VER='v0.98';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -1795,8 +1796,9 @@ function meHTML(el){if(!el)return;if(ME){el.innerHTML='Kullanıcı adın: <b>'+e
  el.innerHTML='<span style="font-size:14px">Rank listesine girmek için kullanıcı adı al:</span><br><input class="nmIn" maxlength="16" placeholder="Kullanıcı adı" autocomplete="off" style="font-size:16px;padding:8px;border-radius:8px;border:2px solid var(--edge);background:#120a08;color:#ffd23f;width:60%;margin-top:4px"> <button type="button" class="nmBt">Kaydet</button><div class="nmMsg" style="font-size:13px;color:#ff8a6a;margin-top:4px"></div>';
  const inp=el.querySelector('.nmIn'),bt=el.querySelector('.nmBt'),msg=el.querySelector('.nmMsg');
  bt.addEventListener('click',()=>{const n=inp.value.trim();if(n.length<2||n.length>16){msg.textContent='İsim 2-16 karakter olmalı.';return}bt.disabled=true;msg.textContent='Kaydediliyor...';
-  rpc('register_player',{p_name:n}).then(r=>{ME={name:r.name,token:r.token};localStorage.setItem('dk-me',JSON.stringify(ME));sendName();meHTML(document.getElementById('nMe'));meHTML(document.getElementById('rMe'));toast('Hoş geldin '+r.name+'!')})
-  .catch(e=>{bt.disabled=false;msg.textContent=/alinmis/.test(e)?'Bu isim alınmış, başka bir isim dene.':'Kaydedilemedi: '+e})})}
+  rpc('register_player',{p_name:n}).then(r=>{ME={name:r.name,token:r.token};localStorage.setItem('dk-me',JSON.stringify(ME));sendName();meHTML(document.getElementById('nMe'));meHTML(document.getElementById('rMe'));document.getElementById('gate').hidden=true;proPush();toast('Hoş geldin '+r.name+'!')})
+  .catch(e=>{bt.disabled=false;if(/alinmis/.test(e))msg.textContent='Bu isim alınmış, başka bir isim dene.';else if(/karakter/.test(e))msg.textContent='İsim 2-16 karakter olmalı.';else{msg.innerHTML='Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.'+(el.id==='gMe'?' <a href="#" class="gOff" style="color:#4fd1ff">Şimdilik internetsiz oyna</a>':'');const o=msg.querySelector('.gOff');if(o)o.addEventListener('click',ev=>{ev.preventDefault();document.getElementById('gate').hidden=true})}})});
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')bt.click()})}
 function slotName(s){if(s===0)return ME&&ME.name;const c=NET&&NET.conns&&NET.conns.find(q=>q.slot===s);return c&&c.nm}
 function lbResult(w){try{const cl=tmCtrl(),ws=cl[w],ls=cl[1-w],wn=slotName(ws),ln=slotName(ls);if(!wn||!ln||ws===ls)return;
  const m={t:'rep',id:Date.now()+'-'+ls,wn,m:LBM[NET.kl]||'tekli',wc:G.f[w].c.full,lc:G.f[1-w].c.full};
@@ -1809,6 +1811,7 @@ function openRank(){rOT=performance.now();rankEl.hidden=false;meHTML(document.ge
   L.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="color:#c9b49a;text-align:left"><th>#</th><th>Oyuncu</th><th style="text-align:right">Galibiyet</th><th style="text-align:right">Mağlubiyet</th><th style="text-align:right">%</th></tr>'+rows.map(r=>{const me=ME&&r.name.toLowerCase()===ME.name.toLowerCase();return'<tr style="'+(me?'color:#ffd23f;font-weight:bold':'')+';border-top:1px solid #3a2a24"><td>'+(r.sira<=3?['🥇','🥈','🥉'][r.sira-1]:r.sira)+'</td><td><a href="#" class="pfL" data-n="'+esc(r.name)+'" style="color:inherit">'+esc(r.name)+'</a></td><td style="text-align:right">'+r.wins+'</td><td style="text-align:right">'+r.losses+'</td><td style="text-align:right">'+Math.round(r.oran)+'</td></tr>'}).join('')+'</table>';L.querySelectorAll('.pfL').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();rankEl.hidden=true;openProf(a.dataset.n)}))})
  .catch(()=>{L.textContent='Rank listesi yüklenemedi. İnternet bağlantını kontrol et.'});
  rpc('recent_matches',{p_limit:8}).then(rows=>{RR.innerHTML=rows.length?rows.map(r=>'<div style="border-top:1px solid #3a2a24;padding:3px 0"><b>'+esc(r.winner)+'</b>'+(r.winner_char?' ('+esc(r.winner_char)+')':'')+' yendi: '+esc(r.loser)+(r.loser_char?' ('+esc(r.loser_char)+')':'')+' <span style="color:#c9b49a">· '+(LBN[r.mode]||esc(r.mode))+'</span></div>').join(''):'<span style="color:#c9b49a">Henüz maç yok.</span>'}).catch(()=>{})}
+if(!ME){document.getElementById('gate').hidden=false;meHTML(document.getElementById('gMe'));setTimeout(()=>{const i=document.querySelector('#gMe .nmIn');if(i)i.focus()},300)}
 document.getElementById('rX').addEventListener('click',()=>{if(performance.now()-rOT<600)return;rankEl.hidden=true});
 
 /* ---------- profil & market ---------- */
