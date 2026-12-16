@@ -977,50 +977,51 @@ function resGo(){if(G.camp&&G.campWin){if(!CH.some(c=>!UNL.has(c.id))&&G.unl&&!G
 function goSelect(){stopSong();G.scr='select';G.ok=[false,false];G.cph=[false,false];G.wait=0;sfx('sel')}
 /* ---------- STORY MODE: diyaloglar ---------- */
 const DL={
-nazli:['Abla, ben en küçüğüm ama en çok ben koşuyorum. Bir selfie çekelim mi, sonra seni yere sererim!','Benim boyuma bakma, bütün gece masa masa koşan benim!'],
-rifat:['Hesapladım: kazanma ihtimalin yüzde on iki. Yuvarlarsak sıfır.','Formülü yazdım, sonuç belli. Sakin ol, acımayacak.'],
-eren:['Kardeşim gel bir iş yapalım, sen yenil ben sana yarısını vereyim. Olmaz mı? Peki.','Bu işte bir alavere var ama çözeceğim, merak etme.'],
-eylul:['Aynaya her baktığımda kazanan birini görüyorum. Bugün de öyle olacak.','Kendime güveniyorum, sen de bana güvenebilirsin: kaybedeceksin.'],
-miray:['Mmmerhabaaa! Ay pardon, ne diyordum? Haa evet, kavga!','Çok pozitif hissediyorum! Kediler de benimle!'],
-furkan:['Acele etme. Motor da ısınmadan gitmez. Ben ısındım bu arada.','Yavaş ama emin adımlarla. Vrrrm.'],
-sina:['Önce sağlam bir temel atacağım, sonra seni betona gömeceğim.','Statik hesabını yaptım, bu yapı yıkılmaz.'],
-elis:['Bana biraz çocukluğundan bahset... Sonra seni yere sereceğim.','Bu dövüş bir terapi seansı. Seans bitince ağlayacaksın.'],
-yildiz:['Bilader, İzmir\'de böyle mi kavga edilir? Gel göstereyim.','Kahven benden bilader, dayak da benden.'],
-yunus:['Kavga etmek mi, etmemek mi? Asıl soru bu. Cevap: etmek.','Düşünüyorum, öyleyse varım. Sen ise birazdan yoksun.'],
-heval:['LAAAA! Pardon, ısınıyordum. Şimdi asıl sesimi duyacaksın.','Mutfaktan salona sesim yetiyorsa sana da yeter!'],
-ilayda:['Dikkat et, bir şey düşürebilirim. Bir de amcalarım var, söylemedi deme.','Sakarım ama ailem hiç sakar değil.'],
+nazli:['En küçük benim, en çok koşan benim, en az uyuyan benim. Sen bana dövüşten bahsetme, ben 3 gündür ayaktayım.','Bacaklarımı hissetmiyorum. Bu iyi, tekmeleyince acımaz.'],
+rifat:['Hesapladım: hastanede kalış süren ortalama 4 gün. Yuvarladım, 5 yazdım.','Mühendisim. Kırılma noktalarını iyi bilirim. Seninkini de buldum.'],
+eren:['Kardeşim gel ortak olalım. Sen yenil, ben kazanayım, kâr yarı yarıya. Olmaz mı? Peki, o zaman sadece yenil.','Bu işte bir alavere dalavere var. Merak etme, alavere de dalavere de benim.'],
+eylul:['Aynaya baktım, mükemmeldim. Sana baktım, üzüldüm. Şimdi yüzünü biraz daha düzelteceğim.','Herkes bana aşık. Sen de olacaksın, ama yerde.'],
+miray:['Mmmerhabaaa! Ay pardon, dalmışım... Neydi, cenazen miydi? Haa kavga, tamam tamam.','Kedilerim aç. Senin için söylemiyorum ama... aslında söylüyorum.'],
+furkan:['Motorla 200 yaptım, sigorta beni sevmiyor. Sen de sevmeyeceksin.','Yavaş konuşurum, yavaş yürürüm. Ambulans da yavaş gelir zaten.'],
+sina:['Temeli atarım, betonu dökerim. Rakibi de temelin içine. Kimse sormaz.','Bu yapı yıkılmaz. Sen yıkılırsın.'],
+elis:['Bana biraz çocukluğundan bahset. Hıhı... Evet. Bu dayağı hak ediyorsun.','Seans ücretim yüksek ama yediğin dayak ücretsiz.'],
+yildiz:['Bilader, İzmir\'de böyle olur: önce kahve, sonra kavga, sonra yine kahve. Ama sen ikinciden sonra bayılırsın.','Kahven benden bilader. Taziyen de benden.'],
+yunus:['Hayatın anlamı yok. Bu dövüşün de yok. Ama acı gerçek, onu göreceksin.','Düşünüyorum, öyleyse varım. Sen birazdan düşünemeyeceksin.'],
+heval:['Bu sesle iki cam kırdım, bir garsonu emekli ettim. Sıra sende.','LAAAAA! Kulak zarına geçmiş olsun.'],
+ilayda:['Tabak düşürürüm, bardak düşürürüm. Sen de düşersin. Amcalarım düşürür.','Benim sakarlığım ailevi değil. Ailem hiç sakar değil. Hiç.'],
 selma:['...','...'],
-emre:['Mengen\'den geldim, kazanımı da getirdim! Önce çorba, sonra kavga.','Demir ebesi! Sen ebesin bu arada.'],
-mert:['Hoş geldiniz efendim, size en güzel masayı ayırdım: yer.','Buyurun, şöyle geçelim. Ringe tabii.'],
-gulin:['Bu akşamki konserin baş konuğu sensin. Gitarı da sana çalacağım.','Rock\'n\'roll! Akort tamam, sen hazır mısın?'],
-kenan:['Brocuğum, gel bir el öpeyim sonra seni yere yatırayım. Mamma mia!','Brocuğum, dans pistine hoş geldin!'],
-ozlem:['Bu ne dağınıklık? Önce burayı topluyorum, sonra seni.','Aha gördüm! Orada bir leke var. Bir de sen varsın.'],
-yagiz:['Bir kart seç. Herhangi bir kart. Kaybettin.','Şapkamdan tavşan değil, galibiyet çıkacak.'],
-kadir:['Gel bakalım, Yapracık\'a bir tur atalım. Kardeşlerim de geliyor.','Lojistik bende evlat. Seni de bir yerden bir yere taşırım.'],
-yigit:['Küsmüyorum. Sadece buz kovası yanımda.','İtiraz etme. Bar benim, kural benim.'],
-duru:['Shift bitmeden seni bitiririm. Sonra da kaybolurum.','Bir göründüm bir kayboldum, şimdi arkandayım.'],
-irmak:['Dur sana bir şey anlatacağım... Uzun bir hikaye. Çok uzun.','Grup sohbetine yazdım bile: "kazandım".'],
-firat:['Hayranlarım beni izliyor, ayıp olmasın. Bıyığı bir düzelteyim.','Bıyık yerinde, karizma yerinde. Hadi bakalım.'],
-deniz:['İki shaker, iki el, tek hareket. Hazır mısın?','Son sipariş benden. Shake shake!'],
-burak:['Bu dövüşü kültürel bir sohbetle açmak isterim. Ama önce tez savunmam var.','Doktora tezimin konusu: seni yenmek.'],
-barista:['Gözlerime bak... Şimdi ellerin kendi yüzüne vuracak.','Zihnin artık bana ait. Rahat ol.'],
-garson:['Kural kitabının 47. maddesi: Salon şefini yenemezsin.','Kırmızı kalemim hazır. Not veriyorum: sıfır.'],
-ozan:['Rezervasyonunuz yok. Ama dayak için yer açabiliriz.','Rush hour başladı! Kenara çekil!'],
-asci:['Mutfakta benim sözüm geçer. Tavam da kızgın.','Şefin özel menüsü: bir porsiyon yenilgi.'],
-barmen:['Operasyon müdürü olarak söylüyorum: bu kavganın tutanağı şimdiden hazır.','Tutanağı tuttum, imzayı attım. Başlayalım.'],
-tugser:['Buraya kadar gelmişsin. Bakalım fincanında ne çıkacak.','Patron benim. Toplantı kısa sürecek.'],
-argun:['Wi-Fi şifresini sorma, cevap yok. Ama dayak var.','Tesla\'yı park ettim. İşimiz kısa.']};
+emre:['Mengen\'den kazan getirdim. Çorba için değil.','Demir ebesi! Bu sefer ebe sensin, oyundan da çıkamazsın.'],
+mert:['Hoş geldiniz efendim. Masanız hazır: yer. Rezervasyonunuz da var: hastane.','Nişan aldım. Kibarca. Çok kibarca.'],
+gulin:['Bu konserin son şarkısı senin ağıtın olacak. Bis yok.','Gitarım bugün iki kere kırılacak: bir kere sahnede, bir kere kafanda.'],
+kenan:['Brocuğum, elini öpeyim. Sonra yere yatırayım. Sonra yine öpeyim, ayıp olmasın.','Mamma mia! Ölmeden önce dans edelim mi brocuğum?'],
+ozlem:['Bu ne dağınıklık? Önce burayı topluyorum, sonra seni çöpe.','Aha gördüm! Leke. Sen lekesin.'],
+yagiz:['Bir kart seç. Herhangi biri. Hepsinde aynı şey yazıyor: "kaybettin".','Seni kutuya koyup ikiye bölmeyi deneyeceğim. Daha önce hiç başarmadım.'],
+kadir:['Gel Yapracık\'a bir tur atalım. Dönüş bileti yok.','Lojistikçiyim evlat. Seni de bir yerden bir yere taşırım. Parça parça.'],
+yigit:['Küsmedim. Sadece seninle bir daha asla konuşmayacağım.','İtiraz etme. İtiraz eden son kişi hâlâ buz kovasında.'],
+duru:['Shift bitti. Ben bittim. Şimdi sen biteceksin.','Bir göründüm, bir kayboldum. Seni de kaybedeceğim.'],
+irmak:['Dur sana bir şey anlatayım... Kısa kesiyorum: 4 saat.','Grup sohbetine yazdım: "kazandım". Daha başlamadık ama olsun.'],
+firat:['Hayranlarım arkada sırada bekliyor. Seni hızlı bitirmem lazım.','Bıyığımı düzelttim. Bu ölmeden önce gördüğün son güzel şey olacak.'],
+deniz:['İki shaker, iki el, bir rakip. Matematiği sevmiyorum ama bu tutuyor.','Son sipariş benden. Senin için de son.'],
+burak:['Doktora tezimin konusu: "Senin yenilgin". 300 sayfa, kaynakça dahil.','Önce kültürel bir sohbet. Sonra kültürel bir dayak.'],
+barista:['Gözlerime bak... Şimdi kendi kendini yumruklayacaksın. Ve beğeneceksin.','Zihnin bana ait. Rahatla. Acıyı ben hissetmeyeceğim.'],
+garson:['Kural kitabı madde 47: Salon şefine karşı gelen, shiftten çıkarılır. Hayattan da.','Kırmızı kalem hazır. Not: sıfır. Not 2: ağla.'],
+ozan:['Rezervasyonunuz yok. Ama morgda yer var.','Rush hour! Ezilirsen kendi suçun.'],
+asci:['Tavam kızgın, ben daha kızgınım. Menüde bugün sen varsın.','Şefin özel menüsü: bir porsiyon yenilgi, yanında gözyaşı.'],
+barmen:['Operasyon müdürü olarak söylüyorum: tutanağın şimdiden yazıldı. Ölüm sebebi kısmı boş, onu da şimdi dolduracağım.','Tutanağı tuttum. İmzayı attım. Sen de at, son imzan olsun.'],
+tugser:['Buraya kadar gelmişsin. Bakalım fincanında ne çıkacak... Hmm. Mezar.','Toplantı kısa sürecek. Sen de.'],
+argun:['Wi-Fi şifresini sorma. Vasiyetini yaz.','Tesla\'yı otopilota aldım. Cenazene kendi gider.']};
+const DARK=['Barın arka odasında daha önce kaybedenlerin önlükleri asılı. Hepsi yıkanmamış.','Kasada bir not var: "Ölürsen shiftini kimse almaz."','Müzik çalıyor. Kimse dans etmiyor. Biri ağlıyor.','Bulaşıkçı makinesi kendi kendine çalışmaya başladı. Kötüye işaret.','Duvardaki saat durdu. Burada zaman sadece kapanışta ilerler.','Mutfaktan yanık kokusu geliyor. Muhtemelen bir hayal.','Fırat\'ın hayranları kapıda bekliyor. Kimi beklediklerini kendileri de bilmiyor.','Buzdolabının üstünde bir isim listesi var. Bazıları çizilmiş.'];
 const NARR='ANLATICI';
 function storyLines(a,b){const A=CH[a],B=CH[b],L=[];
- if(!G.stIntro){G.stIntro=1;L.push([-1,'Yılbaşı gecesi, Federal kapanmak üzere. "Ayın Çalışanı" panosu hâlâ boş.'],[-1,'Kural basit: Runner\'dan Boss\'a herkes kapışacak. Panoya fotoğrafı asılan, son ayakta kalan olacak.'],[-1,A.full+' önlüğünü bağladı. İlk rakip kapıda bekliyor...'])}
- const r=RANK[B.id]??1;
- if(B.boss&&!G.stBoss){G.stBoss=1;L.push([-1,'Bütün ekibi devirdin. Işıklar söndü, kapı açıldı...'],[-1,'Ve içeri patronlar girdi.'])}
+ if(!G.stIntro){G.stIntro=1;L.push([-1,'Yılbaşı gecesi, Federal kapanmak üzere. Kapanmayacak.'],[-1,'Patron bir duyuru astı: "Ayın Çalışanı panosuna fotoğrafı asılan yaşar. Diğerleri sabah kapanışı yapar." Herkes biliyor, sabah kapanışından kimse dönmedi.'],[-1,A.full+' önlüğünü bağladı. Kendi kefenini bağlar gibi.'])}
+ if(B.boss&&!G.stBoss){G.stBoss=1;L.push([-1,'Bütün ekibi devirdin. Bar sessiz. Sadece buz makinesinin hıçkırığı duyuluyor.'],[-1,'Işıklar söndü. Kapı açıldı. İçeri patronlar girdi. Birinin elinde kürek var.'])}
+ else L.push([-1,DARK[(G.stN=(G.stN||0)+1)%DARK.length]]);
  L.push([-1,'RAKİP: '+B.full+' · '+B.tag]);
  const d1=DL[B.id],d0=DL[A.id];if(a!==b){if(d1)L.push([1,d1[0]]);if(d0)L.push([0,d0[1]])}
  return L}
 function startTalk(L,done){G.tl=L;G.ti=0;G.tt=0;G.tdone=done;G.scr='talk'}
 function goMatch(){if(G.camp&&G.mode===1)startTalk(storyLines(G.cur[0],G.cur[1]),startMatch);else startMatch()}
-function endLines(){const A=CH[G.cur[0]];return[[-1,'Son rakip de yere düştü. Federal\'de sessizlik...'],[-1,'Sabah olduğunda "Ayın Çalışanı" panosunda yeni bir fotoğraf vardı: '+A.full+'!'],[0,(DL[A.id]||['',''])[1]],[-1,'STORY MODE TAMAMLANDI · Artık herkes açık. Tebrikler!']]}
+function endLines(){const A=CH[G.cur[0]];return[[-1,'Son rakip de yere düştü. Federal\'de mezar sessizliği. Kelimenin tam anlamıyla.'],[-1,'Sabah olduğunda "Ayın Çalışanı" panosunda yeni bir fotoğraf vardı: '+A.full+'. Siyah kurdeleli değildi. Bu bir başarıydı.'],[0,(DL[A.id]||['',''])[1]],[-1,'Ödül: yarın yine shift var. Hem de açılış.'],[-1,'STORY MODE TAMAMLANDI · Artık herkes açık. Tebrikler, hayatta kaldın.']]}
 function talkStep(){const l=G.tl[G.ti];if(!l){G.tdone();return}const n=l[1].length;if(G.tt<n)G.tt+=1.2;
  if(prs.has('Backspace')){G.tdone();return}
  if(any(OK)){if(G.tt<n)G.tt=n;else{G.ti++;G.tt=0;sfx('sel');if(G.ti>=G.tl.length)G.tdone()}}}
@@ -1388,7 +1389,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.76';
+const VER='v0.77';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
