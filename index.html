@@ -719,8 +719,10 @@ const SP2={
 const G={scr:'title',mode:1,tk:0,cur:[0,1],cos:[0,0],stg:0,sc:0,ok:[false,false],wait:0,f:[],pr:[],fx:[],stop:0,shake:0,pause:false,
  demo:[0,1,2,3].map((i,k)=>({c:CH[i],face:k<2?1:-1,y:0,atk:null,t:k*7,x:[38,82,238,282][k]}))};
 // her karakterin 2 kostümü var: 0 Klasik, 1 ikinci kostüm (c.alt ile karaktere özel olabilir; ileride kostüme göre skiller de değişebilir)
-const COS=[{n:'KLASİK'},{n:'YILBAŞI',o:{style:'sweater',shirt:'#b01c28',apron:'#b01c28',pants:'#1c1c22',shoe:'#1a1a1a',santa:1,scarf:0,wide:0,stripes:0,sun:0}}];
-const COSV=CH.map(c=>{const a=c.alt||COS[1];return[Object.assign(c,{cn:COS[0].n}),Object.assign({},c,a.o,{ck:c.id+'_1',cn:a.n})]});
+const COS=[{n:'KLASİK'},{n:'ALTERNATİF'}];
+const lum=h=>{const n=parseInt(h.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11};
+const ALT=c=>{const dk=lum(c.shirt)<90;return{n:'ALTERNATİF',o:{shirt:dk?'#e8e4dc':'#18181c',apron:dk?'#e8e4dc':'#18181c',pants:lum(c.pants)<60?'#4a5a6e':'#1c1c22'}}};
+const COSV=CH.map(c=>{const a=c.alt||ALT(c);return[Object.assign(c,{cn:COS[0].n}),Object.assign({},c,a.o,{ck:c.id+'_1',cn:a.n})]});
 const mk=(i,j=0)=>({c:COSV[i][j],max:CH[i].hp,wins:0,t:0});
 function proj(f,k,vx,y,w,h,dmg,life,boom){G.pr.push({k,own:f,x:f.x+f.face*14,y,vx:vx*f.face,dir:f.face,w,h,dmg,life,boom,ret:0,hit:0,t:0})}
 function fx(x,y,c){G.fx.push({x,y,c,t:0})}
@@ -799,7 +801,7 @@ function cpuIn(f,o){
  return i;
 }
 
-function goSelect(){stopSong();G.scr='select';G.ok=[false,false];G.wait=0;sfx('sel')}
+function goSelect(){stopSong();G.scr='select';G.ok=[false,false];G.cph=[false,false];G.wait=0;sfx('sel')}
 function startMatch(){stopSong();bg=BGS[G.stg||0];G.f=[mk(G.cur[0],G.cos[0]),mk(G.cur[1],G.cos[1])];G.round=1;startRound();G.scr='fight';G.pause=false}
 function startRound(){
  G.f.forEach((f,i)=>Object.assign(f,{x:i?220:100,y:0,vx:0,vy:0,face:i?-1:1,hp:f.max,lag:f.max,en:30,st:'idle',atk:null,mind:0,frz:0,charm:0,sleep:0,hide:0,blind:0,bub:null,stun:0,guard:false,call:null,ai:{t:0,hold:{}}}));
@@ -827,29 +829,16 @@ function mv(p,d){G.cur[p]=(G.cur[p]+d+NC)%NC;sfx('sel')}
 function selStep(){
  G.demo.forEach(d=>d.t++);
  if(G.wait){if(--G.wait===0)startMatch();return}
- if(prs.has('Backspace')){if(G.ok[0]||G.ok[1])G.ok=[false,false];else G.scr='title';return}
+ if(!G.cph)G.cph=[false,false];
+ if(prs.has('Backspace')){if(G.ok[0]||G.ok[1]||G.cph[0]||G.cph[1]){G.ok=[false,false];G.cph=[false,false]}else G.scr='title';return}
  const one=G.mode===1;
- if(!G.ok[0]){if(any(one?['KeyW','ArrowUp']:['KeyW']))mv(0,-COLS);if(any(one?['KeyS','ArrowDown']:['KeyS']))mv(0,COLS)}
- else if(!G.ok[1]){if(any(one?['KeyW','ArrowUp']:['ArrowUp']))mv(1,-COLS);if(any(one?['KeyS','ArrowDown']:['ArrowDown']))mv(1,COLS)}
- if(!one&&!G.ok[0]&&!G.ok[1]){if(any(['ArrowUp']))mv(1,-COLS);if(any(['ArrowDown']))mv(1,COLS)}
- if(!G.ok[0]){
-  if(any(one?['KeyA','ArrowLeft']:['KeyA']))mv(0,-1);
-  if(any(one?['KeyD','ArrowRight']:['KeyD']))mv(0,1);
-  if(any(one?OK:['KeyF','Enter','Space'])){G.ok[0]=true;sfx('round');
-   if(one)G.cur[1]=(G.cur[0]+1)%NC}
- }else if(one&&!G.ok[1]){
-  if(any(['KeyA','ArrowLeft']))mv(1,-1);if(any(['KeyD','ArrowRight']))mv(1,1);
-  if(any(OK)){G.ok[1]=true;sfx('round')}
- }else if(!one&&!G.ok[1]){
-  if(any(['ArrowLeft']))mv(1,-1);if(any(['ArrowRight']))mv(1,1);
-  if(any(NET&&NET.live?['KeyJ']:['KeyJ','Numpad1','NumpadEnter','Enter','Space'])){G.ok[1]=true;sfx('round')}
- }
- if(!one&&G.ok[0]&&!G.ok[1]){}
- if(!one&&!G.ok[0]){if(any(['ArrowLeft']))mv(1,-1);if(any(['ArrowRight']))mv(1,1);if(any(['KeyJ','Numpad1','NumpadEnter'])&&!G.ok[1]){G.ok[1]=true;sfx('round')}}
- if(!G.ok[0]&&any(['KeyG'])){G.cos[0]=(G.cos[0]+1)%COS.length;sfx('sel')}
- else if(one&&G.ok[0]&&!G.ok[1]&&any(['KeyG'])){G.cos[1]=(G.cos[1]+1)%COS.length;sfx('sel')}
- if(!one&&!G.ok[1]&&any(['KeyK'])){G.cos[1]=(G.cos[1]+1)%COS.length;sfx('sel')}
- if(G.ok[0]&&G.ok[1]){G.scr='stage';G.sc=G.stg||0;G.ok=[false,false];sfx('round')}
+ const hd=(p,K)=>{if(G.ok[p])return;
+  if(G.cph[p]){if(any(K.l)||any(K.r)){G.cos[p]=1-G.cos[p];sfx('sel')}if(any(K.c)){G.ok[p]=true;sfx('round')}return}
+  if(any(K.l))mv(p,-1);if(any(K.r))mv(p,1);if(any(K.u))mv(p,-COLS);if(any(K.d))mv(p,COLS);
+  if(any(K.c)){G.cph[p]=true;G.cos[p]=0;sfx('sel')}};
+ if(one){const a=G.ok[0]?1:0;hd(a,{l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],u:['KeyW','ArrowUp'],d:['KeyS','ArrowDown'],c:OK});if(a===0&&G.ok[0])G.cur[1]=(G.cur[0]+1)%NC}
+ else{hd(0,{l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],c:['KeyF','Enter','Space']});hd(1,{l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],c:NET&&NET.live?['KeyJ']:['KeyJ','Numpad1','NumpadEnter']})}
+ if(G.ok[0]&&G.ok[1]){G.scr='stage';G.sc=G.stg||0;G.ok=[false,false];G.cph=[false,false];sfx('round')}
 }
 function stgStep(){G.demo.forEach(d=>d.t++);
  if(G.wait){if(--G.wait===0)startMatch();return}
@@ -1036,17 +1025,17 @@ function drawSelect(){
  for(let p=0;p<2;p++){const x=p?165:10,y=110;R(x,y,145,58,'#1c0f0c');
   if(p===1&&G.mode===1&&!G.ok[0]){T('Sonra rakibini seçeceksin',x+72,y+29,6.5,'#c9b49a');continue}
   const c=CH[G.cur[p]],col=p?'#4fd1ff':'#ff5a36';
-  R(x+3,y+4,42,52,'#120a08');R(x+3,y+46,42,10,'#2a1712');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,42,52);ctx.clip();const fx0=x+24,fy0=y+55;ctx.translate(fx0,fy0);ctx.scale(.9,.9);ctx.translate(-fx0,-fy0);drawF({c:COSV[G.cur[p]][G.cos[p]],face:p?-1:1,y:0,atk:null},fx0,fy0,G.ok[p]?'win':'idle',G.tk);ctx.restore();R(x+3,y+50,42,6,'rgba(10,5,4,.75)');T('◀ '+COSV[G.cur[p]][G.cos[p]].cn+' ▶',x+24,y+53,4,'#ffd23f');frame(x+3,y+4,42,52,col,1);
+  R(x+3,y+4,42,52,'#120a08');R(x+3,y+46,42,10,'#2a1712');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,42,52);ctx.clip();const fx0=x+24,fy0=y+55;ctx.translate(fx0,fy0);ctx.scale(.9,.9);ctx.translate(-fx0,-fy0);drawF({c:COSV[G.cur[p]][G.cos[p]],face:p?-1:1,y:0,atk:null},fx0,fy0,G.ok[p]?'win':'idle',G.tk);ctx.restore();R(x+3,y+50,42,6,'rgba(10,5,4,.75)');const cp=G.cph&&G.cph[p]&&!G.ok[p];T((cp?'◀ ':'')+COSV[G.cur[p]][G.cos[p]].cn+(cp?' ▶':''),x+24,y+53,4,cp&&G.tk%30<20?'#ffffff':'#ffd23f');frame(x+3,y+4,42,52,col,1);
   const FT=(s,yy,sz,cl)=>{ctx.font=`700 ${sz}px ${FONT}`;const w=ctx.measureText(s).width;T(s,x+48,yy,w>93?sz*93/w:sz,cl,'left')};
   FT((p?(G.mode===1?'CPU':'2P'):'1P')+' · '+c.name,y+8,8,col);
-  if(G.ok[p])T('HAZIR!',x+141,y+8,7,'#5fd38a','right');
+  if(G.ok[p])T('HAZIR!',x+141,y+8,7,'#5fd38a','right');else if(G.cph&&G.cph[p])T('KOSTÜM ◀▶',x+141,y+8,6,G.tk%30<20?'#ffd23f':'#ff5a36','right');
   FT(c.tag,y+17,6,'#c9b49a');
   FT('ULTİ 1 · '+c.sp,y+24.5,5.5,'#ffd23f');
   FT(c.spd,y+30,4.5,'#f3e6cf');
   FT('ULTİ 2 · '+c.sp2,y+36,5.5,'#ff8a3d');
   [['HIZ',c.speed/1.45],['GÜÇ',c.power/1.3],['CAN',c.hp/115]].forEach(([l,v],k)=>{const yy=y+42+k*5.5;T(l,x+48,yy,4.5,'#c9b49a','left',null);R(x+63,yy-1,77,3,'#3a241c');R(x+63,yy-1,Math.round(77*v),3,col)});
  }
- T(G.mode===1?(G.ok[0]?'CPU rakibini seç · G kostüm · ENTER onayla · ⌫ geri':'Karakterini seç · G/tekme kostüm · ENTER onayla · ⌫ geri'):'1P: A/D + F, G kostüm  ·  2P: ←/→ + J, K kostüm  ·  ⌫ geri',W/2,175,6,'#c9b49a');
+ T(G.mode===1?((G.ok[0]?'CPU rakibini seç':'Karakterini seç')+' · ENTER · sonra ◀▶ kostüm · ENTER · ⌫ geri'):'1P: A/D + F  ·  2P: ←/→ + J  ·  onaydan sonra ◀▶ kostüm  ·  ⌫ geri',W/2,175,6,'#c9b49a');
 }
 function drawResult(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.75)');
@@ -1098,8 +1087,8 @@ function netJoin(code){netClose();const peer=new Peer(PO);NET={role:'guest',peer
 function hostData(m){if(!m||typeof m!=='object')return;
  if(m.t==='in'){const d=(m.d||[]).filter(c=>P2C.has(c));NET.rdn.forEach(c=>{if(!d.includes(c))dn.delete(c)});d.forEach(c=>dn.add(c));NET.rdn=new Set(d);for(const[id,c]of(m.p||[]))if(id>NET.lid){NET.lid=id;if(P2C.has(c))prs.add(c)}}
  else if(m.t==='stg'&&G.scr==='stage'&&!G.wait){const i=m.i|0;if(i<0||i>=STG.length)return;if(G.sc===i)prs.add('KeyJ');else{G.sc=i;sfx('sel')}}
- else if(m.t==='cos'&&G.scr==='select'&&!G.ok[1]){G.cos[1]=(G.cos[1]+1)%COS.length;sfx('sel')}
- else if(m.t==='pick'&&G.scr==='select'&&!G.ok[1]&&!G.wait){const i=m.i|0;if(i<0||i>=NC)return;if(G.cur[1]===i)prs.add('KeyJ');else{G.cur[1]=i;sfx('sel')}}}
+ else if(m.t==='cos'&&G.scr==='select'&&!G.ok[1]){if(G.cph)G.cph[1]=true;G.cos[1]=1-G.cos[1];sfx('sel')}
+ else if(m.t==='pick'&&G.scr==='select'&&!G.ok[1]&&!G.wait){const i=m.i|0;if(i<0||i>=NC)return;if(G.cur[1]===i)prs.add('KeyJ');else{G.cur[1]=i;if(G.cph)G.cph[1]=false;sfx('sel')}}}
 function hostSend(){const c=NET.conn;if(!c||!c.open)return;try{c.send(netEnc())}catch(_){}G.snd=[]}
 function guestFrame(){if(prs.has('KeyM'))toggleMute();const d=[];dn.forEach(c=>{const m=GMAP[c];if(m&&!d.includes(m))d.push(m)});prs.forEach(c=>{const m=GMAP[c];if(m)NET.qp.push([++NET.pid,m])});prs.clear();if(NET.qp.length>16)NET.qp.splice(0,NET.qp.length-16);const c=NET.conn;if(c&&c.open)try{c.send({t:'in',d,p:NET.qp})}catch(_){}}
 function guestData(m){if(typeof m!=='string')return;let o;try{o=JSON.parse(m)}catch(_){return}if(!(o.tk>NET.ltk))return;NET.ltk=o.tk;netFix(o,o.f);const was=G.scr,demo=G.demo;Object.assign(G,o);G.demo=demo;bg=BGS[G.scr==='stage'?0:(G.stg||0)];
@@ -1113,10 +1102,10 @@ cv.addEventListener('pointerdown',e=>{
  else if(G.scr==='stage'){if(G.wait)return;const i=STG.findIndex((_,k)=>x>=SX(k)&&x<=SX(k)+124&&y>=SY(k)&&y<=SY(k)+62);if(i<0)return;if(G.sc===i)prs.add('KeyF');else{G.sc=i;sfx('sel')}}
  else if(G.scr==='select'){
   if(G.wait)return;
-  if(y>=114&&y<=166&&((x>=13&&x<=55)||(x>=168&&x<=210))){let p=x>100?1:0;if(NET&&NET.live&&p)return;if(G.mode===1)p=G.ok[0]?1:0;if(!G.ok[p]){G.cos[p]=(G.cos[p]+1)%COS.length;sfx('sel')}return}const i=CH.findIndex((_,k)=>x>=CX(k)&&x<=CX(k)+CW&&y>=CY(k)&&y<=CY(k)+CHH);
+  if(y>=114&&y<=166&&((x>=13&&x<=55)||(x>=168&&x<=210))){let p=x>100?1:0;if(NET&&NET.live&&p)return;if(G.mode===1)p=G.ok[0]?1:0;if(!G.ok[p]){if(G.cph)G.cph[p]=true;G.cos[p]=1-G.cos[p];sfx('sel')}return}const i=CH.findIndex((_,k)=>x>=CX(k)&&x<=CX(k)+CW&&y>=CY(k)&&y<=CY(k)+CHH);
   if(i<0)return;
   let p=G.ok[0]?1:0;if(NET&&NET.live){if(G.ok[0])return;p=0}
-  if(G.cur[p]===i){prs.add(p?'KeyJ':'KeyF')}else{G.cur[p]=i;sfx('sel')}
+  if(G.cur[p]===i){prs.add(p&&G.mode!==1?'KeyJ':'KeyF')}else{G.cur[p]=i;if(G.cph)G.cph[p]=false;sfx('sel')}
  }
  else if(G.scr==='result')startMatch();
  else if(G.scr==='fight'&&G.pause)G.pause=false;
