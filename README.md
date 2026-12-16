@@ -14,7 +14,8 @@ Tek bir `index.html` dosyası, kurulum gerektirmez. CPU'ya karşı, aynı klavye
 | Zıpla / Blok | W / S | ↑ / ↓ |
 | Yumruk | F | J |
 | Tekme | G | K |
-| Ulti 1 (enerji 35) | H | L |
-| Ulti 2 (enerji 70) | T | I |
+| Signature Move (enerji 35) | H | L |
+| Finisher Move (enerji 70) | T | I |
+| Ultimate Move (enerji 100, rakibin canı %15'in altında) | H+T veya Y | L+I veya O |
 
 Duraklat: P · Geri: Backspace · Ses: M
