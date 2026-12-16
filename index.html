@@ -33,7 +33,7 @@ header p{margin:0;color:var(--mut)}
 canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;background:#000;border-radius:4px;touch-action:none}
 </style>
 <header><h1>Dükkan Kapışması</h1><p>Pixel art dövüş · 2 roundu alan kazanır</p></header>
-<div class="cab"><div class="bez"><canvas id="g" width="1280" height="720" aria-label="Oyun ekranı"></canvas></div></div>
+<div class="cab"><div class="bez"><canvas id="g" width="1280" height="720" aria-label="Oyun ekranı"></canvas><canvas id="scenery" aria-hidden="true"></canvas></div></div>
 
 <style>
 .pad{display:none;flex-wrap:wrap;max-width:1000px;margin:12px auto 0;padding:0 16px;justify-content:space-between;align-items:flex-end;gap:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -94,11 +94,41 @@ html.fs .pad{display:flex}
 html.nopad .pad .joy,html.nopad .pad .ac{visibility:hidden!important;pointer-events:none!important}
 @media (orientation:portrait){html.fs canvas{width:100vw;height:auto}}
 html.fs .fsb{background:rgba(255,90,54,.8)!important}
+#scenery{display:none}
+.pad .sys button{display:grid;place-items:center;padding:0}
+.sys svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;pointer-events:none}
+.sys .resume,html.paused .sys .pause{display:none}
+html.paused .sys .resume{display:block}
+@media (orientation:landscape){
+ html.wide .cab{position:fixed;inset:0;isolation:isolate;width:100%;height:100dvh}
+ html.wide .bez{width:min(100vw,177.77778dvh);flex:none}
+ html.wide #g{width:100%;height:auto}
+ html.wide #scenery{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;z-index:-1;pointer-events:none}
+ html.wide.fit-screen #scenery{visibility:hidden}
+ html.wide.fit-screen .pad .sys button.fsb{color:#ffebcb}
+ html.wide .pad .sys{
+   position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right),calc(50vw - 88.889dvh + 8px));
+   flex-direction:row;gap:2px;padding:2px;background:#170e0bef;border:2px solid #754531;
+   border-radius:8px;box-shadow:0 3px #100807;width:auto
+ }
+ html.wide .pad .sys button{width:clamp(36px,10dvh,44px);height:clamp(34px,9dvh,42px);background:transparent;border-radius:4px;color:#ffebcb}
+ html.wide .pad .sys button:active,html.wide .pad .sys button.on{background:#ff5a36;color:#241612}
+ html.wide .pad .sys button.fsb{color:#ffd23f;background:transparent!important}
+ html.wide[data-screen=fight] .pad .sys{
+   top:auto;bottom:max(5px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%)
+ }
+ html.wide:not([data-screen=fight]) .sys [data-k=KeyP],
+ html.wide[data-screen=title] .sys [data-k=Backspace],
+ html.wide:not([data-screen=title]) .sys .inb,
+ html.wide:not([data-screen=title]):not([data-screen=fight]) .sys .fsb{display:none}
+ html.wide[data-screen=select] .sys{top:1px;padding:0;border:0}
+ html.wide[data-screen=select] .pad .sys button{height:min(10dvh,42px)}
+}
 .inb[hidden]{display:none!important}.inb.rdy{background:rgba(255,210,63,.85)!important}
 </style>
 <div class="pad" id="pad">
   <div class="joy" id="joy"><i class="jl">◀</i><i class="jr">▶</i><i class="ju">▲</i><i class="jd">BLOK</i><div class="knob"></div></div>
-  <div class="sys"><button type="button" class="fsb" id="fsb" aria-label="Tam ekran">⛶</button><button type="button" class="inb" id="inb" aria-label="Uygulama olarak yükle" hidden>📲</button><button data-k="KeyP" aria-label="Duraklat">⏸</button><button data-k="Backspace" aria-label="Geri">↩</button></div>
+  <div class="sys"><button type="button" class="fsb" id="fsb" aria-label="Tam ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9 M15 3H21V9 M3 15V21H9 M15 21H21V15"/></svg></button><button type="button" class="inb" id="inb" aria-label="Uygulama olarak yükle" hidden>📲</button><button data-k="KeyP" aria-label="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" stroke-width="4" d="M8 4V20 M16 4V20"/><path class="resume" fill="currentColor" d="M6 4L19 12L6 20Z"/></svg></button><button data-k="Backspace" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4L3 11L10 18 M3 11H15Q21 11 21 17V20"/></svg></button></div>
   <div class="ac"><button data-k="KeyY" class="sp u3" id="bU3" hidden>FINISHER</button><button data-k="KeyH" class="sp" id="bU1">SIGNATURE</button><button data-k="KeyT" class="sp sp2" id="bU2">ULTIMATE</button><button data-k="KeyF">YUMRUK</button><button data-k="KeyG">TEKME</button><button data-k="KeyR" class="tagb">TAG</button></div>
 </div>
 <div class="ios" id="net" hidden><div><b>Online oyun · oda koduyla</b>
@@ -835,7 +865,11 @@ addEventListener('blur',()=>dn.clear());
  const de=document.documentElement,fsb=document.getElementById('fsb');
  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=navigator.standalone||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches;
  let framed=false;try{framed=window.top!==window}catch(_){framed=true}
- if(standalone)de.classList.add('fs');
+ if(standalone){
+  de.classList.add('fs');
+  fsb.setAttribute('aria-label','Geniş sahne');
+  fsb.setAttribute('aria-pressed','true');
+ }
  const ios=document.getElementById('ios');document.getElementById('iosIn').hidden=!framed;document.getElementById('iosX').addEventListener('click',()=>{ios.hidden=true});
  const inb=document.getElementById('inb'),touch=matchMedia('(pointer:coarse)').matches;let bip=null;
  const showHelp=()=>{document.getElementById('iosT').textContent='Uygulama gibi yükle';document.getElementById('andIn').hidden=iOS;ios.querySelector('ol').hidden=!iOS;ios.hidden=false};
@@ -847,7 +881,13 @@ addEventListener('blur',()=>dn.clear());
  inb.addEventListener('click',async()=>{audioInit();if(bip){bip.prompt();try{await bip.userChoice}catch(_){}bip=null}else showHelp()});
  if(!standalone&&touch&&!framed){let seen=0;try{seen=localStorage.getItem('dkInst')}catch(_){}if(!seen){try{localStorage.setItem('dkInst',1)}catch(_){}setTimeout(()=>{if(bip){inb.classList.add('rdy')}else showHelp()},1200)}}
  if('serviceWorker' in navigator&&location.protocol==='https:'&&!framed)navigator.serviceWorker.register('sw.js').catch(()=>{});
- fsb.addEventListener('click',async()=>{audioInit();const on=!de.classList.contains('fs');de.classList.toggle('fs',on);
+ fsb.addEventListener('click',async()=>{audioInit();if(standalone){
+   de.classList.toggle('fit-screen');
+   sceneryKey='';
+   fsb.setAttribute('aria-pressed',String(!de.classList.contains('fit-screen')));
+   return;
+  }
+  const on=!de.classList.contains('fs');de.classList.toggle('fs',on);
   if(on&&(iOS||framed)&&!standalone&&!(de.requestFullscreen&&!iOS&&!framed))ios.hidden=false;
   if(on){try{await (de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'})}catch(_){}try{await screen.orientation.lock('landscape')}catch(_){}scrollTo(0,0)}
   else{try{if(document.fullscreenElement)await document.exitFullscreen()}catch(_){}try{screen.orientation.unlock()}catch(_){}}});
@@ -1414,6 +1454,7 @@ function stgStep(){G.demo.forEach(d=>d.t++);
  if(any(OK.concat(['KeyJ']))){G.stg=G.sc;bg=BGS[G.stg];G.wait=30;sfx('round')}}
 function fightStep(){
  if(prs.has('KeyP'))G.pause=!G.pause;
+ if(!G.pause&&prs.has('Backspace')){G.pause=true;return}
  if(G.pause){if(any(['KeyQ','Backspace'])){G.pause=false;stopSong();G.scr='title'}return}
  G.fx.forEach(e=>e.t++);G.fx=G.fx.filter(e=>e.t<(e.c==='heart'?24:(e.c==='paper'||e.c==='shift')?60:12));
  if(G.ult){if(G.shake>0)G.shake--;ultStep();return}
@@ -1538,7 +1579,11 @@ function drawProj(p){
 function hud(){
  const[a,b]=G.f;
  const BW=110;for(const[f,x,dir]of[[a,34,1],[b,W-34-BW,-1]]){
-  portrait(f,dir>0?5:W-29,2,dir);
+  const avatarX=dir>0?5:W-29;
+  portrait(f,avatarX,2,dir);
+  R(avatarX-1,33,26,9,'#160d0a');
+  R(avatarX-1,41,26,1,'#b8562a');
+  T('LV '+(f.lvl||1),avatarX+12,37,6,'#ffd23f','center',null);
   R(x-1,7,BW+2,10,'#000000');R(x,8,BW,8,'#5a1a14');
   const w=Math.round(BW*f.hp/f.max),lw=Math.round(BW*f.lag/f.max);
   if(dir>0){R(x,8,lw,8,'#ff8a3d');R(x,8,w,8,f.hp/f.max<.3?'#ff5a36':'#ffd23f');R(x,8,w,2,'#fff6c8')}
@@ -1737,7 +1782,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.06';
+const VER='v1.07';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -1758,7 +1803,7 @@ function drawStage(){
 function drawSelect(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.8)');
  T('KARAKTERİNİ SEÇ',W/2,12,11,'#ffd23f');
- {const nl=CH.filter(c=>!UNL.has(c.id)).length;if(G.camp){const L=CAMP(),d=L.filter(c=>UNL.has(c.id)).length;T('STORY '+d+'/'+L.length,8,12,6,'#5fd38a','left')}if(nl)T(nl+' kilitli',W-8,12,6,'#c9b49a','right');if(G.lockMsg>0){G.lockMsg--;T('KİLİTLİ · KAMPANYADA YENEREK AÇ',W/2,90,7,'#ff5a36')}}
+ {const nl=CH.filter(c=>!UNL.has(c.id)).length;if(G.camp){const L=CAMP(),d=L.filter(c=>UNL.has(c.id)).length;T('STORY '+d+'/'+L.length,8,12,6,'#5fd38a','left')}if(nl)T(nl+' kilitli',W-(document.documentElement.classList.contains('wide')?34:8),12,6,'#c9b49a','right');if(G.lockMsg>0){G.lockMsg--;T('KİLİTLİ · KAMPANYADA YENEREK AÇ',W/2,90,7,'#ff5a36')}}
  CH.forEach((c,i)=>{const x=CX(i),y=CY(i);
   const sel0=G.cur[0]===i,sel1=G.mode===2&&G.cur[1]===i,cpu=G.mode===1&&G.ok[0]&&G.cur[1]===i,on=sel0||sel1||cpu;
   R(x,y,CW,CHH,'#120a08');ctx.save();ctx.beginPath();ctx.rect(x,y,CW,CHH);ctx.clip();drawP(c,(sel0&&G.ok[0])||((sel1||cpu)&&G.ok[1])?'h':'n',x+(CW-32*CS)/2,y,CS,1);ctx.restore();
@@ -1799,7 +1844,50 @@ function drawResult(){
  if(G.camp&&G.campWin&&!CH.some(c=>!UNL.has(c.id))&&G.unl)T('STORY MODE TAMAMLANDI! HERKES AÇIK',W/2,82,7,'#ffd23f');
  T(G.camp?(G.campWin?'ENTER / dokun: sıradaki rakip  ·  ⌫: karakter seç':'ENTER / dokun: tekrar dene  ·  ⌫: karakter seç'):'ENTER / dokun: rövanş  ·  ⌫: karakter seç',W/2,172,6.5,'#f3e6cf');
 }
-function draw(){{const np=G.scr!=='fight';if(np!==draw.np){draw.np=np;document.documentElement.classList.toggle('nopad',np)}const tg=!!(G.tm&&G.tm.kind==='tag'&&G.scr==='fight');if(tg!==draw.tg){draw.tg=tg;document.documentElement.classList.toggle('tagon',tg)}}
+// Extend the stage behind the fixed 16:9 playfield without scaling the fighters or inputs.
+const scenery=document.getElementById('scenery');
+const mobileLandscape=matchMedia('(pointer:coarse) and (orientation:landscape)');
+const pauseButton=document.querySelector('.sys [data-k="KeyP"]');
+let sceneryKey='';
+function updateScenery(){
+ const root=document.documentElement;
+ const wide=mobileLandscape.matches||(root.classList.contains('fs')&&innerWidth>innerHeight);
+ const stage=G.scr==='stage'?BGS[G.sc]:bg;
+ const key=[wide,innerWidth,innerHeight,G.scr,BGS.indexOf(stage),!!G.pause].join('|');
+ if(key===sceneryKey)return;
+ sceneryKey=key;
+ root.classList.toggle('wide',wide);
+ root.classList.toggle('paused',!!G.pause);
+ root.dataset.screen=G.scr;
+ pauseButton.setAttribute('aria-label',G.pause?'Devam et':'Duraklat');
+ if(!wide||!stage)return;
+ const rect=cv.getBoundingClientRect();
+ const area=scenery.getBoundingClientRect();
+ if(!rect.width||!area.width)return;
+ scenery.width=Math.round(area.width*stage.width/rect.width);
+ scenery.height=Math.round(area.height*stage.height/rect.height);
+ const brush=scenery.getContext('2d');
+ const w=stage.width,h=stage.height;
+ brush.imageSmoothingEnabled=false;
+ brush.translate((scenery.width-w)/2,(scenery.height-h)/2);
+ for(let col=-1;col<=1;col++){
+  for(let row=-1;row<=1;row++){
+   brush.save();
+   brush.translate(col>0?2*w:0,row>0?2*h:0);
+   brush.scale(col?-1:1,row?-1:1);
+   brush.drawImage(stage,0,0);
+   brush.restore();
+  }
+ }
+ const dim={title:.55,select:.8,stage:.86,talk:.72,fight:G.pause ? 0.7 : 0};
+ brush.resetTransform();
+ brush.fillStyle='rgba(20,10,8,'+(dim[G.scr]??.75)+')';
+ brush.fillRect(0,0,scenery.width,scenery.height);
+}
+if(window.ResizeObserver)new ResizeObserver(()=>{sceneryKey=''}).observe(cv);
+function draw(){
+ updateScenery();
+ {const np=G.scr!=='fight';if(np!==draw.np){draw.np=np;document.documentElement.classList.toggle('nopad',np)}const tg=!!(G.tm&&G.tm.kind==='tag'&&G.scr==='fight');if(tg!==draw.tg){draw.tg=tg;document.documentElement.classList.toggle('tagon',tg)}}
  ctx=X;X.setTransform(SC,0,0,SC,0,0);X.imageSmoothingEnabled=false;
  if(G.scr==='title')drawTitle();else if(G.scr==='select')drawSelect();else if(G.scr==='stage')drawStage();else if(G.scr==='fight')drawFight();else if(G.scr==='talk')drawTalk();else drawResult();
  drawTM();
