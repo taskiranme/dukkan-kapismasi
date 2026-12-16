@@ -842,6 +842,7 @@ function hurt(sx,at,df,dmg,kb,hs,kd,hy){
  else{df.hp-=dmg;df.atk=null;df.guard=false;df.vx=dir*kb;df.stun=hs;df.st='hit';
   if(kd||df.y>0){df.st='down';df.stun=kd?44:32;df.vy=Math.max(df.vy,kd?3.5:2.5)}
   at.en=Math.min(100,at.en+8);df.en=Math.min(100,df.en+5);G.stop=5;sfx('hit');fx(df.x-dir*7,FL-hy,'#fff3a0');if(kd)G.shake=10}
+ if(df.hp<1&&df.c.id==='argun'&&at&&at.c&&at.c.boss&&at!==df){df.hp=1;df.bub={s:['Ben ölmem!','Daha bitmedi!','Yedek gücüm var!'][G.tk%3],t:30}}
  if(df.hp<=0){df.hp=0;df.st='ko';df.stun=0;df.atk=null;df.vy=3.2;df.vx=dir*2.6;G.stop=14;G.shake=14}
  return 1;
 }
@@ -1234,7 +1235,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.65';
+const VER='v0.66';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
