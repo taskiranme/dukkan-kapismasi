@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-screen="title">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -98,6 +98,8 @@ html.fs .fsb{background:rgba(255,90,54,.8)!important}
 .pad .sys button{display:grid;place-items:center;padding:0}
 .sys svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;pointer-events:none}
 .sys .resume,html.paused .sys .pause{display:none}
+html[data-screen="title"] .pad .sys{flex-direction:row}
+html:not([data-screen="title"]) .pad .sys .reload{display:none}
 html.paused .sys .resume{display:block}
 @media (orientation:landscape){
  html.wide .cab{position:fixed;inset:0;isolation:isolate;width:100%;height:100dvh}
@@ -130,7 +132,7 @@ html.paused .sys .resume{display:block}
 </style>
 <div class="pad" id="pad">
   <div class="joy" id="joy"><i class="jl">◀</i><i class="jr">▶</i><i class="ju">▲</i><i class="jd">BLOK</i><div class="knob"></div></div>
-  <div class="sys"><button type="button" class="fsb" id="fsb" aria-label="Tam ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9 M15 3H21V9 M3 15V21H9 M15 21H21V15"/></svg></button><button type="button" class="inb" id="inb" aria-label="Uygulama olarak yükle" hidden>📲</button><button data-k="KeyP" aria-label="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" stroke-width="4" d="M8 4V20 M16 4V20"/><path class="resume" fill="currentColor" d="M6 4L19 12L6 20Z"/></svg></button><button data-k="Backspace" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4L3 11L10 18 M3 11H15Q21 11 21 17V20"/></svg></button></div>
+  <div class="sys"><button type="button" class="fsb" id="fsb" aria-label="Tam ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9 M15 3H21V9 M3 15V21H9 M15 21H21V15"/></svg></button><button type="button" class="reload" id="reloadGame" aria-label="Oyunu yenile" title="Oyunu yenile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6 M20 10a8 8 0 1 0 .2 4"/></svg></button><button type="button" class="inb" id="inb" aria-label="Uygulama olarak yükle" hidden>📲</button><button data-k="KeyP" aria-label="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" stroke-width="4" d="M8 4V20 M16 4V20"/><path class="resume" fill="currentColor" d="M6 4L19 12L6 20Z"/></svg></button><button data-k="Backspace" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4L3 11L10 18 M3 11H15Q21 11 21 17V20"/></svg></button></div>
   <div class="ac"><button data-k="KeyY" class="sp u3" id="bU3" hidden>FINISHER</button><button data-k="KeyH" class="sp" id="bU1">SIGNATURE</button><button data-k="KeyT" class="sp sp2" id="bU2">ULTIMATE</button><button data-k="KeyF">YUMRUK</button><button data-k="KeyG">TEKME</button><button data-k="KeyR" class="tagb">TAG</button></div>
 </div>
 <div class="ios" id="net" hidden><div><b>Online oyun · oda koduyla</b>
@@ -1096,6 +1098,11 @@ addEventListener('blur',()=>dn.clear());
  inb.addEventListener('click',async()=>{audioInit();if(bip){bip.prompt();try{await bip.userChoice}catch(_){}bip=null}else showHelp()});
  if(!standalone&&touch&&!framed){let seen=0;try{seen=localStorage.getItem('dkInst')}catch(_){}if(!seen){try{localStorage.setItem('dkInst',1)}catch(_){}setTimeout(()=>{if(bip){inb.classList.add('rdy')}else showHelp()},1200)}}
  if('serviceWorker' in navigator&&location.protocol==='https:'&&!framed)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ document.getElementById('reloadGame').addEventListener('click',()=>{
+  const url=new URL(location.href);
+  url.searchParams.set('_reload',Date.now().toString());
+  location.replace(url.href);
+ });
  fsb.addEventListener('click',async()=>{audioInit();if(standalone){
    de.classList.toggle('fit-screen');
    sceneryKey='';
@@ -2048,7 +2055,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.14';
+const VER='v1.15';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
