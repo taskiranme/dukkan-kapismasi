@@ -95,7 +95,7 @@ html.fs .fsb{background:rgba(255,90,54,.8)!important}
 <div class="pad" id="pad">
   <div class="joy" id="joy"><i class="jl">◀</i><i class="jr">▶</i><i class="ju">▲</i><i class="jd">BLOK</i><div class="knob"></div></div>
   <div class="sys"><button type="button" class="fsb" id="fsb" aria-label="Tam ekran">⛶</button><button type="button" class="inb" id="inb" aria-label="Uygulama olarak yükle" hidden>📲</button><button data-k="KeyP" aria-label="Duraklat">⏸</button><button data-k="Backspace" aria-label="Geri">↩</button></div>
-  <div class="ac"><button data-k="KeyY" class="sp u3" id="bU3" hidden>ULTIMATE</button><button data-k="KeyH" class="sp" id="bU1">SIGNATURE</button><button data-k="KeyT" class="sp sp2" id="bU2">FINISHER</button><button data-k="KeyF">YUMRUK</button><button data-k="KeyG">TEKME</button></div>
+  <div class="ac"><button data-k="KeyY" class="sp u3" id="bU3" hidden>FINISHER</button><button data-k="KeyH" class="sp" id="bU1">SIGNATURE</button><button data-k="KeyT" class="sp sp2" id="bU2">ULTIMATE</button><button data-k="KeyF">YUMRUK</button><button data-k="KeyG">TEKME</button></div>
 </div>
 <div class="ios" id="net" hidden><div><b>Online oyun · oda koduyla</b>
 <div id="netA"><p>Biriniz oda açsın, diğeri kodu girip katılsın.</p><button type="button" id="nHost">Oda aç</button>
@@ -134,8 +134,8 @@ kbd{display:inline-block;min-width:28px;text-align:center;padding:0 6px;border-r
     <dt>Yumruk</dt><dd><kbd>F</kbd></dd>
     <dt>Tekme</dt><dd><kbd>G</kbd></dd>
     <dt>Signature</dt><dd><kbd>H</kbd> (enerji 1. çizgiyi geçince)</dd>
-    <dt>Finisher</dt><dd><kbd>T</kbd> (enerji sarı çizgiyi geçince)</dd>
-    <dt>Ultimate</dt><dd><kbd>H</kbd>+<kbd>T</kbd> veya <kbd>Y</kbd> (bar tam dolu ve rakibin canı %20'nin altındaysa)</dd>
+    <dt>Ultimate</dt><dd><kbd>T</kbd> (enerji sarı çizgiyi geçince)</dd>
+    <dt>Finisher</dt><dd><kbd>H</kbd>+<kbd>T</kbd> veya <kbd>Y</kbd> (bar tam dolu ve rakibin canı %20'nin altındaysa)</dd>
   </dl></div>
   <div><h2>2. Oyuncu</h2><dl class="keys">
     <dt>Hareket</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd>
@@ -143,8 +143,8 @@ kbd{display:inline-block;min-width:28px;text-align:center;padding:0 6px;border-r
     <dt>Yumruk</dt><dd><kbd>J</kbd> veya Numpad <kbd>1</kbd></dd>
     <dt>Tekme</dt><dd><kbd>K</kbd> veya Numpad <kbd>2</kbd></dd>
     <dt>Signature</dt><dd><kbd>L</kbd> veya Numpad <kbd>3</kbd></dd>
-    <dt>Finisher</dt><dd><kbd>I</kbd> veya Numpad <kbd>4</kbd></dd>
-    <dt>Ultimate</dt><dd><kbd>L</kbd>+<kbd>I</kbd> veya <kbd>O</kbd></dd>
+    <dt>Ultimate</dt><dd><kbd>I</kbd> veya Numpad <kbd>4</kbd></dd>
+    <dt>Finisher</dt><dd><kbd>L</kbd>+<kbd>I</kbd> veya <kbd>O</kbd></dd>
   </dl></div>
   <h2 style="grid-column:1/-1;margin:8px 0 -6px">Kadro</h2>
   <div class="roster" id="roster"></div>
@@ -1018,7 +1018,7 @@ function hud(){
   else{R(x+BW-lw,8,lw,8,'#ff8a3d');R(x+BW-w,8,w,8,f.hp/f.max<.3?'#ff5a36':'#ffd23f');R(x+BW-w,8,w,2,'#fff6c8')}
   T(f.c.name+(f===b&&G.mode===1?' · CPU':''),dir>0?x:x+BW,23,7,'#f3e6cf',dir>0?'left':'right');
   const ew=Math.round(60*f.en/100),ex=dir>0?x:x+BW-60,full=f.en>=35;
-  R(ex,29,60,3,'#120a08');R(dir>0?ex:ex+60-ew,29,ew,3,f.en>=100?(G.tk%20<10?'#ffd23f':'#fff2a0'):full?(G.tk%30<15?'#4fd1ff':'#a8ecff'):'#2b6c88');{const oo=G.f[1-G.f.indexOf(f)];if(oo&&canUlt(f,oo)&&G.tk%30<22)T('ULTIMATE! (H+T)',dir>0?ex:ex+60,37,5,'#ffd23f',dir>0?'left':'right')}R(dir>0?ex+21:ex+39,28,1,5,'#ffffffaa');R(dir>0?ex+42:ex+18,28,1,5,'#ffd23f');
+  R(ex,29,60,3,'#120a08');R(dir>0?ex:ex+60-ew,29,ew,3,f.en>=100?(G.tk%20<10?'#ffd23f':'#fff2a0'):full?(G.tk%30<15?'#4fd1ff':'#a8ecff'):'#2b6c88');{const oo=G.f[1-G.f.indexOf(f)];if(oo&&canUlt(f,oo)&&G.tk%30<22)T('FINISHER! (H+T)',dir>0?ex:ex+60,37,5,'#ffd23f',dir>0?'left':'right')}R(dir>0?ex+21:ex+39,28,1,5,'#ffffffaa');R(dir>0?ex+42:ex+18,28,1,5,'#ffd23f');
  }
  R(W/2-12,4,24,16,'#000000aa');T(String(Math.max(0,Math.ceil(G.clock/60))).padStart(2,'0'),W/2,12.5,13,'#ffe28a');
  for(let k=0;k<2;k++){R(W/2-24-k*7,23,5,5,a.wins>k?'#ffcf3f':'#3a241c');R(W/2+19+k*7,23,5,5,b.wins>k?'#ffcf3f':'#3a241c')}
@@ -1029,7 +1029,7 @@ function drawUlt(){const U=G.ult,t=U.t,f=G.f[U.a],c=f.c,dir=U.a?-1:1;
   ctx.save();ctx.beginPath();ctx.moveTo(0,52);ctx.lineTo(W,40);ctx.lineTo(W,124);ctx.lineTo(0,136);ctx.closePath();ctx.fillStyle=col;ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1;ctx.clip();
   for(let q=0;q<12;q++){const yy=48+((q*37+t*6)%90);R(((q*53+t*14)%(W+60))-60,yy,50,1,'#ffffff55')}
   drawP(c,'n',bx,24,3,dir);ctx.restore();
-  const tx=dir>0?W-12:12,al=dir>0?'right':'left';T('ULTIMATE MOVE',tx,62,8,'#ffffff',al);T(c.ult||'ULTIMATE',tx,80,Math.min(16,300/(c.ult||'').length),'#ffd23f',al);
+  const tx=dir>0?W-12:12,al=dir>0?'right':'left';T('FINISHER MOVE',tx,62,8,'#ffffff',al);T(c.ult||'FINISHER',tx,80,Math.min(16,300/(c.ult||'').length),'#ffd23f',al);
   ctx.font=`700 5.5px ${FONT}`;T(c.ultd||'',tx,98,5.5,'#f3e6cf',al)}
  else if(t<140){T(c.ult||'',W/2,30,12,'#ffd23f');ctx.globalAlpha=.25+.2*Math.sin(t*.6);R(0,0,W,H,c.bgc||'#ff5a36');ctx.globalAlpha=1}
  else{ctx.globalAlpha=(150-t)/10;R(0,0,W,H,'#ffffff');ctx.globalAlpha=1}}
@@ -1075,7 +1075,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.50';
+const VER='v0.51';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -1116,7 +1116,7 @@ function drawSelect(){
   if(G.ok[p])T('HAZIR!',x+PWd-4,y+7,7,'#5fd38a','right');else if(cp)T('KOSTÜM ◀▶',x+PWd-4,y+7,6,G.tk%30<20?'#ffd23f':'#ff5a36','right');
   FT(c.tag,y+14.5,5.5,'#c9b49a');
   FT('SIGNATURE · '+c.sp,y+22,6,'#ffd23f');WR(c.spd,tx,y+28,5,'#f3e6cf',tw,5,2);
-  FT('FINISHER · '+c.sp2,y+39,6,'#ff8a3d');WR(c.spd2||'',tx,y+45,5,'#f3e6cf',tw,5,2);
+  FT('ULTIMATE · '+c.sp2,y+39,6,'#ff8a3d');WR(c.spd2||'',tx,y+45,5,'#f3e6cf',tw,5,2);
   const S=c.st||[3,3,3];[['HIZ',S[0]],['GÜÇ',S[1]],['CAN',S[2]]].forEach(([l,v],k)=>{const xx=tx+k*34;T(l,xx,y+PHd-6,5,'#c9b49a','left',null);for(let q=0;q<5;q++)R(xx+13+q*4,y+PHd-8,3,4,q<v?col:'#3a241c')});
  }
  T(G.mode===1?((G.ok[0]?'CPU rakibini seç':'Karakterini seç')+' · ENTER · sonra ◀▶ kostüm · ENTER · ⌫ geri'):'1P: A/D + F  ·  2P: ←/→ + J  ·  onaydan sonra ◀▶ kostüm  ·  ⌫ geri',W/2,175,5.5,'#c9b49a');
