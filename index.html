@@ -409,6 +409,8 @@ const cwAdd=id=>{CWN[id]=(CWN[id]||0)+1;try{localStorage.setItem('dk-cw',JSON.st
 const cosOK=p=>{if(CWALL||(NET&&NET.live)||G.cos[p]===0)return true;if(G.mode===1&&p===1)return true;return(CWN[CH[G.cur[p]].id]||0)>=3||LV(CH[G.cur[p]].id)>=4};
 const saveUnl=()=>{try{localStorage.setItem('dk-unl',JSON.stringify([...UNL]))}catch(e){}};
 const isU=i=>UNL.has(CH[i].id);const CAMP=()=>CH.filter(c=>!START.includes(c.id));
+const STO={asci:1,heval:1,ilayda:1,selma:1,emre:1,yildiz:3,yunus:3,barista:3,nazli:2,rifat:2,kadir:2,furkan:2,sina:2,eren:2,mert:2,irmak:2,kenan:2};
+function storyScene(a,b){const B=CH[b],L=CAMP(),k=L.indexOf(B);const stg=B.boss?0:(STO[B.id]??0);const oc=B.boss?(B.id==='tugser'?1:0):(k%2);const pid=CH[a].id;const pc=oc&&((CWN[pid]||0)>=3||LV(pid)>=4)?1:0;return{stg,oc,pc}}
 function campNext(){const L=CAMP();const n=L.find(c=>!UNL.has(c.id));if(n)return CH.indexOf(n);G.campR=((G.campR||0)+1)%L.length;return CH.indexOf(L[G.campR])}
 function rosterHTML(){const RN=['Runner','Staff','Captain','Chief','Manager','Boss'];let last=-1,h='';CH.forEach(c=>{const r=Math.floor(RANK[c.id]??1);if(r!==last){h+=`<h4 class="rk">${RN[r]}</h4>`;last=r}const u=UNL.has(c.id),st=c.st||[3,3,3],pip=v=>'■'.repeat(v)+'<s>'+'■'.repeat(5-v)+'</s>';
  h+=`<div class="ch${u?'':' lk'}"><i style="${u?`background:url(${getP(c).toDataURL()}) center/cover;`:''}image-rendering:pixelated;width:48px;height:60px"></i><div><b>${c.full}${u?'':' 🔒'}</b><span>${c.tag}${c.ph?' · '+c.cm+'cm · '+PHT[c.ph][0]:''}</span><div class="pp"><u>HIZ ${pip(st[0])}</u><u>GÜÇ ${pip(st[1])}</u><u>CAN ${pip(st[2])}</u></div><p><em>SIGNATURE · ${c.sp}</em><br>${c.spd}</p><p><em class="u">ULTIMATE · ${c.sp2||''}</em><br>${c.spd2||''}</p><p><em class="f">FINISHER · ${c.ult||''}</em><br>${c.ultd||''}</p>${u?'':'<p class="lt">Story Mode’da yenerek açılır</p>'}</div></div>`});document.getElementById('roster').innerHTML=h}
@@ -1065,7 +1067,7 @@ function cpuIn(f,o){
  return i;
 }
 
-function resGo(){if(G.tm&&NET&&NET.live&&NET.role==='host'){tmRes();return}if(G.camp&&G.campWin){if(!CH.some(c=>!UNL.has(c.id))&&G.unl&&!G.stDone){G.stDone=1;startTalk(endLines(),()=>{G.scr='title'});return}G.cur[1]=campNext();G.cos[1]=0}goMatch()}
+function resGo(){if(G.tm&&NET&&NET.live&&NET.role==='host'){tmRes();return}if(G.camp&&G.campWin){if(!CH.some(c=>!UNL.has(c.id))&&G.unl&&!G.stDone){G.stDone=1;startTalk(endLines(),()=>{G.scr='title'});return}G.cur[1]=campNext();const sc=storyScene(G.cur[0],G.cur[1]);G.cos=[sc.pc,sc.oc];G.stg=sc.stg;bg=BGS[G.stg]}goMatch()}
 function goSelect(){stopSong();G.scr='select';G.ok=[false,false];G.cph=[false,false];G.wait=0;sfx('sel')}
 /* ---------- STORY MODE: diyaloglar ---------- */
 const DL={
@@ -1233,6 +1235,7 @@ function storyLines(a,b,vs){const A=CH[a],B=CH[b],L=[];
  if(vs){}else if(!G.stIntro){G.stIntro=1;L.push([-1,'Yılbaşı gecesi, Federal kapanmak üzere. Kapanmayacak.'],[-1,'Patron bir duyuru astı: "Ayın Çalışanı panosuna fotoğrafı asılan yaşar. Diğerleri bu gece kapanışı yapar. Tek başına. Bütün bulaşıklarla." Geçen yıl kapanışa kalanlardan hâlâ haber yok.'],[-1,A.full+' önlüğünü bağladı. Kendi kefenini bağlar gibi.'])}
  if(vs){}else if(B.boss&&!G.stBoss){G.stBoss=1;L.push([-1,'Bütün ekibi devirdin. Bar sessiz. Sadece buz makinesinin hıçkırığı duyuluyor.'],[-1,'Işıklar söndü. Kapı açıldı. İçeri patronlar girdi. Birinin elinde kürek var.'])}
  else L.push([-1,DARK[(G.stN=(G.stN||0)+1)%DARK.length]]);
+ if(!vs&&G.camp){const v=COSV[b][G.cos[1]]||{};L.push([-1,'📍 '+STG[G.stg||0].n+(G.cos[1]?' · '+B.full+' bu gece '+(v.cn||'farklı').toLocaleLowerCase('tr')+' kılığında':'')])}
  L.push([-1,'RAKİP: '+B.full+' · '+B.tag]);
  if(a===b)return L;
  const P=PAIR[B.id+'|'+A.id];if(P){L.push([1,P[0]],[0,P[1]]);return L}
@@ -1294,10 +1297,10 @@ function selStep(){
  const hd=(p,K)=>{if(G.ok[p])return;
   if(G.cph[p]){if(any(K.l)||any(K.r)){const nC=COSV[G.cur[p]].length;G.cos[p]=(G.cos[p]+(any(K.l)?nC-1:1))%nC;sfx('sel')}if(any(K.c)){if(!cosOK(p)){sfx('block');G.cosMsg=60;return}G.ok[p]=true;sfx('round')}return}
   if(any(K.l))mv(p,-1);if(any(K.r))mv(p,1);if(any(K.u))mv(p,-COLS);if(any(K.d))mv(p,COLS);
-  if(any(K.c)){if(!isU(G.cur[p])){sfx('block');G.lockMsg=40;return}G.cph[p]=true;G.cos[p]=0;sfx('sel')}};
- if(one){const a=G.ok[0]?1:0;hd(a,{l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],u:['KeyW','ArrowUp'],d:['KeyS','ArrowDown'],c:OK});if(a===0&&G.ok[0]){if(G.camp){G.cur[1]=campNext();G.cos[1]=0;G.ok[1]=true}else{G.cur[1]=(G.cur[0]+1)%NC;while(!isU(G.cur[1]))G.cur[1]=(G.cur[1]+1)%NC}}}
+  if(any(K.c)){if(!isU(G.cur[p])){sfx('block');G.lockMsg=40;return}G.cos[p]=0;if(G.camp&&p===0){G.ok[0]=true;sfx('round')}else{G.cph[p]=true;sfx('sel')}}};
+ if(one){const a=G.ok[0]?1:0;hd(a,{l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],u:['KeyW','ArrowUp'],d:['KeyS','ArrowDown'],c:OK});if(a===0&&G.ok[0]){if(G.camp){G.cur[1]=campNext();const sc=storyScene(G.cur[0],G.cur[1]);G.cos=[sc.pc,sc.oc];G.stg=sc.stg;G.ok[1]=true}else{G.cur[1]=(G.cur[0]+1)%NC;while(!isU(G.cur[1]))G.cur[1]=(G.cur[1]+1)%NC}}}
  else{hd(0,{l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],c:['KeyF','Enter','Space']});hd(1,{l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],c:NET&&NET.live?['KeyJ']:['KeyJ','Numpad1','NumpadEnter']})}
- if(G.ok[0]&&G.ok[1]){if(G.tm&&G.tm.kind==='tag'&&G.tm.pk===0){G.tm.pick=[[G.cur[0],G.cos[0]],[G.cur[1],G.cos[1]]];G.tm.pk=1;G.ok=[false,false];G.cph=[false,false];dn.clear();if(NET&&NET.conns){NET.conns.forEach(c=>c.rdn=new Set());NET.r0.clear()}sfx('round');return}G.scr='stage';G.sc=G.stg||0;G.ok=[false,false];G.cph=[false,false];sfx('round')}
+ if(G.ok[0]&&G.ok[1]){if(G.tm&&G.tm.kind==='tag'&&G.tm.pk===0){G.tm.pick=[[G.cur[0],G.cos[0]],[G.cur[1],G.cos[1]]];G.tm.pk=1;G.ok=[false,false];G.cph=[false,false];dn.clear();if(NET&&NET.conns){NET.conns.forEach(c=>c.rdn=new Set());NET.r0.clear()}sfx('round');return}if(G.camp){G.ok=[false,false];G.cph=[false,false];bg=BGS[G.stg||0];sfx('round');goMatch();return}G.scr='stage';G.sc=G.stg||0;G.ok=[false,false];G.cph=[false,false];sfx('round')}
 }
 function stgStep(){G.demo.forEach(d=>d.t++);
  if(G.wait){if(--G.wait===0)goMatch();return}
@@ -1615,7 +1618,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.98';
+const VER='v0.99';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
