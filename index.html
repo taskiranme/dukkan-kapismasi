@@ -39,6 +39,8 @@ canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;back
 .pad{display:none;flex-wrap:wrap;max-width:1000px;margin:12px auto 0;padding:0 16px;justify-content:space-between;align-items:flex-end;gap:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .ios{position:fixed;inset:0;z-index:50;background:rgba(10,5,4,.88);display:flex;align-items:center;justify-content:center;padding:16px}
 .ios[hidden]{display:none}
+#nCode{width:100%;min-height:44px;font-size:22px;text-align:center;letter-spacing:8px;border-radius:8px;border:2px solid var(--edge);background:#120a08;color:#ffd23f;margin-bottom:8px}.ios button.sec{background:#3a2a24;color:#f3e6cf;margin-top:6px}
+#toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;background:#ffd23f;color:#1a0f0c;font-weight:700;padding:8px 14px;border-radius:8px;font-size:15px}#toast[hidden]{display:none}
 .ios>div{background:var(--pan);border:3px solid var(--edge);border-radius:12px;padding:16px 18px;max-width:440px;max-height:100%;overflow:auto;font-size:15px;line-height:1.45}
 .ios b{color:#ffd23f}.ios ol{padding-left:20px;margin:8px 0 12px}.ios li{margin-bottom:6px}.ios .u{color:#4fd1ff}
 .ios button{width:100%;min-height:44px;border:0;border-radius:8px;background:var(--acc);color:#1a0f0c;font-weight:700}
@@ -95,6 +97,11 @@ html.fs .fsb{background:rgba(255,90,54,.8)!important}
   <div class="sys"><button type="button" class="fsb" id="fsb" aria-label="Tam ekran">⛶</button><button type="button" class="inb" id="inb" aria-label="Uygulama olarak yükle" hidden>📲</button><button data-k="KeyP" aria-label="Duraklat">⏸</button><button data-k="Backspace" aria-label="Geri">↩</button></div>
   <div class="ac"><button data-k="KeyH" class="sp" id="bU1">ULTİ 1</button><button data-k="KeyT" class="sp sp2" id="bU2">ULTİ 2</button><button data-k="KeyF">YUMRUK</button><button data-k="KeyG">TEKME</button></div>
 </div>
+<div class="ios" id="net" hidden><div><b>Online oyun · oda koduyla</b>
+<div id="netA"><p>Biriniz oda açsın, diğeri kodu girip katılsın.</p><button type="button" id="nHost">Oda aç</button>
+<p style="margin:14px 0 6px">Arkadaşının kodu:</p><input id="nCode" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"><button type="button" id="nJoin">Odaya katıl</button></div>
+<p id="netS" style="margin:12px 0;color:#ffd23f;font-size:17px"></p><button type="button" id="nX" class="sec">Kapat</button></div></div>
+<div id="toast" hidden></div>
 <div class="ios" id="ios" hidden><div><b id="iosT">iPhone'da tam ekran</b>
 <p id="iosIn">Bu ekran başka bir uygulamanın içinde açık. Önce oyunu Safari'de aç:<br><span class="u">taskiranme.github.io/dukkan-kapismasi</span></p>
 <ol><li>Safari'nin altındaki <b>Paylaş</b> butonuna dokun (yukarı oklu kare).</li><li>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'yi seç, sonra <b>Ekle</b>'ye bas.</li><li>Ana ekrandaki <b>Dükkan</b> ikonundan aç. Oyun adres çubuğu olmadan, tam ekran açılır.</li></ol>
@@ -508,7 +515,8 @@ const SIL='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAg
 function audioInit(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC){try{if(AC.state!=='running')AC.resume().catch(()=>{});if(!audioInit.u){audioInit.u=1;const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}}catch(e){}}if(!seOk&&!song){try{if(!SE){SE=new Audio();SE.setAttribute('playsinline','');SE.preload='auto'}SE.src=SIL;const p=SE.play();if(p&&p.then)p.then(()=>{seOk=true;if(!song)SE.pause()}).catch(()=>{})}catch(e){}}}
 ['touchend','click','pointerup'].forEach(t=>addEventListener(t,audioInit,{capture:true,passive:true}));
 const SF={hit:[190,55,'square',.13],block:[520,380,'triangle',.07],jump:[300,620,'square',.08],sp:[220,880,'sawtooth',.2],ko:[420,40,'sawtooth',.7],sel:[660,990,'square',.06],whiff:[900,300,'triangle',.05],round:[440,660,'square',.15]};
-function sfx(k){if(!AC||muted)return;try{const m=SF[k],t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=m[2];o.frequency.setValueAtTime(m[0],t);o.frequency.exponentialRampToValueAtTime(m[1],t+m[3]);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+m[3]);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+m[3]+.02)}catch(e){}}
+let NET=null;
+function sfx(k){if(NET&&NET.live&&NET.role==='host')(G.snd||(G.snd=[])).push(k);if(!AC||muted)return;try{const m=SF[k],t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=m[2];o.frequency.setValueAtTime(m[0],t);o.frequency.exponentialRampToValueAtTime(m[1],t+m[3]);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+m[3]);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+m[3]+.02)}catch(e){}}
 const muBtn=document.getElementById('mu');
 const LS={barmen:1,barista:1,ozan:1,garson:1,yigit:1,firat:1,deniz:1,burak:1};let song=null;
 function stopSong(){if(song){try{song.pause()}catch(e){}song=null}if(sSrc){try{sSrc.stop()}catch(e){}sSrc=null}playSong.k=(playSong.k||0)+1}
@@ -520,7 +528,7 @@ muBtn.addEventListener('click',()=>{audioInit();toggleMute()});
 /* ---------- girdi ---------- */
 const dn=new Set(),prs=new Set();
 const BLOCK=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Backspace'];
-addEventListener('keydown',e=>{audioInit();if(BLOCK.includes(e.code)&&e.target.tagName!=='BUTTON')e.preventDefault();if(!e.repeat)prs.add(e.code);dn.add(e.code)});
+addEventListener('keydown',e=>{audioInit();if(NET&&NET.live&&NET.role==='host'&&P2C.has(e.code)){e.preventDefault();return}if(BLOCK.includes(e.code)&&e.target.tagName!=='BUTTON')e.preventDefault();if(!e.repeat)prs.add(e.code);dn.add(e.code)});
 addEventListener('keyup',e=>dn.delete(e.code));
 addEventListener('blur',()=>dn.clear());
 {const held=new Map();
@@ -721,8 +729,8 @@ function step(){
  G.tk++;
  if(prs.has('KeyM'))toggleMute();
  if(G.scr==='title'){
-  if(any(['KeyW','ArrowUp','KeyS','ArrowDown'])){G.mode=G.mode===1?2:1;sfx('sel')}
-  if(any(OK))goSelect();
+  if(any(['KeyW','ArrowUp'])){G.mode=G.mode===1?3:G.mode-1;sfx('sel')}if(any(['KeyS','ArrowDown'])){G.mode=G.mode%3+1;sfx('sel')}
+  if(any(OK))titleGo();
   G.demo.forEach(d=>d.t++);
  }else if(G.scr==='select')selStep();
  else if(G.scr==='fight')fightStep();
@@ -749,7 +757,7 @@ function selStep(){
   if(any(OK)){G.ok[1]=true;sfx('round')}
  }else if(!one&&!G.ok[1]){
   if(any(['ArrowLeft']))mv(1,-1);if(any(['ArrowRight']))mv(1,1);
-  if(any(['KeyJ','Numpad1','NumpadEnter','Enter','Space'])){G.ok[1]=true;sfx('round')}
+  if(any(NET&&NET.live?['KeyJ']:['KeyJ','Numpad1','NumpadEnter','Enter','Space'])){G.ok[1]=true;sfx('round')}
  }
  if(!one&&G.ok[0]&&!G.ok[1]){}
  if(!one&&!G.ok[0]){if(any(['ArrowLeft']))mv(1,-1);if(any(['ArrowRight']))mv(1,1);if(any(['KeyJ','Numpad1','NumpadEnter'])&&!G.ok[1]){G.ok[1]=true;sfx('round')}}
@@ -899,7 +907,7 @@ function drawTitle(){
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
  T('DÜKKAN',W/2+1.5,37.5,30,'#7a1f2b','center',null);T('DÜKKAN',W/2,36,30,'#ffd23f','center','#000');
  T('KAPIŞMASI',W/2+1.5,65.5,30,'#3a0f08','center',null);T('KAPIŞMASI',W/2,64,30,'#ff5a36','center','#000');
- [['1 OYUNCU · CPU\'ya karşı',1],['2 OYUNCU · aynı klavye',2]].forEach(([s,m],k)=>{const y=100+k*16,on=G.mode===m;
+ [['1 OYUNCU · CPU\'ya karşı',1],['2 OYUNCU · aynı klavye',2],['ONLİNE · oda koduyla',3]].forEach(([s,m],k)=>{const y=98+k*15,on=G.mode===m;
   if(on)R(W/2-68,y-6,136,12,'#ff5a36');T(s,W/2,y,8,on?'#1a0f0c':'#f3e6cf','center',on?null:'#000')});
  if(G.tk%60<40)T('ENTER veya dokun',W/2,172,7,'#f3e6cf');
 }
@@ -947,14 +955,54 @@ function draw(){
  if(G.scr==='title')drawTitle();else if(G.scr==='select')drawSelect();else if(G.scr==='fight')drawFight();else drawResult();
 }
 
+/* ---------- online (oda koduyla) ---------- */
+const NETP='dukkan-kapismasi-',P2C=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL','KeyI','Numpad1','Numpad2','Numpad3','Numpad4','NumpadEnter']);
+const GMAP={KeyA:'ArrowLeft',KeyD:'ArrowRight',KeyW:'ArrowUp',KeyS:'ArrowDown',KeyF:'KeyJ',KeyG:'KeyK',KeyH:'KeyL',KeyT:'KeyI',Enter:'KeyJ',Space:'KeyJ',NumpadEnter:'KeyJ',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight',ArrowUp:'ArrowUp',ArrowDown:'ArrowDown',KeyJ:'KeyJ',KeyK:'KeyK',KeyL:'KeyL',KeyI:'KeyI',Numpad1:'KeyJ',Numpad2:'KeyK',Numpad3:'KeyL',Numpad4:'KeyI'};
+const REG=new Map(),UNREG={};
+CH.forEach((c,i)=>{REG.set(c,'c'+i);UNREG['c'+i]=c});[['a',AD],['s',SP],['t',SP2]].forEach(([p,M])=>{for(const k in M){REG.set(M[k],p+k);UNREG[p+k]=M[k]}});
+function netEnc(){const F=G.f;return JSON.stringify(G,function(k,v){if(this===G&&(k==='demo'))return undefined;if(v&&typeof v==='object'){if(this!==F){const i=F.indexOf(v);if(i>=0)return{$:'f'+i}}const r=REG.get(v);if(r)return{$:r}}return v})}
+function netFix(x,F){for(const k in x){const v=x[k];if(v&&typeof v==='object'){if(typeof v.$==='string')x[k]=v.$[0]==='f'?F[+v.$.slice(1)]:UNREG[v.$];else netFix(v,F)}}}
+const PO=(()=>{const q=new URLSearchParams(location.search).get('peer');if(!q)return{};const[h,pt]=q.split(':');return{host:h,port:+pt,path:'/',secure:false}})();
+const netEl=document.getElementById('net'),netS=document.getElementById('netS'),netA=document.getElementById('netA'),toastEl=document.getElementById('toast');
+let toastT=0;function toast(t,ms=2600){toastEl.textContent=t;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.hidden=true,ms)}
+function netStatus(t){netS.textContent=t}
+function loadPeer(cb){if(window.Peer)return cb();const sc=document.createElement('script');sc.src='peerjs.min.js';sc.onload=cb;sc.onerror=()=>netStatus('Bağlantı kütüphanesi yüklenemedi. İnternetini kontrol et.');document.head.appendChild(sc)}
+function netClose(){if(!NET)return;const n=NET;NET=null;try{n.conn&&n.conn.close()}catch(_){}try{n.peer&&n.peer.destroy()}catch(_){}}
+function netLost(){if(!NET)return;const was=NET.live;netClose();if(was){dn.clear();prs.clear();stopSong();G.mode=1;G.pause=false;G.scr='title';toast('Bağlantı koptu')}else netStatus('Bağlantı kurulamadı, tekrar dene.');netA.hidden=false}
+let netOT=0;const netGuard=()=>performance.now()-netOT<600;
+function openNet(){netOT=performance.now();netClose();netA.hidden=false;netStatus('');netEl.hidden=false}
+function titleGo(){if(G.mode===3){if(NET&&NET.live&&NET.role==='host'){G.mode=2;goSelect()}else openNet()}else{if(NET)netClose();goSelect()}}
+document.getElementById('nX').addEventListener('click',()=>{if(netGuard())return;netEl.hidden=true;if(NET&&!NET.live)netClose()});
+document.getElementById('nHost').addEventListener('click',()=>{if(netGuard())return;audioInit();netA.hidden=true;netStatus('Oda açılıyor...');loadPeer(()=>netHost(0))});
+document.getElementById('nJoin').addEventListener('click',()=>{if(netGuard())return;audioInit();const code=document.getElementById('nCode').value.replace(/\D/g,'');if(code.length!==4){netStatus('4 haneli kodu gir.');return}netA.hidden=true;netStatus('Bağlanılıyor...');loadPeer(()=>netJoin(code))});
+function netHost(tries){netClose();const code=String(1000+Math.floor(Math.random()*9000));const peer=new Peer(NETP+code,PO);NET={role:'host',peer,conn:null,live:false,lid:0,rdn:new Set()};const me=NET;
+ peer.on('open',()=>{if(NET!==me)return;netStatus('Oda kodu: '+code+'  ·  Arkadaşın bu kodu girsin, bekleniyor...')});
+ peer.on('error',e=>{if(NET!==me)return;if(e.type==='unavailable-id'&&tries<4)return netHost(tries+1);netStatus('Hata: '+(e.type||'bağlantı')+'. Tekrar dene.');netA.hidden=false});
+ peer.on('connection',c=>{if(NET!==me||me.conn){try{c.close()}catch(_){}return}me.conn=c;
+  c.on('open',()=>{me.live=true;netEl.hidden=true;stopSong();G.mode=2;G.cur=[0,1];G.pause=false;goSelect();toast('Bağlandı! Sen 1P\'sin (soldaki)')});
+  c.on('data',m=>{if(NET===me)hostData(m)});c.on('close',()=>{if(NET===me)netLost()});c.on('error',()=>{if(NET===me)netLost()})})}
+function netJoin(code){netClose();const peer=new Peer(PO);NET={role:'guest',peer,conn:null,live:false,ltk:-1,pid:0,qp:[]};const me=NET;
+ peer.on('open',()=>{if(NET!==me)return;const c=peer.connect(NETP+code,{reliable:false,serialization:'json'});me.conn=c;
+  c.on('open',()=>{me.live=true;netEl.hidden=true;stopSong();dn.clear();prs.clear();toast('Bağlandı! Sen 2P\'sin (sağdaki)')});
+  c.on('data',m=>{if(NET===me)guestData(m)});c.on('close',()=>{if(NET===me)netLost()});c.on('error',()=>{if(NET===me)netLost()})});
+ peer.on('error',e=>{if(NET!==me)return;if(e.type==='peer-unavailable'){netClose();netStatus('Bu kodla açık oda bulunamadı.');netA.hidden=false}else if(!me.live){netClose();netStatus('Hata: '+(e.type||'bağlantı')+'. Tekrar dene.');netA.hidden=false}})}
+function hostData(m){if(!m||typeof m!=='object')return;
+ if(m.t==='in'){const d=(m.d||[]).filter(c=>P2C.has(c));NET.rdn.forEach(c=>{if(!d.includes(c))dn.delete(c)});d.forEach(c=>dn.add(c));NET.rdn=new Set(d);for(const[id,c]of(m.p||[]))if(id>NET.lid){NET.lid=id;if(P2C.has(c))prs.add(c)}}
+ else if(m.t==='pick'&&G.scr==='select'&&!G.ok[1]&&!G.wait){const i=m.i|0;if(i<0||i>=NC)return;if(G.cur[1]===i)prs.add('KeyJ');else{G.cur[1]=i;sfx('sel')}}}
+function hostSend(){const c=NET.conn;if(!c||!c.open)return;try{c.send(netEnc())}catch(_){}G.snd=[]}
+function guestFrame(){if(prs.has('KeyM'))toggleMute();const d=[];dn.forEach(c=>{const m=GMAP[c];if(m&&!d.includes(m))d.push(m)});prs.forEach(c=>{const m=GMAP[c];if(m)NET.qp.push([++NET.pid,m])});prs.clear();if(NET.qp.length>16)NET.qp.splice(0,NET.qp.length-16);const c=NET.conn;if(c&&c.open)try{c.send({t:'in',d,p:NET.qp})}catch(_){}}
+function guestData(m){if(typeof m!=='string')return;let o;try{o=JSON.parse(m)}catch(_){return}if(!(o.tk>NET.ltk))return;NET.ltk=o.tk;netFix(o,o.f);const was=G.scr,demo=G.demo;Object.assign(G,o);G.demo=demo;
+ for(const k of(o.snd||[]))sfx(k);if(G.scr==='result'&&was!=='result'&&G.win&&G.win.lc)playSong(G.win.lc.id);else if(G.scr!=='result'&&was==='result')stopSong()}
+
 /* ---------- dokunma / tıklama ---------- */
 cv.addEventListener('pointerdown',e=>{
  audioInit();const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
- if(G.scr==='title'){if(y>92&&y<108)G.mode=1;else if(y>=108&&y<124)G.mode=2;goSelect()}
+ if(NET&&NET.live&&NET.role==='guest'){if(G.scr==='select'){const i=CH.findIndex((_,k)=>x>=CX(k)&&x<=CX(k)+CW&&y>=CY(k)&&y<=CY(k)+CHH);if(i>=0)try{NET.conn.send({t:'pick',i})}catch(_){}}return}
+ if(G.scr==='title'){if(y>90&&y<105)G.mode=1;else if(y>=105&&y<120)G.mode=2;else if(y>=120&&y<136)G.mode=3;titleGo()}
  else if(G.scr==='select'){
   if(G.wait)return;const i=CH.findIndex((_,k)=>x>=CX(k)&&x<=CX(k)+CW&&y>=CY(k)&&y<=CY(k)+CHH);
   if(i<0)return;
-  const p=G.ok[0]?1:0;
+  let p=G.ok[0]?1:0;if(NET&&NET.live){if(G.ok[0])return;p=0}
   if(G.cur[p]===i){prs.add(p?'KeyJ':'KeyF')}else{G.cur[p]=i;sfx('sel')}
  }
  else if(G.scr==='result')startMatch();
@@ -962,7 +1010,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 
 let last=performance.now(),acc=0;
-function loop(n){requestAnimationFrame(loop);acc+=Math.min(100,n-last);last=n;try{while(acc>=1000/60){step();acc-=1000/60}draw()}catch(e){acc=0;console.error(e)}}
+function loop(n){requestAnimationFrame(loop);acc+=Math.min(100,n-last);last=n;try{if(NET&&NET.live&&NET.role==='guest'){acc=0;guestFrame();draw();return}while(acc>=1000/60){step();acc-=1000/60}draw();if(NET&&NET.live&&NET.role==='host')hostSend()}catch(e){acc=0;console.error(e)}}
 requestAnimationFrame(loop);
 }
 </script>
