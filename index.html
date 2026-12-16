@@ -135,7 +135,7 @@ kbd{display:inline-block;min-width:28px;text-align:center;padding:0 6px;border-r
     <dt>Tekme</dt><dd><kbd>G</kbd></dd>
     <dt>Signature</dt><dd><kbd>H</kbd> (enerji 1. çizgiyi geçince)</dd>
     <dt>Finisher</dt><dd><kbd>T</kbd> (enerji sarı çizgiyi geçince)</dd>
-    <dt>Ultimate</dt><dd><kbd>H</kbd>+<kbd>T</kbd> veya <kbd>Y</kbd> (bar tam dolu ve rakibin canı %15'in altındaysa)</dd>
+    <dt>Ultimate</dt><dd><kbd>H</kbd>+<kbd>T</kbd> veya <kbd>Y</kbd> (bar tam dolu ve rakibin canı %20'nin altındaysa)</dd>
   </dl></div>
   <div><h2>2. Oyuncu</h2><dl class="keys">
     <dt>Hareket</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd>
@@ -180,7 +180,7 @@ const CH=[
  {id:'ozlem',alt:{n:"SABAHLARIN SULTANI",o:{style:'dress',shirt:'#18181c',apron:'#18181c',skirt:'#18181c',skirtL:6,pants:'#ecc4a4',shoe:'#1a1a1a',heel:1}},ult:'GENEL TEMİZLİK',ultd:'Dev süpürgeyle her şeyi süpürür, rakip çöp kamyonuna gider',cm:165,by:0.902,bx:1.076,fem:1,name:'ÖZLEM',full:'Özlem',tag:'Staff · titiz ve düzenli',skin:'#ecc4a4',hair:'#4a281c',hs:'wavy',eye:'#4a2a1a',lip:'#c4786a',lash:1,blush:1,style:'denim',shirt:'#3e6e9e',apron:'#3e6e9e',pants:'#26262e',shoe:'#1a1a1a',bgc:'#2a4a6a',st:[3,2,4],speed:1.1,power:1.05,hp:115,long:1,sp:'AHA GÖRDÜ!',spd:'Benden kaçmaz! Yakalar, silip süpürüp düzenler',sp2:'KÖTÜ KAPANIŞ!',spd2:'Delirir, rakibi çöp poşetine koyup çöpe atar'},
  {id:'yagiz',alt:{n:"SANAYİ ÇIRAĞI",o:{style:'overall',shirt:'#2a3a5a',apron:'#2a3a5a',inner:'#8a8a90',pants:'#2a3a5a',shoe:'#2a1a10',fore:0,refl:1,shades:0,dirt:1}},ult:'BÜYÜK GÖSTERİ',ultd:'Rakibi sihirli kutuya koyar, kutuyu ikiye böler, alkış',cm:180,by:0.984,bx:0.994,name:'YAĞIZ',full:'Yağız',tag:'Bartender · sihirbaz',skin:'#e6bc98',hair:'#2a1a12',hs:'short',quiff:1,eye:'#3a2418',shades:1,ear:'#d8d8e0',style:'tie',tie:'#7a1a2a',shirt:'#f4f2ec',apron:'#f4f2ec',fore:1,pants:'#1c1c22',shoe:'#141414',bgc:'#4a2a5a',st:[5,2,2],speed:1.4,power:0.95,hp:105,sp:'KART NUMARASI',spd:'Ağzından iskambil kartları fırlatır',sp2:'SHAKER ŞOV',spd2:'Shakerla gösteri yapar, buzları rakibe saçar'}
 ];
-CH.forEach(c=>{const[a,b,h]=c.st;c.speed=+(.95+(a-1)*.15).toFixed(2);c.power=+(.85+(b-1)*.1).toFixed(2);c.hp=85+(h-1)*10});
+CH.forEach(c=>{const[a,b,h]=c.st;c.speed=+(1.1+(a-1)*.08).toFixed(2);c.power=+(.9+(b-1)*.05).toFixed(2);c.hp=95+(h-1)*5});
 const LOCK=['Tuğser · BOSS','Argun · BOSS'];
 /* ---------- 16-bit portreler ---------- */
 const PW=32,PH=40,PC={};
@@ -721,10 +721,10 @@ const any=c=>c.some(k=>prs.has(k));
 
 /* ---------- saldırılar ---------- */
 const AD={
- p:{n:'p',su:3,ac:4,re:8,dmg:6,rx:6,rw:16,ry:28,rh:8,kb:2,hs:13},
- k:{n:'k',su:6,ac:5,re:12,dmg:9,rx:6,rw:20,ry:14,rh:10,kb:3.5,hs:17},
- jp:{n:'jp',su:2,ac:8,re:4,dmg:6,rx:4,rw:16,ry:24,rh:10,kb:2.5,hs:14,air:1},
- jk:{n:'jk',su:3,ac:10,re:4,dmg:7,rx:2,rw:18,ry:10,rh:14,kb:3,hs:15,air:1}
+ p:{n:'p',su:3,ac:4,re:8,dmg:4,rx:6,rw:16,ry:28,rh:8,kb:2,hs:13},
+ k:{n:'k',su:6,ac:5,re:12,dmg:6,rx:6,rw:20,ry:14,rh:10,kb:3.5,hs:17},
+ jp:{n:'jp',su:2,ac:8,re:4,dmg:4,rx:4,rw:16,ry:24,rh:10,kb:2.5,hs:14,air:1},
+ jk:{n:'jk',su:3,ac:10,re:4,dmg:5,rx:2,rw:18,ry:10,rh:14,kb:3,hs:15,air:1}
 };
 const BZ=['bak şimdi...','dinle beni!','yani şöyle','bi saniye','aynen ya','dur bitmedi','ama haklıyım','bla bla bla'];
 const PS=['ben kimim?','neden buradayım?','çocukken de böyleydi...','hayat bu mu yani?','kimse beni anlamıyor','annem haklıydı...','ne için yaşıyorum?','her şey anlamsız','ben aslında kötü biri miyim?'];
@@ -797,7 +797,7 @@ function trySp(f){
  if(['garson','yigit','duru'].includes(f.c.id)&&G.pr.some(p=>p.own===f))return;
  f.en-=35;startAtk(f,SP[f.c.id]);f.call={s:f.c.sp,t:55};sfx('sp');
 }
-function canUlt(f,o){return f.en>=100&&!G.ult&&G.rs==='fight'&&o.hp>0&&o.hp<o.max*.15&&o.st!=='ko'}
+function canUlt(f,o){return f.en>=100&&!G.ult&&G.rs==='fight'&&o.hp>0&&o.hp<o.max*.2&&o.st!=='ko'}
 function doUlt(f,o){f.en=0;f.atk=null;f.vx=0;f.st='idle';o.atk=null;o.vx=0;G.ult={a:G.f.indexOf(f),t:0};G.pr=[];sfx('ko');G.shake=8}
 function ultStep(){const U=G.ult,f=G.f[U.a],o=G.f[1-U.a];U.t++;f.t++;o.t++;if(U.t%8===0&&U.t>70&&U.t<140){G.shake=4;sfx('hit');G.fx.push({x:o.x+(Math.random()*20-10),y:FL-o.y-10-Math.random()*36,c:'spark',t:0});fx(o.x+(Math.random()*16-8),FL-20-Math.random()*20,'#fff3a0')}
  if(U.t>=150){G.ult=null;Object.assign(o,{hide:0,frz:0,charm:0,sleep:0,mind:0,stun:0,blind:0,guard:false,atk:null,st:'idle',y:0});o.face=f.x>=o.x?1:-1;hurt(f.x,f,o,o.hp+50,6,30,true,24);G.shake=12;sfx('ko')}}
