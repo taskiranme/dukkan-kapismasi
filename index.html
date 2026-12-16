@@ -193,6 +193,9 @@ const CH=[
    alts:[{n:'BOKSÖR',o:{style:'tee',shirt:'#f4f4f0',apron:'#f4f4f0',sleeve:'#d8a47e',croc:0,watch:0,shorts:'#141416',trim:'#f2f2f2',pants:'#d8a47e',shoe:'#141416',bigshoe:1,sole:'#f2f2f2',glove:'#d0202c',gsz:4,spk:'argun_box',sp:'MIKE TYSON KOMBOSU',spd:'Bir anda kırmızı boks eldivenleri çıkar, seri yumruk yağdırır',bgc:'#4a1a1a'}},
     {n:'BUZ HOKEYCİ',o:{style:'hockey',shirt:'#c41e2a',apron:'#c41e2a',croc:0,watch:0,pants:'#c41e2a',shoe:'#141418',hat:'helmet',hatc:'#c41e2a',stick:1,glove:'#1e2a6a',spk:'argun_hockey',sp:'BUZ HOKEYİ SALDIRISI',spd:'Sopayı savurur, pak rakibe füze gibi gider',bgc:'#1a3a6a'}}],
    sp2:'BEYAZ TESLA',spd2:'Telefondan uzaktan çağırdığı beyaz Tesla gelir, rakibi kaçırıp götürür'}];
+const PHT={zayif:['Zayıf · uzun',.9],model:['İnce · uzun',.86],minyon:['Minyon',.92],ortalama:['Ortalama',1],atletik:['Atletik',1.05],iri:['İri · güçlü',1.12],dolgun:['Dolgun',1.1]};
+const PHM={barmen:'iri',yigit:'iri',firat:'iri',asci:'iri',burak:'iri',kadir:'iri',sina:'iri',emre:'iri',ozan:'zayif',deniz:'zayif',eren:'zayif',furkan:'zayif',kenan:'ortalama',yagiz:'ortalama',rifat:'ortalama',yunus:'ortalama',mert:'atletik',argun:'atletik',irmak:'minyon',nazli:'minyon',miray:'minyon',tugser:'model',eylul:'model',yildiz:'model',barista:'ortalama',garson:'ortalama',duru:'ortalama',gulin:'ortalama',selma:'ortalama',ozlem:'dolgun',heval:'dolgun',ilayda:'dolgun',elis:'dolgun'};
+CH.forEach(c=>{const t=PHM[c.id];if(!t||!c.by)return;c.ph=t;c.bx=c.id==='tugser'?.82:Math.round((1+(c.by-1)*.4)*PHT[t][1]*1000)/1000});
 const RANK={nazli:0,rifat:0,eren:1,eylul:1,miray:1,furkan:1,sina:1,elis:1.2,yildiz:1.4,yunus:1.4,heval:1.6,ilayda:1.6,selma:1.6,emre:1.6,mert:2,kadir:1,yagiz:1.2,gulin:1,kenan:1,ozlem:1,yigit:2,duru:2,irmak:2,firat:2,deniz:2,burak:2,barista:3,garson:3,ozan:3,asci:3,barmen:4,tugser:5,argun:5};{const o=CH.map((c,i)=>[c,i]);o.sort((x,y)=>((RANK[x[0].id]??1)-(RANK[y[0].id]??1))||(x[1]-y[1]));o.forEach(([c],i)=>CH[i]=c)}
 CH.forEach(c=>{const[a,b,h]=c.st;c.speed=+(1.1+(a-1)*.08).toFixed(2);c.power=+(.9+(b-1)*.05).toFixed(2);c.hp=95+(h-1)*5});
 const LOCK=[];
@@ -382,7 +385,7 @@ const saveUnl=()=>{try{localStorage.setItem('dk-unl',JSON.stringify([...UNL]))}c
 const isU=i=>UNL.has(CH[i].id);const CAMP=()=>CH.filter(c=>!START.includes(c.id));
 function campNext(){const L=CAMP();const n=L.find(c=>!UNL.has(c.id));if(n)return CH.indexOf(n);G.campR=((G.campR||0)+1)%L.length;return CH.indexOf(L[G.campR])}
 function rosterHTML(){const RN=['Runner','Staff','Captain','Chief','Manager','Boss'];let last=-1,h='';CH.forEach(c=>{const r=Math.floor(RANK[c.id]??1);if(r!==last){h+=`<h4 class="rk">${RN[r]}</h4>`;last=r}const u=UNL.has(c.id),st=c.st||[3,3,3],pip=v=>'■'.repeat(v)+'<s>'+'■'.repeat(5-v)+'</s>';
- h+=`<div class="ch${u?'':' lk'}"><i style="${u?`background:url(${getP(c).toDataURL()}) center/cover;`:''}image-rendering:pixelated;width:48px;height:60px"></i><div><b>${c.full}${u?'':' 🔒'}</b><span>${c.tag}</span><div class="pp"><u>HIZ ${pip(st[0])}</u><u>GÜÇ ${pip(st[1])}</u><u>CAN ${pip(st[2])}</u></div><p><em>SIGNATURE · ${c.sp}</em><br>${c.spd}</p><p><em class="u">ULTIMATE · ${c.sp2||''}</em><br>${c.spd2||''}</p><p><em class="f">FINISHER · ${c.ult||''}</em><br>${c.ultd||''}</p>${u?'':'<p class="lt">Story Mode’da yenerek açılır</p>'}</div></div>`});document.getElementById('roster').innerHTML=h}
+ h+=`<div class="ch${u?'':' lk'}"><i style="${u?`background:url(${getP(c).toDataURL()}) center/cover;`:''}image-rendering:pixelated;width:48px;height:60px"></i><div><b>${c.full}${u?'':' 🔒'}</b><span>${c.tag}${c.ph?' · '+c.cm+'cm · '+PHT[c.ph][0]:''}</span><div class="pp"><u>HIZ ${pip(st[0])}</u><u>GÜÇ ${pip(st[1])}</u><u>CAN ${pip(st[2])}</u></div><p><em>SIGNATURE · ${c.sp}</em><br>${c.spd}</p><p><em class="u">ULTIMATE · ${c.sp2||''}</em><br>${c.spd2||''}</p><p><em class="f">FINISHER · ${c.ult||''}</em><br>${c.ultd||''}</p>${u?'':'<p class="lt">Story Mode’da yenerek açılır</p>'}</div></div>`});document.getElementById('roster').innerHTML=h}
 rosterHTML();
 
 /* ---------- arka plan ---------- */
@@ -1527,7 +1530,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v0.85';
+const VER='v0.86';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
