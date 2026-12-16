@@ -476,7 +476,7 @@ function cpuLv(id){
  const index=CAMP().findIndex(c=>c.id===id);
  if(index===0)return 1;
  const target=rank>=5?20:1+Math.ceil(index/2);
- return Math.min(target,playerLevel+1);
+ return Math.min(target,playerLevel+2);
 }
 function proSave(){try{localStorage.setItem('dk-pro',JSON.stringify(PRO))}catch(e){}proPush()}
 let proPT=0;function proPush(){if(typeof rpc!=='function'||!ME)return;clearTimeout(proPT);proPT=setTimeout(()=>{const lv={};for(const k in PRO.xp){const l=LV(k);if(l>1)lv[k]=l}rpc('save_profile',{p_token:ME.token,p_data:proData()}).catch(()=>{})},1500)}
@@ -536,8 +536,19 @@ function giveCard(kind,id,level){
   return ['KARAKTER',name,duplicate?bonus():'LV '+LV(id)];
  }
  if(kind==='xp'){
-  PRO.xp[hero]=(PRO.xp[hero]||0)+level;
-  return ['DENEYİM','+'+level+' XP',G.f[0].c.name];
+  const start=G.f[0].lvl;
+  const gap=Math.max(0,level-start);
+  if(!gap||LV(hero)>=LVMAX)return ['DENEYİM','Ek ödül',bonus()];
+  let xp=0;
+  for(let l=start;l<level;l++)xp+=xpNeed(l);
+  const before=LV(hero);
+  PRO.xp[hero]=(PRO.xp[hero]||0)+xp;
+  const after=LV(hero);
+  if(AW){
+   AW.xp+=xp;
+   for(let l=before+1;l<=after;l++)AW.ups.push(l);
+  }
+  return ['DENEYİM','+'+xp+' XP','LV '+before+' → '+after];
  }
  if(kind==='costume'){
   const duplicate=hasAlt(id);
@@ -1937,7 +1948,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.08';
+const VER='v1.09';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
