@@ -168,30 +168,38 @@ html.paused .sys .resume{display:block}
 .ios .gearRows button,.gearLocked{display:block;text-align:left;width:100%;margin:0;padding:6px 10px;min-height:40px;background:#30221c;color:#f3e6cf;border-radius:5px}
 .gearLocked{color:#c9b49a}.gearRows small{display:block;color:#c9b49a;font-weight:400}.ios .gearRows [aria-pressed=true]{outline:1px solid #ffd23f;outline-offset:-1px}
 </style>
-<div class="ios" id="storyHub" hidden><div style="width:min(420px,90vw)">
- <b style="font-size:20px">STORY MODE</b>
- <button type="button" id="storyMain" style="margin-top:10px">Ana hikâyeye devam et</button>
- <h3 style="color:#ffd23f;margin:15px 0 4px">Yan Görevler</h3>
- <p style="margin:0 0 8px"><b>−5°C Sevkiyatı</b><br>Ankuva Merdivenler · Yağız ve Yiğit, üç kamyoncuya karşı.</p>
- <p id="shipmentStatus" style="font-size:13px;color:#c9b49a;margin:6px 0"></p>
- <label for="shipmentXp" id="shipmentXpLabel">XP kartı çıkarsa ödülü alacak karakter</label>
- <select id="shipmentXp" style="width:100%;min-height:36px;margin:4px 0 8px"></select>
- <button type="button" id="playShipment">Görevi başlat</button>
- <div style="border-top:1px solid #624237;margin-top:12px;padding-top:10px">
- <b>Bulaşıkhane Patladı</b><p style="margin:3px 0 7px">Mutfak · Bulaşık meteorlarından 36 saniye boyunca kaç.</p>
- <p id="kitchenStatus" style="font-size:13px;color:#c9b49a;margin:5px 0"></p>
- <label for="kitchenHero">Mutfak çalışanını seç</label>
- <select id="kitchenHero" style="width:100%;min-height:36px;margin:4px 0 8px"></select>
- <button type="button" id="playKitchen">Görevi başlat</button>
- </div>
- <div style="border-top:1px solid #624237;margin-top:12px;padding-top:10px">
- <b>Vardiya Alarmı</b><p style="margin:3px 0 7px">Federal Bar · Ozan ve Gökçe ile beş vardiya krizini atlat.</p>
- <p id="shiftStatus" style="font-size:13px;color:#c9b49a;margin:5px 0"></p>
- <label for="shiftXp" id="shiftXpLabel">XP kartı çıkarsa ödülü alacak karakter</label>
- <select id="shiftXp" style="width:100%;min-height:36px;margin:4px 0 8px"></select>
- <button type="button" id="playShift">Görevi başlat</button>
- </div><button type="button" class="sec" id="closeStoryHub">Geri dön</button>
+<div class="ios" id="storyHub" hidden role="dialog" aria-label="Story Mode"><div class="storyPanel">
+ <header class="storyHeading"><h2>STORY MODE</h2><button type="button" class="sec" id="closeStoryHub" aria-label="Ana menüye dön">← Geri</button></header>
+ <button type="button" id="storyMain" class="storyCampaign"><span><strong>Ana Hikâye</strong><small>Federal’in kapanışına dön</small></span><span aria-hidden="true">▶</span></button>
+ <h3>Yan Görevler</h3>
+ <div class="storyMissions" id="storyMissions"></div>
  </div></div>
+<style>
+#storyHub{padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#storyHub .storyPanel{width:min(900px,100%);max-width:none;box-sizing:border-box;padding:clamp(10px,2vw,18px);background:#1d120e}
+.storyHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.storyHeading h2,.storyPanel h3{margin:0;color:#ffd23f;font-size:17px}
+.storyPanel h3{margin:12px 0 7px;font-size:15px}
+#storyHub #closeStoryHub{width:auto;min-height:34px;padding:4px 12px;margin:0}
+#storyHub .storyCampaign{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:6px 12px;background:#dc542e;color:#1d120e}
+.storyCampaign small{display:block;font-size:12px}
+.storyMissions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#storyHub .storyMission{display:flex;flex-direction:column;overflow:hidden;padding:0;text-align:left;border:1px solid #775141;background:#2c1b16;color:#f5e4cd}
+#storyHub .storyMission:hover,#storyHub .storyMission:focus-visible{border-color:#ffd23f;background:#3a241b}
+.missionArt{display:block;width:100%;height:clamp(54px,17dvh,112px);object-fit:cover;image-rendering:pixelated}
+.missionInfo{display:block;padding:7px 9px;flex:1}
+.missionPlace,.missionStatus{display:block;color:#d7ac88;font-size:11px}
+.missionTitle{display:block;font-size:15px;color:#fff0d6;line-height:1.15;margin:2px 0 6px}
+.missionCrew{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.missionMember{display:inline-flex;align-items:center;gap:3px;padding-right:4px;background:#1c120f;border-radius:3px;font-size:10px}
+.missionMember img{width:16px;height:20px;object-fit:cover;image-rendering:pixelated}
+.missionStatus{color:#ffd23f}
+@media(max-width:600px) and (orientation:portrait){
+ .storyMissions{grid-template-columns:1fr}
+ #storyHub .storyMission{flex-direction:row}
+ .missionArt{width:32%;min-height:72px;height:auto;align-self:stretch;object-fit:cover}
+}
+</style>
 <div id="toast" hidden></div>
 <div class="ios" id="ios" hidden><div><b id="iosT">iPhone'da tam ekran</b>
 <p id="iosIn">Bu ekran başka bir uygulamanın içinde açık. Önce oyunu Safari'de aç:<br><span class="u">taskiranme.github.io/dukkan-kapismasi</span></p>
@@ -545,6 +553,7 @@ function lvMap(){const o={};for(const k in PRO.xp){const l=LV(k);if(l>1)o[k]=l}r
 let AW=null;
 function award(id,win,kind,rw,noXP=false){
  const l0=LV(id);let xp=win?60:25,pt=win?30:10;if(kind==='online'){xp=Math.round(xp*1.5);pt*=2}if(kind==='story'&&win){xp+=20;pt+=10}xp+=(rw||0)*10;if(noXP)xp=0;
+ if(xp>0&&UNL.has(id)&&PRO.missionXp?.[id]){xp+=PRO.missionXp[id];delete PRO.missionXp[id]}
  PRO.xp[id]=(PRO.xp[id]||0)+xp;PRO.pt+=pt;PRO.m++;if(win)PRO.w++;const l1=LV(id);const ups=[];for(let l=l0+1;l<=l1;l++){ups.push(l);if(l===8&&!PRO.own.includes('a_'+id))PRO.own.push('a_'+id)}
  AW={id,xp,pt,l:l1,ups,t:0};proSave();if(NET&&NET.live&&NET.role==='guest')sendName()}
 const SGS={s1:{n:'ILY FEDO',f:'ozel/fedo',p:400},s2:{n:'Öldüm Kına Yak',f:'ozel/kina',p:400},s3:{n:'Allah Kahretsin',f:'ozel/kahretsin',p:400}};let SGNOW='';
@@ -636,12 +645,19 @@ const SHIFT_REWARDS={
 };
 const SIDE_QUEST_REWARDS={shipment:SHIPMENT_REWARDS,kitchen:KITCHEN_REWARDS,shift:SHIFT_REWARDS};
 const SIDE_QUEST_NAMES={shipment:'−5°C SEVKİYATI',kitchen:'BULAŞIKHANE',shift:'VARDİYA ALARMI'};
-function grantQuestReward(kind,id,key){
+function grantQuestReward(kind,key){
  if(kind==='supply')PRO.pt+={shipment:350,kitchen:320,shift:400}[key];
  if(kind==='training'){
-  if(!UNL.has(id))return;
-  PRO.xp[id]=(PRO.xp[id]||0)+(key==='shift'?500:450);
-  if(LV(id)>=8&&!PRO.own.includes('a_'+id))PRO.own.push('a_'+id);
+  const crew=MISSION_CREWS[key],share=(key==='shift'?500:450)/crew.length;
+  for(const id of crew){
+   if(!UNL.has(id)){
+    const pending=PRO.missionXp||={};
+    pending[id]=(pending[id]||0)+share;
+    continue;
+   }
+   PRO.xp[id]=(PRO.xp[id]||0)+share;
+   if(LV(id)>=8&&!PRO.own.includes('a_'+id))PRO.own.push('a_'+id);
+  }
  }
  if(kind==='gloves'){
   const items=PRO.relics||=[],glove={shipment:'shipment_gloves',kitchen:'kitchen_gloves',shift:'shift_headset'}[key];if(!items.includes(glove))items.push(glove);
@@ -653,12 +669,12 @@ function questCard(i){
  const d=G.cards;
  if(!Number.isInteger(i)||i<0||i>=d.deck.length||d.opened.length>=2||d.opened.some(o=>o.i===i))return;
  const rewards=SIDE_QUEST_REWARDS[d.quest];
- const kind=d.deck[i],recipient=CH.find(c=>c.id===d.rewardHero);
- const lines=kind==='training'?['XP',recipient?.full||'Dövüşçü',rewards[kind][2]]:rewards[kind];
+ const kind=d.deck[i];
+ const lines=kind==='training'?['XP','Görev Ekibi',rewards[kind][2]]:rewards[kind];
  d.opened.push({i,lines,t:G.tk});
  const claim=d.quest+'Claimed';
  if(d.opened.length===2&&!PRO[claim]){
-  for(const pick of d.opened)grantQuestReward(d.deck[pick.i],d.rewardHero,d.quest);
+  for(const pick of d.opened)grantQuestReward(d.deck[pick.i],d.quest);
   PRO[claim]=true;
   proSave();
  }
@@ -2094,10 +2110,10 @@ function questNPC(name,key,coat,cap,fem=false){
   hat:fem?null:'cap',hatc:cap,eye:'#322522',shirt:coat,apron:coat,style:'jacket',inner:'#d6c6b4',
   pants:'#252732',shoe:'#16171a',speed:1.12,power:.95,by:1,bx:1,spk:'quest_keg',sp:'FIÇI FIRLATMA'};
 }
-function resetQuestMatch(key,stage,rewardHero){
+function resetQuestMatch(key,stage){
  netClose();G.tm=null;G.camp=false;G.practice=null;G.quickVersus=false;G.mode=1;G.stg=stage;bg=BGS[stage];
  G.ult=null;G.pause=false;G.stop=0;G.shake=0;G.unl='';G.res=null;AW=null;dn.clear();prs.clear();
- G.quest={key,rewardHero:UNL.has(rewardHero)?rewardHero:START[0],won:false};
+ G.quest={key,won:false};
 }
 function missionFighter(id){
  const i=CH.findIndex(c=>c.id===id),f=mk(i);
@@ -2106,9 +2122,9 @@ function missionFighter(id){
  f.acc=REL[f.relic]?.[4]||0;
  return f;
 }
-function startShipment(rewardHero){
- resetQuestMatch('shipment',2,rewardHero);
- Object.assign(G.quest,{wave:0,active:0,crew:[missionFighter('yagiz'),missionFighter('yigit')],health:[null,null]});
+function startShipment(){
+ resetQuestMatch('shipment',2);
+ Object.assign(G.quest,{wave:0,active:0,crew:MISSION_CREWS.shipment.map(missionFighter),health:[null,null]});
  startTalk([
   [-1,'Ankuva Merdivenler. Hava −5°C. Yeni kaldırım taşları zarar görmesin diye kamyon girişi yasaklandı.'],
   [-1,'Efes sevkiyatı merdiven başında kaldı. Yağız ile Yiğit, ağır kolileri ve fıçıları soğukta dükkâna taşımak zorunda.'],
@@ -2116,10 +2132,10 @@ function startShipment(rewardHero){
   [-1,'Üçünü de yen. Yağız ve Yiğit sırayla dövüşür, ikisinin de canı rauntlar arasında korunur.']
  ],()=>questWave());
 }
-function startShift(rewardHero){
- resetQuestMatch('shift',0,rewardHero);
+function startShift(){
+ resetQuestMatch('shift',0);
  audioInit();sfx('phone');
- Object.assign(G.quest,{wave:0,active:0,crew:[missionFighter('ozan'),missionFighter('garson')],health:[null,null]});
+ Object.assign(G.quest,{wave:0,active:0,crew:MISSION_CREWS.shift.map(missionFighter),health:[null,null]});
  startTalk([
   [-1,'Federal’de akşam servisi başlamak üzere. Ozan’ın telefonu çaldı. Aynı anda Gökçe’ninki de titredi.'],
   [-1,'Duru düştü. Ardından Irmak. Miray’dan ses kaydı geldi, sonra Salih aradı. En son Furkan vardiya grubuna yazdı.'],
@@ -2165,7 +2181,7 @@ function finishSideQuest(won){
  if(!won||PRO[q.key+'Claimed'])return;
  const deck=Object.keys(SIDE_QUEST_REWARDS[q.key]);
  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
- G.cards={quest:q.key,rewardHero:q.rewardHero,deck,opened:[],focus:2};
+ G.cards={quest:q.key,deck,opened:[],focus:2};
  G.scr='cards';
 }
 function drawShiftNotice(){
@@ -2183,23 +2199,29 @@ function drawQuestKeg(x,y,t){
  R(x-7,y-12,14,2,'#d4ded9');R(x-7,y-4,14,2,'#566a76');
  R(x-6+(t%6),y-10,4,4,'#c4d2cd');R(x-2,y-16,4,2,'#dbe3de');
 }
-function startKitchen(id){
- resetQuestMatch('kitchen',1,id);
- const hero=missionFighter(id),tolga=questNPC('TOLGA ABİ','kitchen_tolga','#694f47','#583340');
+function startKitchen(){
+ resetQuestMatch('kitchen',1);
+ const crew=MISSION_CREWS.kitchen.map(missionFighter),hero=crew[0],tolga=questNPC('TOLGA ABİ','kitchen_tolga','#694f47','#583340');
  const aybuke=questNPC('AYBÜKE','kitchen_aybuke','#795570',null,true);
- Object.assign(G.quest,{hero,tolga,aybuke,age:0,hazards:[],invuln:0});
+ Object.assign(G.quest,{hero,crew,tolga,aybuke,age:0,hazards:[],invuln:0});
  startTalk([
   [-1,'Mutfakta son bulaşıklar birikmiş. Tolga Abi ile Aybüke tartışırken makine sarsıldı ve bulaşıkhaneden tabaklar fırladı.'],
   [-1,'Tolga Abi sinirlendikçe raflar titriyor. Aybüke ağlamaya başlayınca ıslanan tabaklar çapraz savruluyor.'],
-  [-1,'Yere düşecekleri nokta önce işaretlenir. Koş, zıpla veya blok yap ve 36 saniye dayan.']
+  [-1,'Selma, Emre ve Hikmet sırayla mutfakta kalıyor. Canınız ortak. Koş, zıpla veya blok yap ve 36 saniye dayan.']
  ],()=>{
   const foe={c:tolga,max:100,wins:0,t:0,lvl:5,lvp:1,pk:{}};
   G.f=[hero,foe];G.round=1;startRound();hero.x=160;G.rs='fight';G.clock=2160;G.scr='fight';
  });
 }
 function stepKitchenQuest(){
- const q=G.quest,f=q.hero,o=G.f[1],input=hin(0,true);
- q.age++;G.clock=Math.max(0,2160-q.age);
+ const q=G.quest,o=G.f[1],input=hin(0,true);
+ q.age++;
+ if(q.age===720||q.age===1440){
+  const previous=q.hero,next=q.crew[q.age/720],ratio=previous.hp/previous.max;
+  Object.assign(next,{x:previous.x,y:0,vx:0,vy:0,face:1,hp:Math.ceil(ratio*next.max),lag:Math.ceil(ratio*next.max),en:30,st:'idle',stun:0,atk:null});
+  G.f[0]=q.hero=next;q.invuln=30;sfx('round');
+ }
+ const f=q.hero;G.clock=Math.max(0,2160-q.age);
  upd(f,o,{l:input.l,r:input.r,u:input.u,g:input.g});
  if(q.invuln>0)q.invuln--;
  const phase=Math.min(2,Math.floor(q.age/720)),interval=[52,27,22][phase];
@@ -2672,7 +2694,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.34';
+const VER='v1.35';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -2836,22 +2858,30 @@ function netClose(){cancelSearch();if(!NET)return;const n=NET;NET=null;try{n.con
 function netLost(){if(!NET)return;const was=NET.live;netClose();if(was){dn.clear();prs.clear();stopSong();G.mode=1;G.pause=false;G.scr='title';toast('Bağlantı koptu')}else netStatus('Bağlantı kurulamadı, tekrar dene.');netA.hidden=false}
 let netOT=0;const netGuard=()=>performance.now()-netOT<600;
 function openNet(){netOT=performance.now();netClose();meHTML(document.getElementById('nMe'));netA.hidden=false;netStatus('');netEl.hidden=false}
-const storyHub=document.getElementById('storyHub'),shipmentXp=document.getElementById('shipmentXp');
+const storyHub=document.getElementById('storyHub');
+const MISSION_CREWS={shipment:['yagiz','yigit'],kitchen:['selma','emre','asci'],shift:['ozan','garson']};
+const storyMissions=[
+ {key:'shipment',name:'−5°C Sevkiyatı',place:'Ankuva Merdivenler',stage:2,run:startShipment},
+ {key:'kitchen',name:'Bulaşıkhane Patladı',place:'Mutfak',stage:1,run:startKitchen},
+ {key:'shift',name:'Vardiya Alarmı',place:'Federal Bar',stage:0,run:startShift}
+];
+const missionArtCache=new Map();
+function missionTile(m){
+ if(!missionArtCache.has(m.key))missionArtCache.set(m.key,BGS[m.stage].toDataURL());
+ const crew=MISSION_CREWS[m.key].map(id=>{
+  const c=CH.find(c=>c.id===id);
+  return '<span class="missionMember"><img alt="" src="'+getP(c).toDataURL()+'">'+esc(c.full)+'</span>';
+ }).join('');
+ return '<button type="button" class="storyMission" data-mission="'+m.key+'"><img class="missionArt" alt="" src="'+missionArtCache.get(m.key)+'"><span class="missionInfo"><small class="missionPlace">'+m.place+'</small><strong class="missionTitle">'+m.name+'</strong><span class="missionCrew">'+crew+'</span><small class="missionStatus">'+(PRO[m.key+'Claimed']?'✓ Tamamlandı · Tekrar oyna':'İlk galibiyet · 2 ödül')+'</small></span></button>';
+}
 function openStoryHub(){
- const claimed=!!PRO.shipmentClaimed;
  G.quest=null;G.camp=false;G.mode=4;G.scr='title';
- shipmentXp.innerHTML=CH.filter(c=>UNL.has(c.id)).map(c=>'<option value="'+c.id+'">'+esc(c.full)+'</option>').join('');
- if(isU(G.cur[0]))shipmentXp.value=CH[G.cur[0]].id;
- shipmentXp.hidden=claimed;document.getElementById('shipmentXpLabel').hidden=claimed;
- document.getElementById('shipmentStatus').textContent=claimed?'Tamamlandı · Görevi tekrar oynayabilirsin.':'İlk galibiyet · 5 kapalı karttan 2 ödül seç.';
- document.getElementById('playShipment').textContent=claimed?'Görevi tekrar oyna':'Görevi başlat';
- const kitchenHero=document.getElementById('kitchenHero');
- kitchenHero.innerHTML=CH.filter(c=>['asci','selma','emre','heval','ilayda'].includes(c.id)).map(c=>'<option value="'+c.id+'">'+esc(c.full)+'</option>').join('');
- document.getElementById('kitchenStatus').textContent=PRO.kitchenClaimed?'Tamamlandı · Tekrar oynayabilirsin.':'İlk galibiyet · 5 kapalı karttan 2 ödül seç.';
- const shiftXp=document.getElementById('shiftXp'),shiftClaimed=!!PRO.shiftClaimed;
- shiftXp.innerHTML=shipmentXp.innerHTML;shiftXp.value=shipmentXp.value;shiftXp.hidden=shiftClaimed;
- document.getElementById('shiftXpLabel').hidden=shiftClaimed;
- document.getElementById('shiftStatus').textContent=shiftClaimed?'Tamamlandı · Tekrar oynayabilirsin.':'İlk galibiyet · 5 kapalı karttan 2 ödül seç.';
+ const grid=document.getElementById('storyMissions');
+ grid.innerHTML=storyMissions.map(missionTile).join('');
+ grid.querySelectorAll('[data-mission]').forEach(button=>button.onclick=()=>{
+  storyHub.hidden=true;audioInit();
+  storyMissions.find(m=>m.key===button.dataset.mission).run();
+ });
  storyHub.hidden=false;
 }
 document.getElementById('closeStoryHub').onclick=()=>{storyHub.hidden=true};
@@ -2860,9 +2890,6 @@ document.getElementById('storyMain').onclick=()=>{
  G.quest=null;G.camp=true;G.stIntro=0;G.stBoss=0;G.stDone=0;G.mode=1;
  goSelect();G.cur[1]=campNext();if(!isU(G.cur[0]))G.cur[0]=0;
 };
-document.getElementById('playShipment').onclick=()=>{storyHub.hidden=true;startShipment(shipmentXp.value)};
-document.getElementById('playShift').onclick=()=>{storyHub.hidden=true;startShift(document.getElementById('shiftXp').value)};
-document.getElementById('playKitchen').onclick=()=>{storyHub.hidden=true;startKitchen(document.getElementById('kitchenHero').value)};
 function titleGo(){G.quest=null;quickSelect=false;G.quickVersus=false;G.practice=null;G.camp=false;if(G.mode===5){openRank();return}if(G.mode===6){openProf();return}if(G.mode===4){openStoryHub();return}if(G.mode===3){if(NET&&NET.live&&NET.role==='host'){G.mode=2;goSelect()}else openNet()}else{if(NET)netClose();goSelect()}}
 document.getElementById('nX').addEventListener('click',()=>{if(netGuard())return;cancelSearch();netEl.hidden=true;if(NET&&!NET.live)netClose()});
 document.getElementById('nHost').addEventListener('click',()=>{if(netGuard())return;audioInit();netA.hidden=true;netStatus('Oda açılıyor...');loadPeer(()=>netHost(0))});
