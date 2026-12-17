@@ -3544,7 +3544,7 @@ function startInspectionQuest(){
   [-1,'Federal Salon dolu. Denetim başladı. İçeride sigara yakılmasına izin verme.'],
   [0,'Çakmak ışığını görürsem hemen o masaya gideceğim.'],
   [-1,'Sarı işaret çakmak demek. Kırmızıya dönerse duman çıkmak üzere. Joystick veya yön tuşlarıyla masaya git. YUMRUK, TEKME ya da SIGNATURE ile müdahale et.'],
-  [-1,'Telefonda uyarı veren masaya dokunmak da yeterli. Son saniyelerde birden fazla masaya yetişmen gerekecek. Üç ihlalde denetimi kaybedersin.']
+  [-1,'Müşteriler sırayla deneyecek. YUMRUK tokat, TEKME yumruk, SIGNATURE sandalye hamlesi yapar. Telefonda çakmaklı masaya dokunmak da yeterli. Üç ihlalde görev biter.']
  ],()=>{
   G.f=[hero,guest];G.round=1;startRound();
   G.rs='fight';G.scr='fight';G.clock=INSPECTION_DURATION;
@@ -3560,34 +3560,33 @@ function routeInspection(q,index,action=null){
 }
 function touchInspectionTable(q,index){
  const active=q.tables[index].deadline>0;
- routeInspection(q,index,active?(q.tables[index].warning>q.time?'swat':'escort'):null);
+ routeInspection(q,index,active?['swat','punch','chair'][q.stopped%3]:null);
 }
 function interveneInspection(q,action){
  if(q.cooldown||q.travel)return;
  const t=q.tables[q.table];
  if(!t.deadline){q.cooldown=12;return}
- const late=q.time>=t.warning;
- t.warning=0;t.deadline=0;t.flash=30;
- t.action=late?action==='chair'?'chair':'escort':'swat';
- t.departure=late?38:0;
+ t.warning=0;t.deadline=0;t.flash=44;t.action=action;t.departure=52;
+ q.hitPose=24;
  q.stopped++;
- q.cooldown=late?20:9;
- q.message=t.action==='swat'?'Çakmak söndü':t.action==='chair'?'PAT! Dışarı!':'Müşteri dışarı alındı';
- q.messageUntil=q.time+47;
- sfx(late?'hit':'sel');
+ q.cooldown=24;
+ const jokes={swat:['ŞAP! Çakmak da söndü.', 'ŞAP! Abi ben onu tutuyordum.'],
+  punch:['POF! Abi ben sadece çakmak istemiştim.', 'BAM! Hesabı dışarıya alalım.'],
+  chair:['GÜM! Sandalye de dışarı çıktı.', 'GÜM! Otur demiştik, havalan demedik.']};
+ q.message=jokes[action][q.stopped%2];q.messageUntil=q.time+65;
+ sfx('hit');
 }
 function scheduleInspection(q,random=Math.random){
+ if(q.tables.some(t=>t.deadline||t.departure))return;
  const hard=q.time>=INSPECTION_DURATION*.6;
- const available=q.tables.map((t,i)=>t.deadline||t.departure?-1:i).filter(i=>i>=0);
- const count=hard&&q.events%3===2?2:1;
- for(let n=0;n<count&&available.length;n++){
-  const index=available.splice(Math.floor(random()*available.length),1)[0],t=q.tables[index];
-  t.warning=q.time+(hard?56:88)+n*11;
-  t.deadline=t.warning+(hard?33:43);
-  t.flash=0;
- }
+ const choices=q.tables.map((_,i)=>i).filter(i=>i!==q.lastTable);
+ const index=choices[Math.floor(random()*choices.length)],t=q.tables[index];
+ t.warning=q.time+(hard?64:94);
+ t.deadline=t.warning+(hard?35:43);
+ t.flash=0;
+ q.lastTable=index;
  q.events++;
- q.next=q.time+(hard?68:103);
+ q.next=q.time+(hard?84:114);
 }
 function stepInspectionQuest(){
  const q=G.quest,i=hin(0,true);
@@ -3602,7 +3601,8 @@ function stepInspectionQuest(){
  q.direction=direction;
  if(q.travel&&!--q.travel)q.table=q.destination;
  if(q.cooldown)q.cooldown--;
- const action=i.s?'chair':i.k?'escort':i.p?'swat':null;
+ if(q.hitPose)q.hitPose--;
+ const action=i.s?'chair':i.k?'punch':i.p?'swat':null;
  if(action){if(q.travel)q.queued=action;else interveneInspection(q,action)}
  if(!q.travel&&!q.cooldown&&q.queued){interveneInspection(q,q.queued);q.queued=null}
  for(const t of q.tables){
@@ -3639,8 +3639,10 @@ function drawInspectionTable(q,t,index){
   R(x+7,y-16,6,1,'#efe4ce');R(x+13,y-16,2,1,lit?'#ff5542':'#ffe584');
  }
  if(t.departure){
-  const offset=(38-t.departure)*2.6;
-  umumiDancer(Math.min(323,x+offset),y-19,(index*2+1)%6,true,near);
+  const motion=1-t.departure/52;
+  const dx=x+(x<160?-1:1)*motion*111,dy=y-24-Math.sin(motion*Math.PI)*26;
+  ctx.save();ctx.translate(dx,dy);ctx.rotate(Math.sin(motion*Math.PI)*(t.action==='swat'?.36:.85));
+  umumiDancer(0,0,(index*2+1)%6,true,near);ctx.restore();
  }
  if(t.flash){
   if(t.action==='smoke'){
@@ -3648,10 +3650,16 @@ function drawInspectionTable(q,t,index){
    for(let k=0;k<3;k++)R(x-5+k*5,y-17-up-k*4,3,3,'#bcbab1aa');
   }else{
    if(t.action==='chair'){
-    const lift=(30-t.flash)*.35;
-    R(x+7,y-20-lift,5,10,'#8f573d');R(x+7,y-12-lift,12,3,'#ce9860');
+    const arc=(44-t.flash)/44;
+    ctx.save();ctx.translate(x+9+arc*30,y-18-Math.sin(Math.PI*arc)*21);ctx.rotate(arc*5);
+    R(-5,-8,3,13,'#8f573d');R(-5,0,11,3,'#ce9860');R(3,2,2,6,'#8f573d');ctx.restore();
    }
-   if(t.flash>13)T(t.action==='chair'?'PAT!':t.action==='escort'?'DIŞARI!':'ÇIT!',x,y-24,7,'#fff1a0');
+   if(t.flash>21){
+    const call=t.action==='chair'?'GÜM!':t.action==='punch'?'BAM!':'ŞAP!';
+    R(x-15,y-30,30,14,'#4e261a');R(x-11,y-33,22,2,'#ffbd67');
+    T(call,x,y-23,8,'#fff1a0');
+    R(x-20,y-20,3,2,'#ffbd67');R(x+17,y-29,3,2,'#ffbd67');
+   }
   }
  }
 }
@@ -3663,12 +3671,16 @@ function drawInspectionQuest(){
  const progress=q.travel?1-q.travel/q.travelTotal:1;
  const px=fromX+20+(toX-fromX)*progress,py=fromY+23+(toY-fromY)*progress;
  q.hero.face=toX>=fromX?1:-1;
- drawFb(q.hero,px,py,q.travel?'walk':'idle',G.tk,.52);
+ const striking=q.hitPose>10;
+ const actor=striking?{...q.hero,atk:{d:AD.p,t:AD.p.su+1}}:q.hero;
+ drawFb(actor,px,py,striking?'atk':q.travel?'walk':'idle',G.tk,.52);
  T('SEN',px,py+3,5,'#b0f1e3');
  R(4,3,W-8,18,'#251716f2');
  T('SİGARA DENETİMİ',160,12,7.5,'#ffe395');
  T('İHLAL '+q.hits+'/'+INSPECTION_LIMIT,11,12,6,q.hits?'#ff9f91':'#ffded0','left');
  T(Math.ceil(G.clock/60)+' sn',310,12,6,'#ffdec0','right');
+ R(111,22,98,13,'#eee4d1');frame(111,22,98,13,'#a22e27',1);
+ T('SİGARA İÇİLMEZ',160,28.5,7,'#8d251f');
  if(q.messageUntil>q.time)questFooter(q.message);
  else questFooter('Masaya dokun veya yön tuşlarıyla git · Müdahale: saldırı tuşu');
  if(G.pause){R(0,0,W,H,'#130c0bcf');big('DURAKLATILDI');T('P: devam · Q: ana menü',W/2,102,8,'#f3e6cf')}
@@ -4118,7 +4130,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.67';
+const VER='v1.68';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
