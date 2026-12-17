@@ -2309,7 +2309,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.28';
+const VER='v1.29';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -2317,10 +2317,7 @@ function drawTitle(){
  T('KAPIŞMASI',W/2+1.5,65.5,30,'#3a0f08','center',null);T('KAPIŞMASI',W/2,64,30,'#ff5a36','center','#000');
  [['STORY MODE',4],['VS CPU',1],['ONLİNE VS',3],['KULLANICILAR',5],['PROFİL & MARKET',6]].forEach(([s,m],k)=>{const y=94+k*13,on=G.mode===m;
   if(on)R(W/2-68,y-6,136,12,'#ff5a36');T(s,W/2,y,8,on?'#1a0f0c':'#f3e6cf','center',on?null:'#000')});
- if(Date.now()<=Date.parse(GDL)){
-  R(36,156,248,11,'#25150e');
-  T('Google doğrulaması için son tarih · '+gDate()+' (TSİ)',W/2,161.5,6.2,'#ffd23f');
- }
+
  if(G.tk%60<40)T('ENTER veya dokun',W/2,172,7,'#f3e6cf');
  T(VER,W-4,173,7,'#c9b49a','right');
 }
@@ -2724,7 +2721,7 @@ document.getElementById('rX').addEventListener('click',()=>{if(performance.now()
 const FRM={f0:{n:'Ahşap',p:0,c:'border:4px solid #8a5a2a'},f1:{n:'Bronz',p:100,c:'border:4px solid #c07a3a;box-shadow:0 0 0 2px #5a2a0a'},f2:{n:'Gümüş',p:250,c:'border:4px solid #d8dce4;box-shadow:0 0 0 2px #5a5e68'},f3:{n:'Altın',p:500,c:'border:4px solid #ffd23f;box-shadow:0 0 10px #ffd23f'},
  f4:{n:'Neon',p:400,c:'border:4px solid #ff3ad0;box-shadow:0 0 12px #ff3ad0,inset 0 0 8px #3af0ff'},f5:{n:'Ateş',p:600,c:'border:4px solid #ff5a36;box-shadow:0 0 14px #ff8a1a'},f6:{n:'Buz',p:600,c:'border:4px solid #8ae8ff;box-shadow:0 0 14px #4fd1ff'},
  f7:{n:'Federal',p:800,c:'border:4px double #5fd38a;box-shadow:0 0 0 3px #1a3a2a,0 0 12px #5fd38a'},f8:{n:'Elmas',p:1500,c:'border:4px solid #e8f6ff;box-shadow:0 0 16px #a8e8ff,0 0 4px #ffffff'}};
-const TIT={t0:{n:'Yeni Başlayan',p:0},t1:{n:'Kapanış Ustası',p:200},t2:{n:'Bar Canavarı',p:300},t3:{n:'Tepsi Ninjası',p:300},t4:{n:'Rush Hour Kralı',p:400},t5:{n:'Müdürün Gözdesi',p:500},t6:{n:'Shift Efsanesi',p:800},t7:{n:'Federal Efsanesi',p:1500}};
+const TIT={t0:{n:'Yeni Başlayan',p:0},t1:{n:'Kapanış Ustası',p:200},t2:{n:'Bar Canavarı',p:300},t3:{n:'Tepsi Ninjası',p:300},t4:{n:'Rush Hour Kralı',p:400},t5:{n:'Vardiya Kurdu',p:500},t6:{n:'Shift Efsanesi',p:800},t7:{n:'Federal Efsanesi',p:1500},t8:{n:'Son Siparişin Efendisi',p:600},t9:{n:'Tezgâhın Hayaleti',p:700},t10:{n:'Gece Nöbetçisi',p:350}};
 const avP=id=>{const c=CH.find(q=>q.id===id);return c&&c.boss?400:150};
 const avImg=id=>{const c=CH.find(q=>q.id===id);return c?getP(c).toDataURL():''};
 const accLv=x=>1+Math.floor((x||0)/300);
