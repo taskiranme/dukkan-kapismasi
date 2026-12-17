@@ -2065,15 +2065,18 @@ function storyLines(a,b,vs){const A=CH[a],B=CH[b],L=[];
 function startTalk(L,done){G.tl=L;G.ti=0;G.tt=0;G.tdone=done;G.scr='talk'}
 function goMatch(){if(G.practice){startMatch();return}if(G.camp&&G.mode===1)startTalk(storyLines(G.cur[0],G.cur[1]),startMatch);else if(G.mode===1&&!(NET&&NET.live))startTalk(storyLines(G.cur[0],G.cur[1],1),startMatch);else startMatch()}
 function endLines(){const A=CH[G.cur[0]];return[[-1,'Son rakip de yere düştü. Federal\'de mezar sessizliği. Kelimenin tam anlamıyla.'],[-1,'Sabah olduğunda "Ayın Çalışanı" panosunda yeni bir fotoğraf vardı: '+A.full+'. Siyah kurdeleli değildi. Bu bir başarıydı.'],[0,(DL[A.id]||['',''])[1]],[-1,'Ödül: yarın yine shift var. Hem de açılış.'],[-1,'STORY MODE TAMAMLANDI · Tüm rakipleri yendin. Tebrikler, hayatta kaldın.']]}
-function talkStep(){const l=G.tl[G.ti];if(!l){G.tdone();return}const n=l[1].length;if(G.tt<n)G.tt+=1.2;
+function talkStep(){const l=G.tl[G.ti];if(!l){G.tdone();return}const n=l[1].length,wasTyping=G.tt<n;if(wasTyping)G.tt+=1.2;
  if(prs.has('Backspace')){G.tdone();return}
- if(any(OK)){if(G.tt<n)G.tt=n;else{G.ti++;G.tt=0;sfx('sel');if(G.ti>=G.tl.length)G.tdone()}}}
+ if(any(OK)){if(G.tt<n)G.tt=n;else if(!wasTyping){G.ti++;G.tt=0;sfx('sel');if(G.ti>=G.tl.length)G.tdone();return}}
+ if(wasTyping&&G.tt>=n&&G.quest?.key==='kitchen'&&l[0]===0)playTolgaLaugh();
+}
 function drawTalk(){X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.72)');const l=G.tl[G.ti];if(!l)return;
- const who=l[0];[0,1].forEach(p=>{const c=CH[G.cur[p]];const P=getP(c,who===p?'n':'n');const w=64,h=80,x=p?W-w-14:14,y=20;
+ const who=l[0],cast=G.quest?.key==='kitchen'?[G.quest.tolga,G.quest.aybuke]:G.cur.map(i=>CH[i]);
+ [0,1].forEach(p=>{const c=cast[p];const P=getP(c,who===p?'n':'n');const w=64,h=80,x=p?W-w-14:14,y=20;
   R(x,y,w,h,c.bgc||'#2a1a14');ctx.save();if(p){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(P,0,0,w,h)}else ctx.drawImage(P,x,y,w,h);ctx.restore();if(who!==p)R(x,y,w,h,'rgba(10,5,4,.6)');frame(x,y,w,h,who===p?'#ffd23f':'#3a241c',who===p?2:1);T(c.full.toLocaleUpperCase('tr'),x+w/2,y+h+7,7,who===p?'#ffd23f':'#8a7a6a')});
- T(G.camp?'STORY MODE':'VS',W/2,12,9,'#ffd23f');
+ T(G.quest?SIDE_QUEST_NAMES[G.quest.key]:G.camp?'STORY MODE':'VS',W/2,12,9,'#ffd23f');
  const bx=10,by=116,bw=W-20,bh=50;R(bx,by,bw,bh,'rgba(10,5,4,.92)');frame(bx,by,bw,bh,who<0?'#5fd38a':'#ff5a36',1);
- const nm=who<0?NARR:CH[G.cur[who]].full.toLocaleUpperCase('tr');T(nm,bx+6,by+7,7,who<0?'#5fd38a':'#ffd23f','left');
+ const nm=who<0?NARR:cast[who].full.toLocaleUpperCase('tr');T(nm,bx+6,by+7,7,who<0?'#5fd38a':'#ffd23f','left');
  const s=l[1].slice(0,Math.floor(G.tt));ctx.font=`700 7px ${FONT}`;const L=[];let ln='';for(const w of s.split(' ')){const t=ln?ln+' '+w:w;if(ctx.measureText(t).width>bw-14&&ln){L.push(ln);ln=w}else ln=t}if(ln)L.push(ln);
  L.slice(0,4).forEach((t,i)=>T(t,bx+7,by+18+i*9,7,who<0?'#d8f0dc':'#f3e6cf','left',null));
  if(G.tt>=l[1].length&&G.tk%40<26)T('▼',bx+bw-8,by+bh-7,7,'#ffd23f');
@@ -2225,6 +2228,28 @@ function drawQuestKeg(x,y,t){
  R(x-7,y-12,14,2,'#d4ded9');R(x-7,y-4,14,2,'#566a76');
  R(x-6+(t%6),y-10,4,4,'#c4d2cd');R(x-2,y-16,4,2,'#dbe3de');
 }
+const TOLGA_LAUGH='HAHAHAHAHA!';
+const tolgaLine=sentence=>sentence+' '+TOLGA_LAUGH;
+const TOLGA_KITCHEN_LINES={
+ 120:'Gül BACIM, hayırlı vardiyalar, hayırlı işler, hayırlı bulaşıklar dilerim!',
+ 770:'Gül BACIM, raflar devrildi diye huzurumuz, neşemiz ve kardeşliğimiz bozulmasın!',
+ 1500:'Gül BACIM, tabaklar ıslandı ama bereketimiz, muhabbetimiz ve temiz çatalımız eksik olmasın!'
+};
+function playTolgaLaugh(){
+ if(!AC||muted)return;
+ const now=AC.currentTime;
+ for(const [i,note] of [250,315,275,345,235].entries()){
+  const t=now+i*.125,voice=AC.createOscillator(),volume=AC.createGain();
+  voice.type='triangle';
+  voice.frequency.setValueAtTime(note,t);
+  voice.frequency.exponentialRampToValueAtTime(note*.63,t+.11);
+  volume.gain.setValueAtTime(.001,t);
+  volume.gain.exponentialRampToValueAtTime(.08,t+.025);
+  volume.gain.exponentialRampToValueAtTime(.001,t+.12);
+  voice.connect(volume).connect(AC.destination);
+  voice.start(t);voice.stop(t+.125);
+ }
+}
 function startKitchen(){
  resetQuestMatch('kitchen',1);
  const crew=MISSION_CREWS.kitchen.map(missionFighter),hero=crew[0],tolga=questNPC('TOLGA ABİ','kitchen_tolga','#694f47','#583340');
@@ -2232,6 +2257,10 @@ function startKitchen(){
  Object.assign(G.quest,{hero,crew,tolga,aybuke,age:0,hazards:[],invuln:0});
  startTalk([
   [-1,'Mutfakta son bulaşıklar birikmiş. Tolga Abi ile Aybüke tartışırken makine sarsıldı ve bulaşıkhaneden tabaklar fırladı.'],
+  [0,tolgaLine('Gül BACIM, bu mübarek kapanış saatinin başta sen olmak üzere sevdiklerine, tezgâhımıza ve bütün bulaşıkhanemize huzur, sağlık ve bereket getirmesini en kalbî dileklerimle temenni ederim!')],
+  [1,'Tolga Abi, makine taşıyor. Bir kapatabilir miyiz?'],
+  [0,tolgaLine('Kırılan her tabağın yerine gönüllerimizde yepyeni bir tabak açılmasını, kardeşliğimizin de durulama suyundan daha berrak olmasını dilerim!')],
+  [0,tolgaLine('Gül BACIM, yalnız o üçüncü rafı kim ters yerleştirdiyse bayramdan sonra onunla uzun uzun konuşacağız!')],
   [-1,'Tolga Abi sinirlendikçe raflar titriyor. Aybüke ağlamaya başlayınca ıslanan tabaklar çapraz savruluyor.'],
   [-1,'Selma, Emre ve Hikmet sırayla mutfakta kalıyor. Canınız ortak. Koş, zıpla veya blok yap ve 36 saniye dayan.']
  ],()=>{
@@ -2242,6 +2271,7 @@ function startKitchen(){
 function stepKitchenQuest(){
  const q=G.quest,o=G.f[1],input=hin(0,true);
  q.age++;
+ if(TOLGA_KITCHEN_LINES[q.age]){q.tolgaSays={text:tolgaLine(TOLGA_KITCHEN_LINES[q.age]),until:q.age+245};playTolgaLaugh()}
  if(q.age===720||q.age===1440){
   const previous=q.hero,next=q.crew[q.age/720],ratio=previous.hp/previous.max;
   Object.assign(next,{x:previous.x,y:0,vx:0,vy:0,face:1,hp:Math.ceil(ratio*next.max),lag:Math.ceil(ratio*next.max),en:30,st:'idle',stun:0,atk:null});
@@ -2273,7 +2303,8 @@ function drawKitchenQuest(){
  const q=G.quest,f=q.hero,phase=Math.min(2,Math.floor(q.age/720));
  X.drawImage(bg,0,0,W,H);
  R(0,0,W,H,'#13101944');
- drawF({c:q.tolga,face:1},39,128,phase===1?'win':'idle',G.tk,.78);
+ const laughing=q.tolgaSays&&q.age<q.tolgaSays.until;
+ drawF({c:q.tolga,face:1},39,128,laughing||phase===1?'win':'idle',G.tk,.78);
  drawF({c:q.aybuke,face:-1},281,128,phase===2?'hit':'idle',G.tk,.78);
  if(phase===2)for(let i=0;i<4;i++)R(272+i*2,92+(G.tk+i*3)%17,1,3,'#a0eaff');
  for(const p of q.hazards){
@@ -2288,6 +2319,13 @@ function drawKitchenQuest(){
  R(4,4,W-8,24,'#211713ed');R(11,10,94,5,'#472428');R(11,10,94*f.hp/f.max,5,'#ffd23f');
  T(f.c.name,11,21,6,'#f3e6cf','left');T(Math.ceil(G.clock/60)+' sn',160,15,9,'#ffd23f');
  T(['BULAŞIK YAĞMURU','TOLGA ABİ ÖFKELENDİ','AYBÜKE’NİN GÖZYAŞLARI'][phase],311,17,6,'#f3e6cf','right');
+ if(laughing){
+  R(13,30,294,17,'#1e1413ed');
+  ctx.font='700 6.3px '+FONT;
+  const line='TOLGA ABİ · '+q.tolgaSays.text;
+  const size=Math.min(6.3,6.3*285/Math.max(1,ctx.measureText(line).width));
+  T(line,160,38.5,size,'#ffd69a','center',null);
+ }
  if(G.pause){R(0,0,W,H,'#130c0bcf');big('DURAKLATILDI');T('P: devam · Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
 function startRound(){
@@ -2720,7 +2758,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.36';
+const VER='v1.37';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
