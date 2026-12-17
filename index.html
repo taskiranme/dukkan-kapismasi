@@ -1350,9 +1350,9 @@ let AC=null,muted=false;
 const SIL='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';let SE=null,seOk=false,sBuf={},sSrc=null;
 let KA=null;function audioInit(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}if(!KA&&!muted){try{KA=new Audio(SIL);KA.loop=true;KA.volume=.01;KA.setAttribute('playsinline','');const q=KA.play();if(q&&q.catch)q.catch(()=>{KA=null})}catch(e){KA=null}}if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC){try{if(AC.state!=='running')AC.resume().catch(()=>{});if(!audioInit.u){audioInit.u=1;const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}}catch(e){}}if(!seOk&&!song){try{if(!SE){SE=new Audio();SE.setAttribute('playsinline','');SE.preload='auto'}SE.src=SIL;const p=SE.play();if(p&&p.then)p.then(()=>{seOk=true;if(!song)SE.pause()}).catch(()=>{})}catch(e){}}}
 ['touchend','click','pointerup'].forEach(t=>addEventListener(t,audioInit,{capture:true,passive:true}));
-const SF={phone:[880,1240,'triangle',.23],hit:[190,55,'square',.13],block:[520,380,'triangle',.07],jump:[300,620,'square',.08],sp:[220,880,'sawtooth',.2],ko:[420,40,'sawtooth',.7],sel:[660,990,'square',.06],whiff:[900,300,'triangle',.05],round:[440,660,'square',.15]};
+const SF={whisper:[180,120,'sine',.16,.016],phone:[880,1240,'triangle',.23],hit:[190,55,'square',.13],block:[520,380,'triangle',.07],jump:[300,620,'square',.08],sp:[220,880,'sawtooth',.2],ko:[420,40,'sawtooth',.7],sel:[660,990,'square',.06],whiff:[900,300,'triangle',.05],round:[440,660,'square',.15]};
 let NET=null;
-function sfx(k){if(NET&&NET.live&&NET.role==='host')(G.snd||(G.snd=[])).push(k);if(!AC||muted)return;if(k==='yigit_laugh'){playTolgaLaugh(1.18);return}try{const m=SF[k],t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=m[2];o.frequency.setValueAtTime(m[0],t);o.frequency.exponentialRampToValueAtTime(m[1],t+m[3]);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+m[3]);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+m[3]+.02)}catch(e){}}
+function sfx(k){if(NET&&NET.live&&NET.role==='host')(G.snd||(G.snd=[])).push(k);if(!AC||muted)return;if(k==='yigit_laugh'){playTolgaLaugh(1.18);return}try{const m=SF[k],t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=m[2];o.frequency.setValueAtTime(m[0],t);o.frequency.exponentialRampToValueAtTime(m[1],t+m[3]);g.gain.setValueAtTime(m[4]??.12,t);g.gain.exponentialRampToValueAtTime(.001,t+m[3]);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+m[3]+.02)}catch(e){}}
 const muBtn=document.getElementById('mu');
 const LS={yildiz:1,emre:1,furkan:1,argun:1,asci:1,barista:1,barmen:1,burak:1,deniz:1,duru:1,elis:1,eren:1,eylul:1,firat:1,garson:1,gulin:1,heval:1,ilayda:1,irmak:1,kadir:1,kenan:1,mert:1,miray:1,nazli:1,ozan:1,ozlem:1,rifat:1,selma:1,sina:1,tugser:1,yagiz:1,yigit:1,yunus:1,'ozel/fedo':1,'ozel/kina':1,'ozel/kahretsin':1};let song=null;
 function stopSong(){if(song){try{song.pause()}catch(e){}song=null}if(sSrc){try{sSrc.stop()}catch(e){}sSrc=null}playSong.k=(playSong.k||0)+1}
@@ -2091,17 +2091,20 @@ function endLines(){const A=CH[G.cur[0]];return[[-1,'Son rakip de yere düştü.
 function talkStep(){const l=G.tl[G.ti];if(!l){G.tdone();return}const n=l[1].length,wasTyping=G.tt<n;if(wasTyping)G.tt+=1.2;
  if(prs.has('Backspace')){G.tdone();return}
  if(any(OK)){if(G.tt<n)G.tt=n;else if(!wasTyping){G.ti++;G.tt=0;sfx('sel');if(G.ti>=G.tl.length)G.tdone();return}}
- if(wasTyping&&G.tt>=n&&G.quest?.key==='kitchen'&&l[0]===0)playTolgaLaugh();
+ if(wasTyping&&G.tt>=n&&G.quest?.key==='kitchen'){
+  if(l[0]===0)playTolgaLaugh();
+  else if(l[2]==='whisper')sfx('whisper');
+ }
 }
 function drawTalk(){X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.72)');const l=G.tl[G.ti];if(!l)return;
- const who=l[0],cast=G.quest?.cast||(G.quest?.key==='kitchen'?[G.quest.tolga,G.quest.aybuke]:G.cur.map(i=>CH[i]));
+ const who=l[0],whisper=l[2]==='whisper',cast=G.quest?.cast||(G.quest?.key==='kitchen'?[G.quest.tolga,G.quest.aybuke]:G.cur.map(i=>CH[i]));
  [0,1].forEach(p=>{const c=cast[p];const P=getP(c,who===p?'n':'n');const w=64,h=80,x=p?W-w-14:14,y=20;
   R(x,y,w,h,c.bgc||'#2a1a14');ctx.save();if(p){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(P,0,0,w,h)}else ctx.drawImage(P,x,y,w,h);ctx.restore();if(who!==p)R(x,y,w,h,'rgba(10,5,4,.6)');frame(x,y,w,h,who===p?'#ffd23f':'#3a241c',who===p?2:1);T(c.full.toLocaleUpperCase('tr'),x+w/2,y+h+7,7,who===p?'#ffd23f':'#8a7a6a')});
  T(G.quest?SIDE_QUEST_NAMES[G.quest.key]:G.camp?'STORY MODE':'VS',W/2,12,9,'#ffd23f');
  const bx=10,by=116,bw=W-20,bh=50;R(bx,by,bw,bh,'rgba(10,5,4,.92)');frame(bx,by,bw,bh,who<0?'#5fd38a':'#ff5a36',1);
- const nm=who<0?NARR:cast[who].full.toLocaleUpperCase('tr');T(nm,bx+6,by+7,7,who<0?'#5fd38a':'#ffd23f','left');
+ const nm=who<0?NARR:cast[who].full.toLocaleUpperCase('tr');T(nm+(whisper?' · FISILTI':''),bx+6,by+7,7,who<0?'#5fd38a':'#ffd23f','left');
  const s=l[1].slice(0,Math.floor(G.tt));ctx.font=`700 7px ${FONT}`;const L=[];let ln='';for(const w of s.split(' ')){const t=ln?ln+' '+w:w;if(ctx.measureText(t).width>bw-14&&ln){L.push(ln);ln=w}else ln=t}if(ln)L.push(ln);
- L.slice(0,4).forEach((t,i)=>T(t,bx+7,by+18+i*9,7,who<0?'#d8f0dc':'#f3e6cf','left',null));
+ L.slice(0,4).forEach((t,i)=>T(t,bx+7,by+18+i*9,whisper?6:7,whisper?'#cabac1':who<0?'#d8f0dc':'#f3e6cf','left',null));
  if(G.tt>=l[1].length&&G.tk%40<26)T('▼',bx+bw-8,by+bh-7,7,'#ffd23f');
  T('ENTER / dokun: devam  ·  ⌫: geri',W/2,174,6,'#c9b49a')}
 function startMatch(){stopSong();bg=BGS[G.stg||0];G.f=[mk(G.cur[0],G.cos[0]),mk(G.cur[1],G.cos[1])];G.res=null;G.tagIn=[0,0];G.tagcd=[0,0];if(G.tm){const T=G.tm,A=T.teams[T.cur[0]],B=T.teams[T.cur[1]],cl=tmCtrl();if(T.kind==='tag'&&T.pick){const P=T.pick;G.res=[G.f[0],G.f[1]];G.f=[mk(P[0][0],P[0][1]),mk(P[1][0],P[1][1])];G.f[0].slot=A[0];G.f[1].slot=B[0];G.res[0].slot=A[1%A.length];G.res[1].slot=B[1%B.length]}else{G.f[0].slot=cl[0];G.f[1].slot=cl[1]}}applyLv();G.round=1;startRound();G.scr='fight';G.pause=false}
@@ -2276,14 +2279,19 @@ function playTolgaLaugh(pitch=1){
 function startKitchen(){
  resetQuestMatch('kitchen',1);
  const crew=MISSION_CREWS.kitchen.map(missionFighter),hero=crew[0],tolga=questNPC('TOLGA ABİ','kitchen_tolga','#694f47','#583340');
+ Object.assign(tolga,{hat:null,hs:'buzz',hair:'#24201f',skin:'#a9704b',beard:1,beardc:'#28201b',thick:1,round:1,by:.83,bx:1.22});
  const aybuke=questNPC('AYBÜKE','kitchen_aybuke','#795570',null,true);
+ Object.assign(aybuke,{hs:'longc',hair:'#d6ad63',skin:'#edc8a8',lip:'#a45e68',by:.94,bx:.94});
  Object.assign(G.quest,{hero,crew,tolga,aybuke,age:0,hazards:[],invuln:0});
  startTalk([
   [-1,'Mutfakta son bulaşıklar birikmiş. Tolga Abi ile Aybüke tartışırken makine sarsıldı ve bulaşıkhaneden tabaklar fırladı.'],
   [0,tolgaLine('Gül BACIM, bu mübarek kapanış saatinin başta sen olmak üzere sevdiklerine, tezgâhımıza ve bütün bulaşıkhanemize huzur, sağlık ve bereket getirmesini en kalbî dileklerimle temenni ederim!')],
-  [1,'Tolga Abi, makine taşıyor. Bir kapatabilir miyiz?'],
+  [1,'Tolga Abi… şey… mır mır… makine…', 'whisper'],
+  [0,tolgaLine('Gül BACIM, duyamadım ama iyi dileklerine gönülden katılıyorum!')],
   [0,tolgaLine('Kırılan her tabağın yerine gönüllerimizde yepyeni bir tabak açılmasını, kardeşliğimizin de durulama suyundan daha berrak olmasını dilerim!')],
   [0,tolgaLine('Gül BACIM, yalnız o üçüncü rafı kim ters yerleştirdiyse bayramdan sonra onunla uzun uzun konuşacağız!')],
+  [1,'…mış… raf… ben…', 'whisper'],
+  [-1,'Aybüke öyle kısık sesle konuştu ki kimse cümlesini duyamadı.'],
   [-1,'Tolga Abi sinirlendikçe raflar titriyor. Aybüke ağlamaya başlayınca ıslanan tabaklar çapraz savruluyor.'],
   [-1,'Selma, Emre ve Hikmet sırayla mutfakta kalıyor. Canınız ortak. Koş, zıpla veya blok yap ve 36 saniye dayan.']
  ],()=>{
@@ -2329,7 +2337,10 @@ function drawKitchenQuest(){
  const laughing=q.tolgaSays&&q.age<q.tolgaSays.until;
  drawF({c:q.tolga,face:1},39,128,laughing||phase===1?'win':'idle',G.tk,.78);
  drawF({c:q.aybuke,face:-1},281,128,phase===2?'hit':'idle',G.tk,.78);
- if(phase===2)for(let i=0;i<4;i++)R(272+i*2,92+(G.tk+i*3)%17,1,3,'#a0eaff');
+ if(phase===2){
+  for(let i=0;i<4;i++)R(272+i*2,92+(G.tk+i*3)%17,1,3,'#a0eaff');
+  if(q.age%180<85)T('… mır mır …',279,78,5.4,'#dac5cb','center','#33242e');
+ }
  for(const p of q.hazards){
   if(p.age<0)continue;
   if(p.age<25){R(p.x-9,149,18,2,p.age%8<4?'#ff714e':'#ffdc86');continue}
@@ -2992,7 +3003,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.40';
+const VER='v1.41';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
