@@ -593,11 +593,19 @@ function unlockedForSide(i,p){
  }
  return isU(i);
 }const CAMP=()=>CH.filter(c=>!START.includes(c.id));
-const STO={asci:1,heval:1,ilayda:1,selma:1,emre:1,yildiz:5,yunus:3,barista:3,nazli:2,rifat:2,kadir:6,furkan:2,sina:6,eren:4,mert:7,irmak:2,kenan:5,ozlem:4,ozan:7};
+const BAR_INSIDE=9;
+const STO={yagiz:BAR_INSIDE,elis:BAR_INSIDE,deniz:BAR_INSIDE,burak:BAR_INSIDE,yigit:BAR_INSIDE,barista:BAR_INSIDE,yildiz:BAR_INSIDE,yunus:BAR_INSIDE,asci:1,heval:1,ilayda:1,selma:1,emre:1,nazli:2,rifat:2,kadir:6,furkan:2,sina:6,eren:4,mert:7,irmak:2,kenan:5,ozlem:4,ozan:7};
 const STAGE_STORY={
  eren:'Ankuva’nın koridoru boşalınca Eren, tuvalet aynasının kenarında kapanış listesinin eksik parçasını buldu. Listeyi kim değiştirdiğini öğrenene kadar kimseye vermeyecek.',
  ozlem:'Ankuva Tuvalet’te açık kalan son ışığı Özlem fark etti. Kapanış kontrol kâğıdı cebinde, imza eksik. İşin kime kaldığı burada belli olacak.',
- yildiz:'Rollhouse’un skor ekranında Federal ekibinin isimleri yanıp sönüyor. Yıldız puan tablosunun başında bekliyor. Birincilik kapanış nöbetinden muafiyet demek.',
+ yildiz:'Yıldız sütlükleri tek tek saydı. Sonuncusu kahve makinesinin altında. İçinden çıkan fişte üç kelime var. Barı sen kapat.',
+ yunus:'Yunus son espressoyu çekti. “Makineyi temizledikten sonra gelen sipariş gerçekten sipariş midir?” Cevabı beklerken yazıcı iki fiş daha bastı.',
+ yagiz:'Yağız bardakları havada çeviriyor. Birinin içinde kapanış anahtarı var. Hangi bardak olduğunu kendisi de unutmuş.',
+ elis:'Elis şurup pompalarını sökerken arkalarında bir fiş buldu. İki kokteyli kimin hazırlayacağına şimdi karar vereceksiniz.',
+ deniz:'Deniz iki shakerı aynı anda kapattı. “Ben bunları bitirene kadar buz haznesini doldurursan kapanış bende.” Sen daha kovayı bulamadan ses kesildi.',
+ yigit:'Yiğit muslukların başında seni durdurdu. “Temel bir gün bara girmiş…” Fıkrayı bitirmeden tezgâhın öbür ucuna geçmen lazım.',
+ burak:'Burak son masayla sohbete dalınca bardaklar tezgâha sığmadı. “Kazanan eve gider, kaybeden bunları parlatır.”',
+ barista:'Yağmur barın ışıklarını birer birer kapattı. Limonata makinesi hâlâ dolu. Kapanış listesinde bir tek onun temizliği kalmış.',
  kenan:'Rollhouse’ta son tur. Kenan çizgiyi işaret edip kuralları koydu. Bir tur kazanan ekibin kapanış anahtarını devralacak.',
  kadir:'Üst Depo’da kasaların arkasına bir yedek anahtar düşmüş. Kadir sevkiyat bitene kadar depo defterini bırakmıyor. Anahtarın kimde kalacağına bu karşılaşma karar verecek.',
  sina:'Sina Üst Depo’da rafların yerini değiştirmiş. Tam en üst kutuyu indirirken arasından kapanış listesinin aslı çıktı. İkiniz de aynı anda kâğıda uzandınız.',
@@ -964,6 +972,84 @@ function buildFed(cv0){
  R(0,FL,W,1,'#00000066');
  ctx=X;
 }
+function stBarInside(b,rnd){
+ const metal=(x,y,w,h)=>{
+  R(x,y,w,h,'#524543');R(x+1,y,w-2,h,'#95877e');R(x+1,y,1,h,'#f2d3a9');
+  R(x+w-2,y,1,h,'#695c56');R(x,y,w,1,'#cfb697');
+ };
+ const bottle=(x,y,h,c)=>{
+  R(x+1,y-h,2,5,c);R(x,y-h+4,5,h-4,c);R(x+1,y-h+4,1,h-5,'#fffada55');
+  R(x,y-6,5,4,'#d7b592');R(x+1,y-5,3,1,'#784933');
+ };
+ R(0,0,W,H,'#201518');
+ for(let x=0;x<W;x+=29){
+  R(x,0,27,68,'#372224');R(x,0,1,68,'#643f36');
+  for(let y=4;y<62;y+=10){
+   const u=x+6+Math.floor(rnd()*4);
+   R(u,y,1,10,'#76533c');R(u-2,y,5,5,'#ffc34126');R(u,y+1,1,2,'#ffdf8c');
+  }
+ }
+ for(let i=0;i<23;i++){
+  const x=65+Math.floor(rnd()*150),y=40+Math.floor(rnd()*15);
+  R(x,y,6,7,'#805244');R(x-1,y-1,7,3,'#211719');R(x-3,y+6,12,15,['#241b21','#4e3331','#322729'][i%3]);
+ }
+ for(const x of [25,85,130,175,219,283]){
+  R(x,0,1,30,'#191417');R(x-4,27,9,4,'#885232');R(x-7,31,15,5,'#ac7137');
+  R(x-3,28,2,7,'#e2a65c');R(x-7,36,15,1,'#ffd693');
+  for(let i=0;i<7;i++)R(x-7-i,37+i*4,15+i*2,4,'#ffa02f11');
+ }
+ // Salon, yılbaşı ağacı ve kırmızı DJ masası
+ for(let i=0;i<9;i++){
+  R(259-i*2,27+i*5,4+i*4,7,i%2?'#283c2a':'#233225');
+  R(259-i,29+i*5,2,2,'#ffdc83');R(261+i,30+i*5,3,3,'#ae3031');
+ }
+ for(let j=0;j<3;j++)for(let i=0;i<=j;i++){
+  const x=227-j*7+i*15,y=42+j*10;
+  R(x,y,14,9,'#82292a');R(x+2,y+2,10,2,'#db6950');R(x+5,y+5,4,1,'#eab59b');
+ }
+ R(111,59,85,13,'#762222');R(110,58,87,3,'#d64230');R(146,55,30,4,'#292326');
+ for(let i=0;i<12;i++)R(147+i*2,56,1,1,i%3?'#859392':'#f8ad59');
+ R(0,69,W,4,'#b08660');R(0,73,W,21,'#352526');
+ for(let i=0;i<9;i++)metal(106+i*7,60-i%3,5,10+i%3);
+ // Espresso makinesi ve öğütücü
+ metal(2,51,65,41);R(5,54,59,31,'#201a1d');R(9,71,51,14,'#493630');
+ for(let i=0;i<3;i++){
+  const x=9+i*18;
+  R(x,46,10,5,'#cbbba7');R(x+9,47,3,3,'#a78d7c');
+  metal(x-2,55,14,16);R(x,56,9,11,'#25384a');R(x+2,58,5,2,'#e56a50');R(x+2,63,5,2,'#81bcdc');
+  metal(x+1,71,6,5);R(x+6,73,10,2,'#171318');metal(x,79,8,7);
+ }
+ R(5,87,58,2,'#d6bda6');metal(71,65,11,25);R(69,54,15,10,'#543831');R(69,53,15,2,'#151416');
+ metal(89,84,43,8);R(92,85,37,4,'#251d1d');metal(98,70,4,16);
+ R(99,68,11,3,'#bcaa91');R(108,69,2,6,'#b5a288');
+ for(let i=0;i<4;i++){
+  const x=181+i*9;
+  metal(x,69,5,22);R(x-2,63,9,12,'#211f24');R(x,65,5,7,'#356499');R(x+1,67,3,1,'#b8edff');
+ }
+ for(let i=0;i<7;i++){
+  const x=216+i*7,h=16+i%3*3;
+  bottle(x,91,h,['#87422b','#545434','#b2823e','#693231'][i%4]);
+  R(x+1,69-i%3*3,1,7,'#1c1718');R(x-2,68-i%3*3,5,2,'#201a19');
+ }
+ metal(269,74,12,17);
+ R(284,41,31,51,'#161519');R(286,44,27,24,'#9b9780');R(286,51,27,17,'#cf9c0a');
+ R(288,45,2,21,'#fff4ab77');R(286,51,27,2,'#ffe875');R(287,72,25,16,'#a4760c');
+ R(294,70,10,7,'#302421');R(296,75,4,6,'#161319');R(288,87,22,3,'#232023');
+ // Soğutucular ve şişelik
+ R(0,91,W,51,'#231e21');R(0,91,W,4,'#9b7860');R(0,91,W,1,'#ebbe8a');
+ for(const x of [2,40,78,240,278]){
+  R(x,98,36,40,'#433a39');R(x+2,100,32,35,'#425257');
+  for(let j=0;j<2;j++){
+   for(let i=0;i<5;i++)bottle(x+3+i*6,115+j*16,12,['#5d804f','#96463b','#777b5e'][i%3]);
+   R(x+2,115+j*16,32,1,'#bbd5cf');
+  }
+  R(x+3,101,2,33,'#a9dae477');R(x+30,103,2,14,'#221e1f');
+ }
+ for(let i=0;i<16;i++)bottle(120+i*7,116,13+Math.floor(rnd()*8),['#607069','#8b5031','#485637','#8b6b4b'][i%4]);
+ R(117,108,118,2,'#64514a');R(117,116,118,2,'#a48e75');
+ for(const x of [117,176]){R(x,119,57,19,'#564846');R(x+3,121,50,2,'#918176');R(x+5,124,46,2,'#322929')}
+ R(0,141,W,11,'#241c1b');floorTiles(rnd,'#4b3930','#513e34','#49372e','#362924');
+}
 function stUmumi(_b,rnd){
  R(0,0,W,H,'#252025');R(0,0,W,39,'#ddd7c6');R(0,37,W,4,'#ada195');
  for(let i=0;i<180;i++)R(Math.floor(rnd()*W),Math.floor(rnd()*36),2+Math.floor(rnd()*7),1,rnd()<.5?'#cbc3b4':'#ebe5d6');
@@ -1000,7 +1086,7 @@ function umumiDancer(x,y,i,raised,near){
  if(raised)R(x+arm*7,y-7,3,3,skin);
 }
 const STG=[{n:'FEDERAL BAR'},{n:'MUTFAK',f:stKitchen},{n:'ANKUVA MERDİVENLER',f:stAnkuva},{n:'SEVİLMEYEN KAHVECİ',f:stRival},
- {n:'ANKUVA TUVALET',f:stRestroom},{n:'ROLLHOUSE',f:stRollhouse},{n:'ÜST DEPO',f:stStorage},{n:'VESTİYER',f:stCoatroom},{n:'UMUMİ',f:stUmumi}];
+ {n:'ANKUVA TUVALET',f:stRestroom},{n:'ROLLHOUSE',f:stRollhouse},{n:'ÜST DEPO',f:stStorage},{n:'VESTİYER',f:stCoatroom},{n:'UMUMİ',f:stUmumi},{n:'BAR İÇİ',f:stBarInside}];
 const BGS=STG.map(()=>{
  const c=document.createElement('canvas');
  c.width=W*SC;c.height=H*SC;
@@ -2560,7 +2646,7 @@ const GLASS_RAIN_LINES=[
 ];
 function glassUltimate(age){return GLASS_ULTIMATE_WINDOWS.some(([start,end])=>age>=start&&age<end)}
 function startGlassQuest(){
- resetQuestMatch('glass',0);
+ resetQuestMatch('glass',BAR_INSIDE);
  const crew=MISSION_CREWS.glass.map(missionFighter),juggler=missionFighter('yagiz'),rain=missionFighter('barista');
  Object.assign(G.quest,{crew,juggler,rain,cast:[juggler.c,rain.c],age:0,active:0,caught:0,broken:0,serial:0,glasses:[],nextGlass:32,notice:-1});
  startTalk([
@@ -2655,7 +2741,7 @@ function jokeCountdown(elapsed,index){
  return Math.max(0,Math.ceil((JOKE_READ_FRAMES+jokeEscapeFrames(index)-elapsed)/60));
 }
 function startJokeQuest(){
- resetQuestMatch('jokes',0);
+ resetQuestMatch('jokes',BAR_INSIDE);
  const pool=CH.filter(c=>c.id!=='yigit');
  const listener=missionFighter(pool[Math.floor(Math.random()*pool.length)].id),teller=missionFighter('yigit');
  Object.assign(G.quest,{hero:listener,teller,cast:[teller.c,listener.c],age:0,index:0,elapsed:0,hits:0,zoneSeed:Math.random(),jokeStart:Math.floor(Math.random()*YIGIT_JOKES.length)});
@@ -3389,7 +3475,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.47';
+const VER='v1.48';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -3406,8 +3492,8 @@ function drawTitle(){
  T(VER,W-4,173,7,'#c9b49a','right');
 }
 const TM=[4,1,3,5,6];
-const STAGE_COLUMNS=3,STAGE_W=98,STAGE_H=46;
-const SX=i=>8+(i%STAGE_COLUMNS)*103,SY=i=>22+Math.floor(i/STAGE_COLUMNS)*49;
+const STAGE_COLUMNS=5,STAGE_W=58,STAGE_H=61;
+const SX=i=>7+(i%STAGE_COLUMNS)*62,SY=i=>27+Math.floor(i/STAGE_COLUMNS)*69;
 function stageAt(x,y){
  return STG.findIndex((_,i)=>x>=SX(i)&&x<SX(i)+STAGE_W&&y>=SY(i)&&y<SY(i)+STAGE_H);
 }
@@ -3561,8 +3647,8 @@ const storyMissions=[
  {key:'shipment',name:'−5°C Sevkiyatı',place:'Ankuva Merdivenler',stage:2,run:startShipment},
  {key:'kitchen',name:'Bulaşıkhane Patladı',place:'Mutfak',stage:1,run:startKitchen},
  {key:'shift',name:'Vardiya Alarmı',place:'Federal Bar',stage:0,run:startShift},
- {key:'glass',name:'Bardaklar Havada',place:'Federal Bar',stage:0,run:startGlassQuest},
- {key:'jokes',name:'Fıkra Felaketi',place:'Federal Bar',stage:0,run:startJokeQuest,previewCrew:['yigit'],randomListener:true},
+ {key:'glass',name:'Bardaklar Havada',place:'Bar İçi',stage:BAR_INSIDE,run:startGlassQuest},
+ {key:'jokes',name:'Fıkra Felaketi',place:'Bar İçi',stage:BAR_INSIDE,run:startJokeQuest,previewCrew:['yigit'],randomListener:true},
  {key:'move',name:'Duru Evsiz Kaldı!',place:'Ankuva Merdivenler',stage:2,run:startMoveQuest},
  {key:'umumi',name:'UMUMİ’de Son Dans',place:'UMUMİ',stage:8,run:startUmumiQuest,previewCrew:[],randomCrew:true}
 ];
