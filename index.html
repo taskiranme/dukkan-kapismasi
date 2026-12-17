@@ -174,6 +174,7 @@ html.paused .sys .resume{display:block}
   <button type="button" id="storyMain" class="storyCampaign"><strong>Ana Hikâye</strong><span aria-hidden="true">▶</span></button>
   <button type="button" id="storySideMissions" class="storyCampaign"><strong>Görevler</strong><span aria-hidden="true">▶</span></button>
  </div>
+ <div id="storyCampaignRounds" hidden></div>
  <div class="storyMissions" id="storyMissions" hidden></div>
  </div></div>
 <style>
@@ -192,6 +193,8 @@ html.fs[data-screen=fight] #gameBack{display:none}
 #leaveGame button{margin-top:7px}
 #storyHub .storyCampaign{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:6px 12px;background:#dc542e;color:#1d120e}
 #storyHub [hidden]{display:none}
+#storyCampaignRounds button{min-height:42px;text-align:left;padding:7px 10px}
+#storyCampaignRounds h3{margin-top:14px}
 .storyChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #storyHub .storyChoices button{min-height:52px;margin:0}
 #storyHub #storySideMissions{background:#3a241b;color:#ffe6c5;border:1px solid #995e43}
@@ -665,6 +668,7 @@ const cosOK=p=>{if(CWALL||G.cos[p]===0)return true;if(G.mode===1&&p===1)return t
 const saveUnl=()=>{try{localStorage.setItem('dk-unl',JSON.stringify([...UNL]))}catch(e){}};
 const isU=i=>UNL.has(CH[i].id);
 function unlockedForSide(i,p){
+ if(p===0&&mainStory())return isU(i)&&LV(CH[i].id)>=storyMinimum(CH[G.cur[1]].id);
  if(NET?.live&&NET.role==='host'){
   const slot=tmCtrl()[p];
   if(slot!==0){
@@ -2130,10 +2134,12 @@ function trySp(f){
  f.en-=sc;startAtk(f,SP[key]);if(legendary(f.relic))for(let j=0;j<12;j++)G.fx.push({x:f.x+18*Math.cos(j*.524),y:FL-26+18*Math.sin(j*.524),c:j%2?"#ffd23f":"#fff",t:0});f.call={s:r?.[3]||f.c.sp,t:55};sfx('sp');
 }
 const GAP_LIMIT=2;
+const STORY_GAP_LIMIT=4;
+function storyMinimum(id){return Math.max(1,storyBase(id)-STORY_GAP_LIMIT)}
 function mainStory(){return G.camp&&G.mode===1&&!G.quest&&!G.practice&&!G.tm&&!NET?.live}
 function storyCPU(f){return mainStory()&&f===G.f[1]}
 const levelGap=(a,b)=>(b.lvl||1)-(a.lvl||1);
-const outmatched=(a,b)=>levelGap(a,b)>GAP_LIMIT;
+const outmatched=(a,b)=>levelGap(a,b)>(mainStory()?STORY_GAP_LIMIT:GAP_LIMIT);
 function teamLevel(s){const f=G.f[s],r=G.res?.[s];return Math.max(f.lvl||1,r?.hp>0?r.lvl||1:0)}
 function hasUltimate(f){return (f.lvl||1)>=ULTIMATE_LEVEL}
 function hasFinisher(f){return (f.lvl||1)>=FINISHER_LEVEL}
@@ -2148,8 +2154,17 @@ function hurt(sx,at,df,dmg,kb,hs,kd,hy,bean=false,finisher=false){
  const da=df.atk;if(da&&da.d.armor&&da.t>=da.d.su&&da.t<da.d.su+da.d.ac)return 0;
  if(!finisher&&at&&at!==df&&df.pk&&df.pk.dodge&&!df.guard&&Math.random()<.1){df.bub={s:'Sıyrıldım!',t:24};G.u2h=0;return 0}
  const dir=Math.sign(df.x-sx)||-df.face;let pm=(at&&at.lvp)||1;if(at&&at!==df)pm*=Math.max(.08,Math.min(3,Math.pow(mainStory()?1.09:1.28,-levelGap(at,df))));if(at&&at.pk){if(at.pk.rage&&at.hp<at.max*.3)pm*=1.15;if(at.pk.crit&&at.atk&&at.atk.d&&at.atk.d.n!=='sp'&&at.atk.d.n!=='s2'){at.hc=(at.hc||0)+1;if(at.hc%4===0){pm*=2;at.bub={s:'Kritik!',t:18}}}}const cpuHit=storyCPU(at)&&df===G.f[0]&&!G.ult;
- if(cpuHit){const star=at.c.id==='yildiz';pm*=star?.76:.85;hs=Math.ceil(hs*(star?.62:.8))}
- dmg=Math.round(dmg*pm);
+ if(cpuHit){
+  const star=at.c.id==='yildiz';
+  const gap=levelGap(df,at);
+  pm*=star?.76:.85;
+  hs=Math.ceil(hs*(star?.62:.8));
+  if(gap>GAP_LIMIT)pm*=1.2+.15*(gap-GAP_LIMIT);
+ }else if(mainStory()&&storyCPU(df)&&at===G.f[0]){
+  const gap=levelGap(at,df);
+  if(gap>GAP_LIMIT)pm*=1-.15*(gap-GAP_LIMIT);
+ }
+ dmg=dmg>0?Math.max(1,Math.round(dmg*pm)):0;
  const blk=df.guard&&df.y<=0&&!df.atk&&Math.sign(sx-df.x)===df.face;
  if(blk){df.hp-=Math.max(1,Math.round(dmg*(df.pk&&df.pk.blk?.075:.15)));df.st='block';df.stun=9;df.vx=dir*kb*.8;fx(df.x-dir*7,FL-hy,'#7fd6ff');sfx('block');at.en=Math.min(100,at.en+3)}
  else{df.hp-=dmg;df.atk=null;df.guard=false;df.vx=dir*kb;df.stun=hs;df.st='hit';
@@ -2224,7 +2239,7 @@ function cpuIn(f,o){
  return i;
 }
 
-function resGo(){if(G.quest){openStoryHub();return}if(G.tm&&NET&&NET.live&&NET.role==='host'){tmRes();return}if(G.camp&&G.campWin){if(G.finishedStory&&!G.stDone){G.stDone=1;startTalk(endLines(),()=>{G.scr='title'});return}G.cur[1]=campNext();const sc=storyScene(G.cur[0],G.cur[1]);G.cos=[sc.pc,sc.oc];G.stg=sc.stg;bg=BGS[G.stg]}goMatch()}
+function resGo(){if(G.quest){openStoryHub();return}if(G.tm&&NET&&NET.live&&NET.role==='host'){tmRes();return}if(G.camp){if(G.campWin&&G.finishedStory&&!G.stDone){G.stDone=1;startTalk(endLines(),openStoryCampaign);return}openStoryCampaign();return}goMatch()}
 function choosePracticeRival(){
  const hero=CH[G.cur[0]],level=LV(hero.id);
  const candidates=CH.filter(c=>c.id!==hero.id);
@@ -2420,7 +2435,7 @@ function startTalk(L,done){G.tl=L;G.ti=0;G.tt=0;G.tdone=done;G.scr='talk'}
 function goMatch(){
  if(mainStory()){
   const player=CH[G.cur[0]],rival=CH[G.cur[1]];
-  const minimum=Math.max(1,cpuLv(rival.id)-GAP_LIMIT);
+  const minimum=storyMinimum(rival.id);
   if(LV(player.id)<minimum){
    goSelect();
    toast(rival.full+' için en az Lv '+minimum+' gerekli. Karakterini geliştir veya başka bir karakter seç.');
@@ -3175,13 +3190,13 @@ function selStep(){
  G.demo.forEach(d=>d.t++);
  if(G.wait){if(--G.wait===0)goMatch();return}
  if(!G.cph)G.cph=[false,false];
- if(prs.has('Backspace')){if(G.ok[0]||G.ok[1]||G.cph[0]||G.cph[1]){G.ok=[false,false];G.cph=[false,false]}else if(quickSelect){quickSelect=false;G.mode=3;G.scr='title';openNet()}else G.scr='title';return}
+ if(prs.has('Backspace')){if(G.ok[0]||G.ok[1]||G.cph[0]||G.cph[1]){G.ok=[false,false];G.cph=[false,false]}else if(quickSelect){quickSelect=false;G.mode=3;G.scr='title';openNet()}else if(G.camp)openStoryCampaign();else G.scr='title';return}
  const one=G.mode===1;
  const hd=(p,K)=>{if(G.ok[p])return;
   if(G.cph[p]){if(any(K.l)||any(K.r)){const nC=COSV[G.cur[p]].length;G.cos[p]=(G.cos[p]+(any(K.l)?nC-1:1))%nC;sfx('sel')}if(any(K.c)){if(!cosOK(p)){sfx('block');G.cosMsg=60;return}G.ok[p]=true;sfx('round')}return}
   if(any(K.l))mv(p,-1);if(any(K.r))mv(p,1);if(any(K.u))mv(p,-COLS);if(any(K.d))mv(p,COLS);
-  if(any(K.c)){if(!unlockedForSide(G.cur[p],p)){sfx('block');G.lockMsg=40;return}G.cos[p]=0;G.cph[p]=true;sfx('sel')}};
- if(one){const a=G.ok[0]?1:0;hd(a,{l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],u:['KeyW','ArrowUp'],d:['KeyS','ArrowDown'],c:OK});if(a===0&&G.ok[0]){if(quickSelect){beginQuickSearch({fighter:G.cur[0],costume:G.cos[0]});return}if(G.camp){G.cur[1]=campNext();const sc=storyScene(G.cur[0],G.cur[1]);G.cos[1]=sc.oc;G.stg=sc.stg;G.ok[1]=true}else if(G.practice){choosePracticeRival();G.stg=Math.floor(Math.random()*BGS.length);goMatch();return}else{G.cur[1]=(G.cur[0]+1)%NC;while(!isU(G.cur[1]))G.cur[1]=(G.cur[1]+1)%NC}}}
+  if(any(K.c)){if(!unlockedForSide(G.cur[p],p)){sfx('block');if(G.camp&&isU(G.cur[p]))toast('Bu dövüş için en az Lv '+storyMinimum(CH[G.cur[1]].id)+' gerekli.');else G.lockMsg=40;return}G.cos[p]=0;G.cph[p]=true;sfx('sel')}};
+ if(one){const a=G.ok[0]?1:0;hd(a,{l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],u:['KeyW','ArrowUp'],d:['KeyS','ArrowDown'],c:OK});if(a===0&&G.ok[0]){if(quickSelect){beginQuickSearch({fighter:G.cur[0],costume:G.cos[0]});return}if(G.camp){const sc=storyScene(G.cur[0],G.cur[1]);G.cos[1]=sc.oc;G.stg=sc.stg;G.ok[1]=true}else if(G.practice){choosePracticeRival();G.stg=Math.floor(Math.random()*BGS.length);goMatch();return}else{G.cur[1]=(G.cur[0]+1)%NC;while(!isU(G.cur[1]))G.cur[1]=(G.cur[1]+1)%NC}}}
  else{hd(0,{l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],c:['KeyF','Enter','Space']});hd(1,{l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],c:NET&&NET.live?['KeyJ']:['KeyJ','Numpad1','NumpadEnter']})}
  if(G.ok[0]&&G.ok[1]){
   if(G.quickVersus&&NET?.live){
@@ -3247,8 +3262,8 @@ function fightStep(){
   G.rt--;
   if(G.rt===100&&G.rw>=0){const w=G.f[G.rw];if(w.st!=='ko')Object.assign(w,{atk:null,stun:0,st:'win',vx:0})}
   if(G.rt<=0){if(G.quest&&G.quest.key!=='kitchen'){advanceQuestWave();return}const w=G.f.findIndex(f=>f.wins>=2);
-   if(w>=0){G.scr='result';G.win={c:G.f[w].c,face:1,y:0,atk:null,t:0,p:w,lc:G.f[1-w].c};{const wi=G.f[w].c.id,li=G.f[1-w].c.id,ro=RO[li]||[''];const q=wi==='selma'?'...':(say(wi,ro[(G.tk>>3)%ro.length])||'');G.win.q=q}G.unl='';playSong(sgFor(G.f[1-w].c.id,!(NET&&NET.live)?w!==0:(w!==mySide()&&!tmSpect())));AW=null;if(!(NET&&NET.live)){if(!(G.camp&&w===0))award(G.f[0].c.id,w===0,G.camp?'story':'cpu',G.f[0].wins)}else if(NET.role==='host'&&!tmSpect()){const ms=mySide();award(G.f[ms].c.id,w===ms,'online',G.f[ms].wins)}if(G.tm&&NET&&NET.live&&NET.role==='host'){lbResult(w);tmEnd(w)}if(!(NET&&NET.live)&&(G.mode===1?w===0:true))cwAdd(G.f[w].c.id);else if(NET&&NET.live&&w===mySide())cwAdd(G.f[w].c.id);
-    if(G.camp&&w===0){G.campWin=1;startCards()}else G.campWin=0}else{G.round++;startRound()}}
+   if(w>=0){G.scr='result';G.win={c:G.f[w].c,face:1,y:0,atk:null,t:0,p:w,lc:G.f[1-w].c};{const wi=G.f[w].c.id,li=G.f[1-w].c.id,ro=RO[li]||[''];const q=wi==='selma'?'...':(say(wi,ro[(G.tk>>3)%ro.length])||'');G.win.q=q}G.unl='';playSong(sgFor(G.f[1-w].c.id,!(NET&&NET.live)?w!==0:(w!==mySide()&&!tmSpect())));AW=null;if(!(NET&&NET.live)){if(!(G.camp&&w===0&&!G.storyReplay))award(G.f[0].c.id,w===0,G.camp?'story':'cpu',G.f[0].wins)}else if(NET.role==='host'&&!tmSpect()){const ms=mySide();award(G.f[ms].c.id,w===ms,'online',G.f[ms].wins)}if(G.tm&&NET&&NET.live&&NET.role==='host'){lbResult(w);tmEnd(w)}if(!(NET&&NET.live)&&(G.mode===1?w===0:true))cwAdd(G.f[w].c.id);else if(NET&&NET.live&&w===mySide())cwAdd(G.f[w].c.id);
+    if(G.camp&&w===0&&!G.storyReplay){G.campWin=1;startCards()}else G.campWin=0}else{G.round++;startRound()}}
  }
 }
 
@@ -3573,7 +3588,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.57';
+const VER='v1.58';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -3617,6 +3632,9 @@ function drawSelect(){
  CH.forEach((c,i)=>{const x=CX(i),y=CY(i);
   const sel0=G.cur[0]===i,sel1=G.mode===2&&G.cur[1]===i,cpu=G.mode===1&&G.ok[0]&&G.cur[1]===i,on=sel0||sel1||cpu;
   R(x,y,CW,CHH,'#120a08');ctx.save();ctx.beginPath();ctx.rect(x,y,CW,CHH);ctx.clip();drawP(c,(sel0&&G.ok[0])||((sel1||cpu)&&G.ok[1])?'h':'n',x+(CW-32*CS)/2,y,CS,1);ctx.restore();
+  if(G.camp&&isU(i)&&!unlockedForSide(i,0)){
+   R(x,y,CW,CHH,'#120a08cc');T('LV'+LV(c.id),x+CW/2,y+CHH/2,5,'#d7ac88');
+  }
   if(!on){ctx.globalAlpha=.35;R(x,y,CW,CHH,'#120a08');ctx.globalAlpha=1}
   if(!UNL.has(c.id)){ctx.globalAlpha=.7;R(x,y,CW,CHH,'#0a0505');ctx.globalAlpha=1;{const lx=x+CW/2-4,ly=y+CHH/2-6+(G.camp?1:0);R(lx,ly+5,8,6,'#c9b49a');R(lx+1,ly+1,1,4,'#c9b49a');R(lx+6,ly+1,1,4,'#c9b49a');R(lx+1,ly,6,1,'#c9b49a');R(lx+3.5,ly+7,1,2,'#1a0f0c')}}
   if(G.camp&&!UNL.has(c.id)&&!cpu){R(x+CW-16,y+1,15,6,'#150f0b');T('LV'+storyBase(c.id),x+CW-8.5,y+4,4.6,'#ffd23f','center',null)}
@@ -3639,9 +3657,9 @@ function drawSelect(){
    R(x+6,y+15,34,42,'#120a08');
    drawP(foe,'n',x+7,y+16,1,1);
    frame(x+6,y+15,34,42,'#765140',1);
-   T('SIRADAKİ RAKİP',x+47,y+19,6,'#4fd1ff','left');
+   T(G.storyReplay?'TEKRAR DÖVÜŞÜ':'SIRADAKİ RAKİP',x+47,y+19,6,'#4fd1ff','left');
    T(foe.name+' · LV '+level,x+47,y+34,8,'#ffd23f','left');
-   T('En az LV '+Math.max(1,level-GAP_LIMIT),x+47,y+49,6,'#f3e6cf','left');
+   T('En az LV '+Math.max(1,level-STORY_GAP_LIMIT),x+47,y+49,6,'#f3e6cf','left');
    continue;
   }
   if(p===1&&G.mode===1&&!G.ok[0]){T(G.practice?'Seviyene yakın yapay zekâ rakibi':'Sonra rakibini seçeceksin',x+PWd/2,y+PHd/2,6.5,'#c9b49a');continue}
@@ -3680,7 +3698,7 @@ function drawResult(){
  if(AW&&w.t>30){AW.t++;const c=CH.find(q=>q.id===AW.id),I=lvInfo(PRO.xp[AW.id]);R(6,98,96,AW.ups.length?40:28,'rgba(10,5,4,.82)');T((AW.xp?'+'+AW.xp+' XP':'XP YOK')+'  ·  +'+AW.pt+' COİN',54,104,5.5,'#5fd38a');T((c?c.sn||c.name:'')+' · LV '+AW.l,54,112,6,'#ffd23f');R(14,117,80,3,'#3a241c');R(14,117,I.n?80*I.x/I.n:80,3,'#ffd23f');if(AW.ups.length){const u=AW.ups[AW.ups.length-1];T('LEVEL ATLADI!',54,126,6,AW.t%20<12?'#ffffff':'#ffd23f');T(lvR(AW.id,u)||'',54,133,4.6,'#f3e6cf')}}
  if(G.unl){R(W/2-80,63,160,13,'#2f6b57');T('KİLİT AÇILDI: '+G.unl.toLocaleUpperCase('tr'),W/2,69.5,7,'#f3e6cf')}
  if(G.camp&&G.campWin&&G.finishedStory)T('STORY MODE TAMAMLANDI!',W/2,82,7,'#ffd23f');
- T(G.quest?'ENTER veya dokun · Yan Görevlere dön':G.camp?(G.campWin?'ENTER / dokun: sıradaki rakip  ·  ⌫: karakter seç':'ENTER / dokun: tekrar dene  ·  ⌫: karakter seç'):'ENTER / dokun: rövanş  ·  ⌫: karakter seç',W/2,172,6.5,'#f3e6cf');
+ T(G.quest?'ENTER veya dokun · Yan Görevlere dön':G.camp?'ENTER / dokun: Ana Hikâye’ye dön':'ENTER / dokun: rövanş  ·  ⌫: karakter seç',W/2,172,6.5,'#f3e6cf');
 }
 // Extend the stage behind the fixed 16:9 playfield without scaling the fighters or inputs.
 const scenery=document.getElementById('scenery');
@@ -3772,12 +3790,14 @@ function missionTile(m){
 }
 const storyChoices=document.getElementById('storyChoices');
 const storyGrid=document.getElementById('storyMissions');
+const storyRounds=document.getElementById('storyCampaignRounds');
 const storyHeadingTitle=document.getElementById('storyHeadingTitle');
 const storyBack=document.getElementById('closeStoryHub');
 function openStoryHub(){
  G.quest=null;G.camp=false;G.mode=4;G.scr='title';
  storyChoices.hidden=false;
  storyGrid.hidden=true;
+ storyRounds.hidden=true;
  storyHeadingTitle.textContent='STORY MODE';
  storyBack.setAttribute('aria-label','Ana menüye dön');
  storyHub.hidden=false;
@@ -3796,16 +3816,50 @@ function openStoryMissions(){
  storyHub.hidden=false;
 }
 function backFromStoryHub(){
- if(!storyGrid.hidden)openStoryHub();
+ if(!storyGrid.hidden||!storyRounds.hidden)openStoryHub();
  else storyHub.hidden=true;
 }
 document.getElementById('storySideMissions').onclick=openStoryMissions;
 storyBack.onclick=backFromStoryHub;
-document.getElementById('storyMain').onclick=()=>{
+function openStoryCampaign(){
+ G.quest=null;G.camp=false;G.mode=4;G.scr='title';
+ storyChoices.hidden=true;
+ storyGrid.hidden=true;
+ storyRounds.hidden=false;
+ storyHeadingTitle.textContent='ANA HİKÂYE';
+ storyBack.setAttribute('aria-label','Story Mode seçimine dön');
+ storyRounds.replaceChildren();
+ const lineup=CAMP();
+ const next=lineup.find(c=>!storyCleared(c));
+ function addFight(c,replay){
+  const minimum=storyMinimum(c.id);
+  const eligible=CH.some((hero,i)=>isU(i)&&LV(hero.id)>=minimum);
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.textContent=(replay?'': 'Sıradaki rakiple dövüş · ')+c.full+' · LV '+storyBase(c.id);
+  if(!eligible){btn.disabled=true;btn.textContent+=' · En az LV '+minimum+' gerekli'}
+  btn.onclick=()=>selectStoryFight(c,replay);
+  storyRounds.appendChild(btn);
+ }
+ if(next)addFight(next,false);
+ const cleared=lineup.filter(storyCleared).reverse();
+ if(cleared.length){
+  const heading=document.createElement('h3');
+  heading.textContent='Önceki dövüşler · XP kazan';
+  storyRounds.appendChild(heading);
+  cleared.forEach(c=>addFight(c,true));
+ }
+ storyHub.hidden=false;
+}
+function selectStoryFight(rival,replay){
  storyHub.hidden=true;if(NET)netClose();
- G.quest=null;G.practice=null;G.tm=null;G.camp=true;G.stIntro=0;G.stBoss=0;G.stDone=0;G.mode=1;
- goSelect();G.cur[1]=campNext();if(!isU(G.cur[0]))G.cur[0]=0;
-};
+ G.quest=null;G.practice=null;G.tm=null;G.camp=true;G.campWin=0;G.stIntro=0;G.stBoss=0;G.stDone=0;G.mode=1;
+ G.storyReplay=replay;
+ G.cur[1]=CH.indexOf(rival);
+ if(!unlockedForSide(G.cur[0],0))G.cur[0]=CH.findIndex((_,i)=>unlockedForSide(i,0));
+ goSelect();
+}
+document.getElementById('storyMain').onclick=openStoryCampaign;
 function titleGo(){G.quest=null;quickSelect=false;G.quickVersus=false;G.practice=null;G.camp=false;if(G.mode===5){openRank();return}if(G.mode===6){openProf();return}if(G.mode===4){openStoryHub();return}if(G.mode===3){if(NET&&NET.live&&NET.role==='host'){G.mode=2;goSelect()}else openNet()}else{if(NET)netClose();goSelect()}}
 document.getElementById('nX').addEventListener('click',()=>{if(netGuard())return;cancelSearch();netEl.hidden=true;if(NET&&!NET.live)netClose()});
 document.getElementById('nHost').addEventListener('click',()=>{if(netGuard())return;audioInit();netA.hidden=true;netStatus('Oda açılıyor...');loadPeer(()=>netHost(0))});
@@ -4152,6 +4206,7 @@ function navigateBack(){
  if(G.scr==='select'){
   if(quickSelect){quickSelect=false;G.mode=3;G.scr='title';openNet();return}
   if(G.cph?.some(Boolean)||G.ok.some(Boolean)){G.ok=[false,false];G.cph=[false,false];G.wait=0;return}
+  if(G.camp){openStoryCampaign();return}
  }
  returnFromGame();
 }
