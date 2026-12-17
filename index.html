@@ -560,7 +560,80 @@ function cpuLv(id){
 const altLevel=id=>isBossId(id)?null:Math.min(LVMAX,storyBase(id)+4);
 const bossWins=5;
 function proSave(){try{localStorage.setItem('dk-pro',JSON.stringify(PRO))}catch(e){}proPush()}
-let proPT=0;function proPush(){if(typeof rpc!=='function'||!ME)return;clearTimeout(proPT);proPT=setTimeout(()=>{const lv={};for(const k in PRO.xp){const l=LV(k);if(l>1)lv[k]=l}rpc('save_profile',{p_token:ME.token,p_data:proData()}).catch(()=>{})},1500)}
+let proPT=0,syncQueue=Promise.resolve(),syncWarning=false;
+function proPush(){
+ if(!ME)return;
+ clearTimeout(proPT);
+ proPT=setTimeout(()=>syncProfile(),350);
+}
+function syncProfile(){
+ const account=ME;
+ if(!account||CWALL)return Promise.resolve(false);
+ syncQueue=syncQueue.then(async()=>{
+  if(account!==ME)return false;
+  const key='dk-sync-'+account.name.toLowerCase();
+  let base=JSON.parse(localStorage.getItem(key)||'null');
+  let remote=(await rpc('dk_sync_profile',{p_token:account.token})).profile;
+  for(let attempt=0;attempt<3;attempt++){
+   if(account!==ME)return false;
+   const local=JSON.parse(JSON.stringify(proData()));
+   if(!base&&!localStorage.getItem(key+'-backup'))localStorage.setItem(key+'-backup',JSON.stringify(local));
+   const next=mergeProgress(local,remote,base);
+   if(!sameSave(local,next)){
+    if(G.scr==='fight'||G.scr==='cards')return false;
+    PRO=next.pro;CWN=next.cw;
+    UNL.clear();next.unl.forEach(id=>UNL.add(id));
+    restoreWins();rosterHTML();
+    localStorage.setItem('dk-pro',JSON.stringify(PRO));
+    localStorage.setItem('dk-cw',JSON.stringify(CWN));
+    if(typeof pfEl!=='undefined'&&!pfEl.hidden&&!profileFromRank&&pfTab!=='ed')pfRender(null,true);
+   }
+   const snapshot=JSON.parse(JSON.stringify(proData()));
+   const data={...snapshot,syncVersion:1};
+   if(!sameSave(remote,data)){
+    const result=await rpc('dk_sync_profile',{p_token:account.token,p_base:remote,p_data:data});
+    if(!result.saved){base=snapshot;remote=result.profile;continue}
+   }
+   if(account!==ME)return false;
+   localStorage.setItem(key,JSON.stringify(snapshot));
+   syncWarning=false;
+   return true;
+  }
+  throw Error('sync conflict');
+ }).catch(()=>{
+  if(!syncWarning)toast('Eşitleme bekliyor · Kayıt bu cihazda',4000);
+  syncWarning=true;return false;
+ });
+ return syncQueue;
+}
+function sameSave(a,b){
+ if(a===b)return true;
+ if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
+ const keys=Object.keys(a);
+ return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&sameSave(a[k],b[k]));
+}
+function mergeProgress(local,remote,base){
+ if(!remote?.pro?.xp)return local;
+ if(base&&sameSave(local,base)&&sameSave(remote,{...base,syncVersion:1}))return local;
+ const l=local.pro,r=remote.pro;
+ const ahead=local.xp>remote.xp||(local.xp===remote.xp&&local.m>remote.m);
+ const pro={...r,...l};
+ for(const k of new Set([...Object.keys(l),...Object.keys(r)])){
+  if(base?.pro?sameSave(l[k],base.pro[k]):!ahead){
+   if(Object.hasOwn(r,k))pro[k]=r[k];
+   else if(base?.pro)delete pro[k];
+  }
+  if(k.endsWith('Claimed')||k==='storyDone')pro[k]=!!(r[k]||l[k]);
+ }
+ const union=(a=[],b=[])=>[...new Set([...a,...b])];
+ const maxima=(a={},b={})=>Object.fromEntries(union(Object.keys(a),Object.keys(b)).map(k=>[k,Math.max(a[k]||0,b[k]||0)]));
+ pro.xp=maxima(l.xp,r.xp);
+ for(const k of ['own','relics','cleared'])if(l[k]||r[k])pro[k]=union(l[k],r[k]);
+ for(const k of ['m','w'])pro[k]=Math.max(l[k]||0,r[k]||0);
+ if(base?.pro&&r.pt!==base.pro.pt&&l.pt!==base.pro.pt&&r.pt!==l.pt)
+  pro.pt=Math.max(0,r.pt+l.pt-base.pro.pt);
+ return {...local,pro,cw:maxima(local.cw,remote.cw),unl:union(local.unl,remote.unl)};
+}
 function proData(){const lv={};for(const k in PRO.xp){const l=LV(k);if(l>1)lv[k]=l}return{lv,fn:PRO.fn||'',bio:PRO.bio||'',ig:PRO.ig||'',tt:PRO.tt||'',av:PRO.av,fr:PRO.fr,ti:PRO.ti,m:PRO.m,w:PRO.w,xp:Object.values(PRO.xp).reduce((a,b)=>a+b,0),pro:PRO,cw:CWN,unl:[...UNL]}}
 function lvMap(){const o={};for(const k in PRO.xp){const l=LV(k);if(l>1)o[k]=l}return o}
 let AW=null;
@@ -3475,7 +3548,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.50';
+const VER='v1.51';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -3880,7 +3953,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const LBM={elim1:'tekli',elim:'takim',tag:'ciftler',cup:'turnuva',tcup:'takim-turnuva'},LBN={tekli:'Tekli','takim':'Takım',ciftler:'Çiftler',turnuva:'Turnuva','takim-turnuva':'Takım Turnuvası'};
 function sendName(){if(NET&&NET.role==='guest'&&NET.conn&&NET.conn.open)try{NET.conn.send({t:'nm',n:ME?ME.name:'',lv:lvMap(),equip:myGear(),pick:NET.queuePick,unl:[...UNL],alts:CH.flatMap((c,i)=>COSV[i].flatMap((_,n)=>n&&canWear(c.id,n)?[c.id+n]:[]))})}catch(_){}}
 function meHTML(el){if(!el)return;if(ME){el.innerHTML='Kullanıcı adın: <b>'+esc(ME.name)+'</b>'+(ME.g?' <span style="color:#5fd38a;font-size:12px">✓ Google ile doğrulandı</span>':'')+' <a href="#" class="nmOut" style="font-size:12px;color:#4fd1ff">çıkış yap</a><br>'+(ME.g?'<span style="font-size:13px;color:#c9b49a">Başka cihazdan da Google ile girebilirsin.</span>':'<div style="font-size:13px;color:#ff9a6a;margin-top:4px">⚠ Hesabın doğrulanmadı. Google ile doğrulamazsan <b>'+gDate()+' (TSİ)</b> sonrasında bu hesapla giriş kapanacak.</div>'+gBtn('Google ile doğrula'));const gi=el.querySelector('.gIn');if(gi)gi.addEventListener('click',gLogin);
-  el.querySelector('.nmOut').addEventListener('click',e=>{e.preventDefault();clearTimeout(proPT);const done=()=>{['dk-me','dk-pro','dk-cw','dk-unl'].forEach(k=>localStorage.removeItem(k));location.reload()};if(!ME)return done();rpc('save_profile',{p_token:ME.token,p_data:proData()}).then(done,done)});return}
+  el.querySelector('.nmOut').addEventListener('click',e=>{e.preventDefault();clearTimeout(proPT);const done=()=>{['dk-me','dk-pro','dk-cw','dk-unl'].forEach(k=>localStorage.removeItem(k));location.reload()};if(!ME)return done();syncProfile().then(ok=>{if(ok)done();else toast('Kayıt eşitlenemedi. Çıkış iptal edildi.')})});return}
  const IS='font-size:16px;padding:8px;border-radius:8px;border:2px solid var(--edge);background:#120a08;color:#ffd23f;width:100%;margin-top:6px;box-sizing:border-box';
  if(GAT&&!el.dataset.leg){el.innerHTML='<div style="font-size:14px">Google ile girdin! Oyunda görünecek <b>kullanıcı adını</b> seç:</div><input class="nmIn" maxlength="16" placeholder="Kullanıcı adı" autocomplete="username" style="'+IS+'"><button type="button" class="gReg" style="width:100%;margin:8px 0 0">Hesabı oluştur</button><div style="font-size:12px;color:#c9b49a;margin-top:8px">Daha önce isim ve şifreyle hesap açtıysan <a href="#" class="gOld" style="color:#4fd1ff">eski hesabını Google\'a bağla</a>.</div><div class="nmMsg" style="font-size:13px;color:#ff8a6a;margin-top:4px"></div>';
   const inp=el.querySelector('.nmIn'),msg=el.querySelector('.nmMsg'),b=el.querySelector('.gReg');
@@ -3941,9 +4014,11 @@ if(GAT){const m=document.getElementById('gMe');(ME&&!ME.g?rpcA('google_claim_tok
 else if(ME&&!ME.g)rpc('token_status',{p_token:ME.token}).then(st=>{if(!st)return;if(st.g){ME.g=true;localStorage.setItem('dk-me',JSON.stringify(ME));return}GDL=st.deadline;gWarn(st.closed)}).catch(()=>{});
 if(!ME&&!GAT){document.getElementById('gate').hidden=false;meHTML(document.getElementById('gMe'));setTimeout(()=>{const i=document.querySelector('#gMe .nmIn');if(i)i.focus()},300)}
 updatePresence();
+setTimeout(()=>syncProfile(),0);
+setInterval(()=>{if(document.visibilityState==='visible'&&G.scr==='title')syncProfile()},20000);
 setInterval(updatePresence,45000);
 document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='visible'){updatePresence();if(!rankEl.hidden)refreshRankUsers()}
+ if(document.visibilityState==='visible'){updatePresence();syncProfile();if(!rankEl.hidden)refreshRankUsers()}
 });
 setInterval(()=>{
  if(!rankEl.hidden&&document.visibilityState==='visible'&&!document.getElementById('rList').contains(document.activeElement))refreshRankUsers();
