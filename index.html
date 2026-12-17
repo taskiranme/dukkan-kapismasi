@@ -2309,7 +2309,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.27';
+const VER='v1.28';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -2628,6 +2628,18 @@ function guestData(m){if(m&&typeof m==='object'){if(m.t==='rep'){if(m.id!==NET.r
 const SBU='https://vaxoulkyszhgxvihaedx.supabase.co',SBK='sb_publishable_-jpqMYVMbRzWiu3WY38vLQ_f8CXQeLJ';
 let ME=null;try{ME=JSON.parse(localStorage.getItem('dk-me')||'null')}catch(_){}
 function rpc(n,b){return fetch(SBU+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(async r=>{const t=await r.text();let j;try{j=JSON.parse(t)}catch(_){j=t}if(!r.ok)throw String((j&&j.message)||('HTTP '+r.status));return j})}
+let presencePingAt=0,presenceToken=null;
+function updatePresence(){
+ if(!ME?.token||document.visibilityState!=='visible')return;
+ const now=Date.now();
+ if(presenceToken===ME.token&&now-presencePingAt<45000)return;
+ const token=ME.token;
+ presenceToken=token;
+ presencePingAt=now;
+ rpc('dk_touch_presence',{p_token:token}).catch(()=>{
+  if(presenceToken===token&&presencePingAt===now)presencePingAt=0;
+ });
+}
 function rpcA(n,b){return fetch(SBU+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+GAT,'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(async r=>{const t=await r.text();let j;try{j=JSON.parse(t)}catch(_){j=t}if(!r.ok)throw String((j&&j.message)||('HTTP '+r.status));return j})}
 let GAT='',GDL='2026-12-18T14:00:00+03:00';{const h=new URLSearchParams(location.hash.slice(1));if(h.get('access_token')){GAT=h.get('access_token');try{sessionStorage.setItem('dk-gat',GAT)}catch(_){}history.replaceState(null,'',location.pathname+location.search)}else if(h.get('error')){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast('Google girişi tamamlanamadı'),800)}else{try{GAT=sessionStorage.getItem('dk-gat')||''}catch(_){}}}
 const gFramed=(()=>{try{return window.self!==window.top}catch(_){return true}})();
@@ -2651,7 +2663,7 @@ function meHTML(el){if(!el)return;if(ME){el.innerHTML='Kullanıcı adın: <b>'+e
  el.querySelector('.gBack').addEventListener('click',e=>{e.preventDefault();delete el.dataset.leg;meHTML(el)});
  const inp=el.querySelector('.nmIn'),pw=el.querySelector('.nmPw'),bt=el.querySelector('.nmBt'),lg=el.querySelector('.nmLg'),msg=el.querySelector('.nmMsg');
  const ok=(r,login)=>{ME={name:r.name,token:r.token,g:!!r.g};localStorage.setItem('dk-me',JSON.stringify(ME));if(login&&r.profile&&r.profile.pro&&typeof r.profile.pro==='object'){PRO=Object.assign({xp:{},pt:0,own:['f0','t0'],av:'',fr:'f0',ti:'t0',acc:1,m:0,w:0},r.profile.pro);if(r.profile.cw&&typeof r.profile.cw==='object'){Object.assign(CWN,r.profile.cw);try{localStorage.setItem('dk-cw',JSON.stringify(CWN))}catch(e){}}if(Array.isArray(r.profile.unl)){r.profile.unl.forEach(x=>UNL.add(x))}restoreWins();rosterHTML();try{localStorage.setItem('dk-pro',JSON.stringify(PRO))}catch(e){}}
-  sendName();meHTML(document.getElementById('nMe'));meHTML(document.getElementById('rMe'));document.getElementById('gate').hidden=true;proPush();toast((login?'Tekrar hoş geldin ':'Hoş geldin ')+r.name+'!')};
+  updatePresence();sendName();meHTML(document.getElementById('nMe'));meHTML(document.getElementById('rMe'));document.getElementById('gate').hidden=true;proPush();toast((login?'Tekrar hoş geldin ':'Hoş geldin ')+r.name+'!')};
  const fail=e=>{bt.disabled=lg.disabled=false;e=String(e);if(/alinmis/.test(e))msg.textContent='Bu isim alınmış. Senin ismin ise "Giriş yap" ile şifreni gir.';else if(/yanlis/.test(e))msg.textContent='İsim veya şifre yanlış.';else if(/sifre/.test(e))msg.textContent='Şifre en az 4 karakter olmalı.';else if(/karakter/.test(e))msg.textContent='İsim 2-16 karakter olmalı.';
   else{msg.innerHTML='Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.'+(el.id==='gMe'?' <a href="#" class="gOff" style="color:#4fd1ff">Şimdilik internetsiz oyna</a>':'');const o=msg.querySelector('.gOff');if(o)o.addEventListener('click',ev=>{ev.preventDefault();document.getElementById('gate').hidden=true})}};
  const chk=()=>{const n=inp.value.trim();if(n.length<2||n.length>16){msg.textContent='İsim 2-16 karakter olmalı.';return null}if(pw.value.length<4){msg.textContent='Şifre en az 4 karakter olmalı.';return null}return n};
@@ -2659,7 +2671,7 @@ function meHTML(el){if(!el)return;if(ME){el.innerHTML='Kullanıcı adın: <b>'+e
  lg.addEventListener('click',()=>{const n=chk();if(!n)return;bt.disabled=lg.disabled=true;msg.textContent=claim?'Bağlanıyor...':'Giriş yapılıyor...';(claim?rpcA('google_claim',{p_name:n,p_pass:pw.value}).then(r=>{r.g=1;return r}):rpc('login_player',{p_name:n,p_pass:pw.value})).then(r=>{delete el.dataset.leg;ok(r,1);if(!r.g)gWarn()}).catch(e=>{if(/dogrulanmadi/.test(e)){bt.disabled=lg.disabled=false;msg.innerHTML='Bu hesap doğrulanmadığı için kapatıldı. Google ile girip <b>eski hesabını bağla</b> seçeneğini kullan, verilerin geri gelir.';return}if(/baska google|zaten/.test(e)){bt.disabled=lg.disabled=false;msg.textContent='Bu hesap ya da Google hesabın zaten başka bir hesaba bağlı.';return}fail(e)})});
  pw.addEventListener('keydown',e=>{if(e.key==='Enter')lg.click()});inp.addEventListener('keydown',e=>{if(e.key==='Enter')pw.focus()})}
 function gOk(r,login){ME={name:r.name,token:r.token,g:true};localStorage.setItem('dk-me',JSON.stringify(ME));if(r.profile&&r.profile.pro&&typeof r.profile.pro==='object'&&login){PRO=Object.assign({xp:{},pt:0,own:['f0','t0'],av:'',fr:'f0',ti:'t0',acc:1,m:0,w:0},r.profile.pro);if(r.profile.cw&&typeof r.profile.cw==='object'){Object.assign(CWN,r.profile.cw);try{localStorage.setItem('dk-cw',JSON.stringify(CWN))}catch(e){}}if(Array.isArray(r.profile.unl)){r.profile.unl.forEach(x=>UNL.add(x))}restoreWins();rosterHTML();try{localStorage.setItem('dk-pro',JSON.stringify(PRO))}catch(e){}}
- GAT='';try{sessionStorage.removeItem('dk-gat')}catch(_){}document.getElementById('gate').hidden=true;['gMe','nMe','rMe'].forEach(i=>{const e=document.getElementById(i);if(e){delete e.dataset.leg;meHTML(e)}});sendName();proPush();toast((login?'Tekrar hoş geldin ':'Hoş geldin ')+r.name+'! ✓ Doğrulandı')}
+ GAT='';try{sessionStorage.removeItem('dk-gat')}catch(_){}document.getElementById('gate').hidden=true;['gMe','nMe','rMe'].forEach(i=>{const e=document.getElementById(i);if(e){delete e.dataset.leg;meHTML(e)}});updatePresence();sendName();proPush();toast((login?'Tekrar hoş geldin ':'Hoş geldin ')+r.name+'! ✓ Doğrulandı')}
 function gErr(e,msg){e=String(e);msg.textContent=/alinmis/.test(e)?'Bu isim alınmış, başka bir isim dene.':/karakter/.test(e)?'İsim 2-16 karakter olmalı.':/JWT|expired|google girisi/.test(e)?'Google oturumu doldu, tekrar Google ile gir.':'Sunucuya ulaşılamadı, tekrar dene.';if(/JWT|expired|google girisi/.test(e)){GAT='';try{sessionStorage.removeItem('dk-gat')}catch(_){}}}
 function gWarn(closed){const g=document.getElementById('gate'),m=document.getElementById('gMe');g.hidden=false;meHTML(m);const x=g.querySelector('.gSkip');if(x)x.remove();if(!closed){const a=document.createElement('a');a.href='#';a.className='gSkip';a.textContent='Daha sonra hatırlat';a.style.cssText='display:block;margin-top:10px;font-size:13px;color:#c9b49a';a.addEventListener('click',e=>{e.preventDefault();g.hidden=true});m.parentNode.appendChild(a)}else{const p=document.createElement('p');p.className='gSkip';p.style.cssText='font-size:13px;color:#ff8a6a';p.textContent='Doğrulama süresi doldu. Devam etmek için Google ile doğrula.';m.parentNode.appendChild(p)}}
 function slotName(s){if(s===0)return ME&&ME.name;const c=NET&&NET.conns&&NET.conns.find(q=>q.slot===s);return c&&c.nm}
@@ -2668,16 +2680,44 @@ function lbResult(w){try{const cl=tmCtrl(),ws=cl[w],ls=cl[1-w],wn=slotName(ws),l
  if(ls===0)lbReport(m);else{const c=NET.conns.find(q=>q.slot===ls);if(c)[0,500,1200].forEach(t=>setTimeout(()=>{if(c.open)try{c.send(m)}catch(_){}},t))}}catch(_){}}
 function lbReport(m,tr){if(!ME)return;rpc('report_loss',{p_token:ME.token,p_winner:m.wn,p_mode:m.m,p_winner_char:m.wc,p_loser_char:m.lc}).then(()=>toast('Sonuç rank listesine işlendi'))
  .catch(e=>{if(/hizli/.test(e)&&!tr)setTimeout(()=>lbReport(m,1),21000)})}
-let rOT=0;const rankEl=document.getElementById('rank');
-function openRank(){rOT=performance.now();rankEl.hidden=false;meHTML(document.getElementById('rMe'));const L=document.getElementById('rList'),RR=document.getElementById('rRec');L.textContent='Yükleniyor...';RR.textContent='';
- rpc('list_players_by_account_level',{p_limit:300}).then(rows=>{if(!rows.length){L.innerHTML='<span style="color:#c9b49a">Henüz kayıtlı kullanıcı yok.</span>';return}
-  L.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="color:#c9b49a;text-align:left"><th>#</th><th>Kullanıcı</th><th style="text-align:right;white-space:nowrap">Hesap Lv</th><th style="text-align:right">G</th><th style="text-align:right">M</th><th style="text-align:right">%</th></tr>'+rows.map(r=>{const me=ME&&r.name.toLowerCase()===ME.name.toLowerCase();return'<tr style="'+(me?'color:#ffd23f;font-weight:bold':'')+';border-top:1px solid #3a2a24"><td>'+(r.sira<=3?['🥇','🥈','🥉'][r.sira-1]:r.sira)+'</td><td><a href="#" class="pfL" data-n="'+esc(r.name)+'" style="color:inherit">'+esc(r.name)+'</a>'+(r.fn?'<div style="font-size:11px;color:#c9b49a">'+esc(r.fn)+'</div>':'')+'</td><td style="text-align:right;color:#ffd23f">'+Number(r.account_level)+'</td><td style="text-align:right">'+r.wins+'</td><td style="text-align:right">'+r.losses+'</td><td style="text-align:right">'+Math.round(r.oran)+'</td></tr>'}).join('')+'</table>';L.querySelectorAll('.pfL').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();rankEl.hidden=true;openProf(a.dataset.n)}))})
- .catch(()=>{L.textContent='Kullanıcılar yüklenemedi. İnternet bağlantını kontrol et.'});
+let rOT=0,rankRequest=0;const rankEl=document.getElementById('rank');
+function activityText(row,now=Date.now()){
+ if(row.is_online)return 'Çevrimiçi';
+ const seen=Date.parse(row.last_seen_at);
+ if(!Number.isFinite(seen))return 'Aktiflik kaydı yok';
+ const minutes=Math.max(0,Math.floor((now-seen)/60000));
+ if(minutes<60)return 'Son görülme: '+minutes+' dk önce';
+ if(minutes<1440)return 'Son görülme: '+Math.floor(minutes/60)+' sa önce';
+ return 'Son görülme: '+new Date(seen).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
+}
+function refreshRankUsers(first=false){
+ const L=document.getElementById('rList'),request=++rankRequest;
+ return rpc('dk_list_player_activity',{p_limit:300}).then(rows=>{
+ if(rankEl.hidden||request!==rankRequest)return;
+ if(!rows.length){L.innerHTML='<span style="color:#c9b49a">Henüz kayıtlı kullanıcı yok.</span>';return}
+  L.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="color:#c9b49a;text-align:left"><th>#</th><th>Kullanıcı</th><th style="text-align:right;white-space:nowrap">Hesap Lv</th><th style="text-align:right">G</th><th style="text-align:right">M</th><th style="text-align:right">%</th></tr>'+rows.map(r=>{const me=ME&&r.name.toLowerCase()===ME.name.toLowerCase();return'<tr style="'+(me?'color:#ffd23f;font-weight:bold':'')+';border-top:1px solid #3a2a24"><td>'+(r.sira<=3?['🥇','🥈','🥉'][r.sira-1]:r.sira)+'</td><td><a href="#" class="pfL" data-n="'+esc(r.name)+'" style="color:inherit">'+esc(r.name)+'</a>'+(r.fn?'<div style="font-size:11px;color:#c9b49a">'+esc(r.fn)+'</div>':'')+'<div style="font-size:11px;color:'+(r.is_online?'#5fd38a':'#c9b49a')+'">'+esc(activityText(r))+'</div></td><td style="text-align:right;color:#ffd23f">'+Number(r.account_level)+'</td><td style="text-align:right">'+r.wins+'</td><td style="text-align:right">'+r.losses+'</td><td style="text-align:right">'+Math.round(r.oran)+'</td></tr>'}).join('')+'</table>';L.querySelectorAll('.pfL').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();rankEl.hidden=true;openProf(a.dataset.n)}))})
+ .catch(()=>{if(first&&request===rankRequest&&!rankEl.hidden)L.textContent='Kullanıcılar yüklenemedi. İnternet bağlantını kontrol et.'});
+}
+function openRank(){
+ rOT=performance.now();rankEl.hidden=false;
+ meHTML(document.getElementById('rMe'));
+ document.getElementById('rList').textContent='Yükleniyor...';
+ const RR=document.getElementById('rRec');RR.textContent='';
+ updatePresence();
+ refreshRankUsers(true);
  rpc('recent_matches',{p_limit:8}).then(rows=>{RR.innerHTML=rows.length?rows.map(r=>'<div style="border-top:1px solid #3a2a24;padding:3px 0"><b>'+esc(r.winner)+'</b>'+(r.winner_char?' ('+esc(r.winner_char)+')':'')+' yendi: '+esc(r.loser)+(r.loser_char?' ('+esc(r.loser_char)+')':'')+' <span style="color:#c9b49a">· '+(LBN[r.mode]||esc(r.mode))+'</span></div>').join(''):'<span style="color:#c9b49a">Henüz maç yok.</span>'}).catch(()=>{})}
 rpc('verify_deadline',{}).then(d=>{if(d)GDL=d;const notice=document.getElementById('verifyNotice');notice.hidden=Date.now()>Date.parse(GDL);notice.textContent='Google doğrulaması için son tarih '+gDate()+' (TSİ).';['nMe','rMe'].forEach(i=>meHTML(document.getElementById(i)))}).catch(()=>{});
 if(GAT){const m=document.getElementById('gMe');(ME&&!ME.g?rpcA('google_claim_token',{p_token:ME.token}).then(r=>gOk(r,0)):rpcA('google_me',{}).then(r=>{if(r)gOk(r,1);else{document.getElementById('gate').hidden=false;meHTML(m)}})).catch(e=>{document.getElementById('gate').hidden=false;meHTML(m);const g=m.querySelector('.nmMsg');if(g)gErr(e,g);if(/baska google|zaten/.test(e))toast('Bu Google hesabı başka bir oyuncuya bağlı')})}
 else if(ME&&!ME.g)rpc('token_status',{p_token:ME.token}).then(st=>{if(!st)return;if(st.g){ME.g=true;localStorage.setItem('dk-me',JSON.stringify(ME));return}GDL=st.deadline;gWarn(st.closed)}).catch(()=>{});
 if(!ME&&!GAT){document.getElementById('gate').hidden=false;meHTML(document.getElementById('gMe'));setTimeout(()=>{const i=document.querySelector('#gMe .nmIn');if(i)i.focus()},300)}
+updatePresence();
+setInterval(updatePresence,45000);
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'){updatePresence();if(!rankEl.hidden)refreshRankUsers()}
+});
+setInterval(()=>{
+ if(!rankEl.hidden&&document.visibilityState==='visible'&&!document.getElementById('rList').contains(document.activeElement))refreshRankUsers();
+},30000);
 document.getElementById('rX').addEventListener('click',()=>{if(performance.now()-rOT<600)return;rankEl.hidden=true});
 
 /* ---------- profil & market ---------- */
