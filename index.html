@@ -787,8 +787,15 @@ const UMUMI_REWARDS={
  supply:['COİN','Gece Primi','+420 COİN'],training:['XP','Gece Tecrübesi','+500 XP'],gloves:['AKSESUAR','Kadife Gece Bilekliği','+5 CAN'],
  title:['LAKAP','Kalabalık Ustası','PROFİL'],frame:['ÇERÇEVE','Mum Işığı','PROFİL']
 };
-const SIDE_QUEST_REWARDS={umumi:UMUMI_REWARDS,move:MOVE_REWARDS,shipment:SHIPMENT_REWARDS,kitchen:KITCHEN_REWARDS,shift:SHIFT_REWARDS,glass:GLASS_REWARDS,jokes:JOKE_REWARDS};
-const SIDE_QUEST_NAMES={umumi:'UMUMİ’DE SON DANS',move:'DURU EVSİZ KALDI!',shipment:'−5°C SEVKİYATI',kitchen:'BULAŞIKHANE',shift:'VARDİYA ALARMI',glass:'BARDAKLAR HAVADA',jokes:'FIKRA FELAKETİ'};
+const RESTROOM_REWARDS={
+ supply:['COİN','Gece Temizlik Primi','+430 COİN'],
+ training:['XP','Kabin Tecrübesi','+500 XP'],
+ gloves:['KOSTÜM','Burak’ın Koşu Bandı','KOŞUCU'],
+ title:['LAKAP','Sessiz Kaçış','PROFİL'],
+ frame:['ÇERÇEVE','Fener Işığı','PROFİL']
+};
+const SIDE_QUEST_REWARDS={restroom:RESTROOM_REWARDS,umumi:UMUMI_REWARDS,move:MOVE_REWARDS,shipment:SHIPMENT_REWARDS,kitchen:KITCHEN_REWARDS,shift:SHIFT_REWARDS,glass:GLASS_REWARDS,jokes:JOKE_REWARDS};
+const SIDE_QUEST_NAMES={restroom:'FENER NÖBETİ',umumi:'UMUMİ’DE SON DANS',move:'DURU EVSİZ KALDI!',shipment:'−5°C SEVKİYATI',kitchen:'BULAŞIKHANE',shift:'VARDİYA ALARMI',glass:'BARDAKLAR HAVADA',jokes:'FIKRA FELAKETİ'};
 function grantQuestReward(kind,key,rewardCrew){
  if(kind==='supply')PRO.pt+=Number(SIDE_QUEST_REWARDS[key].supply[2].match(/\d+/)[0]);
  if(kind==='training'){
@@ -804,7 +811,7 @@ function grantQuestReward(kind,key,rewardCrew){
   }
  }
  if(kind==='gloves'){
-  const items=PRO.relics||=[],glove={shipment:'shipment_gloves',kitchen:'kitchen_gloves',shift:'shift_headset',glass:'glass_gloves',jokes:'jokes_mic',move:'move_tape',umumi:'umumi_band'}[key];if(!items.includes(glove))items.push(glove);
+  const items=PRO.relics||=[],glove={shipment:'shipment_gloves',kitchen:'kitchen_gloves',shift:'shift_headset',glass:'glass_gloves',jokes:'jokes_mic',move:'move_tape',umumi:'umumi_band',restroom:'outfit_burak_1_hat'}[key];if(!items.includes(glove))items.push(glove);
  }
  const profileItem={title:'t_'+key,frame:'f_'+key}[kind];
  if(profileItem&&!PRO.own.includes(profileItem))PRO.own.push(profileItem);
@@ -1214,6 +1221,7 @@ const BGS=STG.map(()=>{
 });
 let bg=BGS[0];
 function floorTiles(rnd,c1,c2,c3,ln){R(0,FL,W,H-FL,c1);for(let y=FL,r=0;y<H;r++){const h=5+r*2;for(let x=-(r%2)*20;x<W;x+=40){const v=rnd();R(x,y,39,h-1,v<.33?c1:v<.66?c2:c3)}R(0,y+h-1,W,1,ln);y+=h}R(0,FL,W,1,'#00000066')}
+const RESTROOM_STAGE=4;
 function stRestroom(b,rnd){
  R(0,0,W,FL,'#343941');
  for(let y=38;y<FL;y+=11)for(let x=0;x<W;x+=16){
@@ -2753,7 +2761,7 @@ function finishSideQuest(won){
  if(!won||PRO[q.key+'Claimed'])return;
  const deck=Object.keys(SIDE_QUEST_REWARDS[q.key]);
  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
- G.cards={quest:q.key,rewardCrew:['jokes','umumi'].includes(q.key)?[q.hero.c.id]:null,deck,opened:[],focus:2};
+ G.cards={quest:q.key,rewardCrew:['jokes','umumi','restroom'].includes(q.key)?[q.hero.c.id]:null,deck,opened:[],focus:2};
  G.scr='cards';
 }
 function drawShipmentNotice(){
@@ -3323,6 +3331,148 @@ function drawUmumiQuest(){
  questFooter(open?'Sağdaki kapıya koş':'Kırmızı alandan kaç · YUMRUK / F ile sıyrıl');
  if(G.pause){R(0,0,W,H,'#130c0bcf');big('DURAKLATILDI');T('P: devam · Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
+const RESTROOM_DOORS=[199,237,275];
+const RESTROOM_ROUNDS=10,RESTROOM_CHANCES=3,RESTROOM_REVEAL=13;
+const RESTROOM_CHECK=68,RESTROOM_STEP=9;
+function restroomLightTime(round){return Math.max(39,65-(round-1)*3)}
+function beginRestroomSearch(q,random=Math.random){
+ const first=Math.floor(random()*RESTROOM_DOORS.length);
+ const second=(first+1+Math.floor(random()*2))%RESTROOM_DOORS.length;
+ q.targets=[first,second];
+ q.phase='listen';
+ q.elapsed=0;
+ q.crossing=0;
+ q.destination=q.cabin;
+ q.caught=false;
+}
+function chooseRestroomDoor(q,door){
+ if(q.phase==='light'&&door>=0&&door<RESTROOM_DOORS.length)q.destination=door;
+}
+function startRestroomQuest(){
+ resetQuestMatch('restroom',RESTROOM_STAGE);
+ const pool=CH.filter(c=>c.id!=='burak');
+ const hero=missionFighter(pool[Math.floor(Math.random()*pool.length)].id);
+ const burak=missionFighter('burak');
+ const q=G.quest;
+ Object.assign(q,{hero,burak,cast:[hero.c,burak.c],round:1,cabin:1,hits:0,direction:0});
+ beginRestroomSearch(q);
+ startTalk([
+  [-1,'Ankuva tuvaletleri. Üç kabin, tek çıkış. Burak gözü dönmüş halde seninle aynı kabine girmeye çalışıyor.'],
+  [0,'Şimdilik bir kabine saklanayım.'],
+  [-1,'Kel, beyaz bıyıklı temizlikçi koridora fener tutunca Burak korkup saklanıyor. Kabinini değiştirmek için fırsatın bu.'],
+  [-1,'Fener yanarken iki kabin kırmızı işaretlenir. İkinci işaret biraz gecikir. Oklarla, joystick ile veya kapıya dokunarak güvenli kabine geç. Üç kez yakalanırsan görev biter.']
+ ],()=>{
+  G.f=[hero,burak];
+  G.round=1;
+  startRound();
+  G.rs='fight';
+  G.scr='fight';
+ });
+}
+function stepRestroomQuest(){
+ const q=G.quest,i=hin(0,true);
+ const direction=Number(!!i.r)-Number(!!i.l);
+ q.elapsed++;
+ const freshDirection=direction&&direction!==q.direction;
+ q.direction=direction;
+ if(q.phase==='listen'){
+  if(q.elapsed>=Math.max(42,84-q.round*4)){
+   q.phase='light';q.elapsed=0;q.direction=0;sfx('round');
+  }
+  return;
+ }
+ if(q.phase==='light'){
+  if(freshDirection)chooseRestroomDoor(q,Math.max(0,Math.min(2,q.destination+direction)));
+  if(q.crossing){
+   q.crossing--;
+   if(!q.crossing)q.cabin=q.arriving;
+  }else if(q.destination!==q.cabin){
+   q.arriving=q.cabin+Math.sign(q.destination-q.cabin);
+   q.crossing=RESTROOM_STEP;
+  }
+  if(q.elapsed>=restroomLightTime(q.round)){
+   q.phase='check';q.elapsed=0;q.destination=q.cabin;
+   // A player still in the corridor can be seen as the flashlight goes out.
+   if(q.crossing)catchRestroomPlayer(q);
+   q.crossing=0;
+  }
+  return;
+ }
+ const checked=q.elapsed===20?q.targets[0]:q.elapsed===48?q.targets[1]:-1;
+ if(checked===q.cabin)catchRestroomPlayer(q);
+ if(q.elapsed<RESTROOM_CHECK)return;
+ if(q.hits>=RESTROOM_CHANCES){finishSideQuest(false);return}
+ if(q.round>=RESTROOM_ROUNDS){finishSideQuest(true);return}
+ q.round++;
+ beginRestroomSearch(q);
+}
+function catchRestroomPlayer(q){
+ if(q.caught)return;
+ q.caught=true;
+ q.hits++;
+ q.hero.hp=Math.round(q.hero.max*(RESTROOM_CHANCES-q.hits)/RESTROOM_CHANCES);
+ sfx('hit');
+}
+function drawRestroomCleaner(lit,flicker){
+ const x=55,y=143;
+ R(x-11,y-24,19,20,'#344c51');R(x-8,y-13,13,12,'#293336');
+ R(x-10,y-25,4,18,'#748789');R(x+4,y-25,3,18,'#748789');
+ R(x-8,y-42,15,16,'#cea484');R(x-7,y-44,11,3,'#edc19a');
+ R(x+3,y-37,2,2,'#3a2e29');R(x-5,y-32,12,3,'#f3eee1');
+ R(x-3,y-29,2,1,'#f3eee1');R(x+5,y-29,2,1,'#f3eee1');
+ R(x+7,y-22,12,4,'#52696c');R(x+18,y-23,10,5,'#30343a');
+ R(x+26,y-24,3,7,lit?'#fff0aa':'#8e8e7b');
+ if(lit){
+  ctx.save();ctx.fillStyle=flicker?'#fff0a53c':'#fff0a55a';
+  ctx.beginPath();ctx.moveTo(x+28,y-22);ctx.lineTo(319,59);ctx.lineTo(319,155);ctx.closePath();ctx.fill();ctx.restore();
+ }
+}
+function drawRestroomQuest(){
+ const q=G.quest,lit=q.phase==='light',checking=q.phase==='check';
+ X.drawImage(bg,0,0,W,H);
+ R(0,34,W,FL-34,'#11172056');
+ drawRestroomCleaner(lit,q.elapsed%12<2);
+ const checked=checking&&q.elapsed>=14?(q.elapsed<35?q.targets[0]:q.targets[1]):-1;
+ for(let index=0;index<RESTROOM_DOORS.length;index++){
+  const x=RESTROOM_DOORS[index];
+  const danger=(lit||checking)&&(index===q.targets[0]||index===q.targets[1]&&(checking||q.elapsed>=RESTROOM_REVEAL));
+  const safe=lit&&q.elapsed>=RESTROOM_REVEAL&&!danger;
+  const color=danger?'#ff786d':safe?'#95e9ae':'#8eaaa7';
+  R(x+1,52,30,90,danger?'#7639364a':safe?'#2e865742':'#18262b36');
+  frame(x,51,32,91,color,index===q.cabin?2:1);
+  T(danger?'×':safe?'✓':String(index+1),x+16,57,8,color);
+  if(index===q.cabin&&!q.crossing){
+   R(x+4,63,24,29,'#17282b');
+   drawP(q.hero.c,'n',x+6,64,.62,1);
+   T('SEN',x+16,104,6,'#ffe490');
+  }
+  const opened=checked===index&&(q.elapsed>=17&&q.elapsed<=29||q.elapsed>=45&&q.elapsed<=59);
+  if(opened){R(x+2,111,28,25,'#211719');T('BAKIYOR',x+16,124,5.8,'#ff967c')}
+ }
+ if(q.crossing){
+  const from=RESTROOM_DOORS[q.cabin]+16,to=RESTROOM_DOORS[q.arriving]+16;
+  const x=from+(to-from)*(1-q.crossing/RESTROOM_STEP);
+  drawF(q.hero,x,FL,'walk',G.tk);
+ }
+ const bx=lit?149:checked<0?172:RESTROOM_DOORS[checked]-7;
+ drawF(q.burak,bx,FL,lit?'guard':q.phase==='listen'?'walk':'idle',G.tk);
+ R(4,4,W-8,20,'#182022ef');
+ T('CAN '+(RESTROOM_CHANCES-q.hits)+'/'+RESTROOM_CHANCES,10,14,7,'#ffd9d0','left');
+ T('FENER NÖBETİ',160,14,8,'#ffe89e');
+ T(q.round+'/'+RESTROOM_ROUNDS,310,14,7,'#c3ebdf','right');
+ let cue='BURAK YAKLAŞIYOR',tip='Kabininde kal · Feneri bekle',color='#ecd4bd';
+ if(lit){
+  cue='FENER AÇIK!';tip=q.elapsed<RESTROOM_REVEAL?'İkinci işareti gözle':'Güvenli kabine geç · Oklar / Joystick / Dokun';color='#ffecaa';
+  R(91,68,90,4,'#302923');R(91,68,90*(1-q.elapsed/restroomLightTime(q.round)),4,'#ffe898');
+ }else if(checking){
+  cue=q.caught?'YAKALANDIN!':'BURAK KAPILARI AÇIYOR';
+  tip=q.caught?'Bir can kaybettin':'Sessiz kal';
+  color=q.caught?'#ff9b8c':'#f0d7c1';
+ }
+ T(cue,137,57,6.5,color);
+ questFooter(tip);
+ if(G.pause){R(0,0,W,H,'#130c0bcf');big('DURAKLATILDI');T('P: devam · Q: ana menü',W/2,102,8,'#f3e6cf')}
+}
 function startRound(){
  G.f.forEach((f,i)=>Object.assign(f,{uc:0,ucS:[],x:i?220:100,y:0,vx:0,vy:0,face:i?-1:1,hp:f.max,lag:f.max,en:f.pk&&f.pk.start?36:30,finU:0,sw:0,pendingSpecial:null,st:'idle',atk:null,mind:0,frz:0,charm:0,sleep:0,hide:0,blind:0,bub:null,stun:0,guard:false,call:null,ai:{t:0,hold:{}}}));
  if(G.res)G.res.forEach(f=>f&&Object.assign(f,{hp:f.max,lag:f.max,en:30,st:'idle',atk:null,stun:0,bub:null}));G.pr=[];G.fx=[];G.rs='intro';G.rt=110;G.clock=3600;G.final=G.f[0].wins===1&&G.f[1].wins===1;
@@ -3389,6 +3539,7 @@ function fightStep(){
  if(G.quest?.key==='jokes'){stepJokeQuest();return}
  if(G.quest?.key==='move'){stepMoveQuest();return}
  if(G.quest?.key==='umumi'){stepUmumiQuest();return}
+ if(G.quest?.key==='restroom'){stepRestroomQuest();return}
  G.fx.forEach(e=>e.t++);G.fx=G.fx.filter(e=>e.t<(e.c==='heart'?24:(e.c==='paper'||e.c==='shift')?60:12));
  if(G.ult){if(G.shake>0)G.shake--;ultStep();return}
  if(G.stop>0){
@@ -3703,6 +3854,7 @@ function drawFight(){
  if(G.quest?.key==='jokes'){drawJokeQuest();return}
  if(G.quest?.key==='move'){drawMoveQuest();return}
  if(G.quest?.key==='umumi'){drawUmumiQuest();return}
+ if(G.quest?.key==='restroom'){drawRestroomQuest();return}
  const sx=G.shake?(Math.random()*4-2|0):0,sy=G.shake?(Math.random()*3-1|0):0;
  X.setTransform(SC,0,0,SC,sx*SC,sy*SC);
  X.drawImage(bg,0,0,W,H);
@@ -3764,7 +3916,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.64';
+const VER='v1.65';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -3954,7 +4106,8 @@ const storyMissions=[
  {key:'glass',name:'Bardaklar Havada',place:'Bar İçi',stage:BAR_INSIDE,run:startGlassQuest},
  {key:'jokes',name:'Fıkra Felaketi',place:'Bar İçi',stage:BAR_INSIDE,run:startJokeQuest,previewCrew:['yigit'],randomListener:true},
  {key:'move',name:'Duru Evsiz Kaldı!',place:'Ankuva Merdivenler',stage:2,run:startMoveQuest},
- {key:'umumi',name:'UMUMİ’de Son Dans',place:'UMUMİ',stage:8,run:startUmumiQuest,previewCrew:[],randomCrew:true}
+ {key:'umumi',name:'UMUMİ’de Son Dans',place:'UMUMİ',stage:8,run:startUmumiQuest,previewCrew:[],randomCrew:true},
+ {key:'restroom',name:'Fener Nöbeti',place:'Ankuva Tuvaletleri',stage:RESTROOM_STAGE,run:startRestroomQuest,previewCrew:['burak'],randomCrew:true}
 ];
 const missionArtCache=new Map();
 function missionTile(m){
@@ -4318,7 +4471,8 @@ FRM.f_glass={n:'Kristal Parıltı',p:0,c:'border:4px solid #98dce5;box-shadow:0 
 FRM.f_jokes={n:'Sahne Işığı',p:0,c:'border:4px solid #c99261;box-shadow:0 0 8px #ffe294'};
 FRM.f_umumi={n:'Mum Işığı',p:0,c:'border:4px solid #e1aa67;box-shadow:0 0 6px #93613e'};
 FRM.f_move={n:'Nakliye Etiketi',p:0,c:'border:4px solid #be8e65;box-shadow:0 0 0 2px #4e372b'};
-const TIT={t_umumi:{n:'Kalabalık Ustası',p:0},t_move:{n:'Koli Cambazı',p:0},t_glass:{n:'Bardak Cambazı',p:0},t_jokes:{n:'Fıkra Felaketi',p:0},t_shift:{n:'Son Dakika Kaptanı',p:0},t_kitchen:{n:'Meteor Savar',p:0},t_shipment:{n:'Ayazda Sevkiyat',p:0},t0:{n:'Yeni Başlayan',p:0},t1:{n:'Kapanış Ustası',p:200},t2:{n:'Bar Canavarı',p:300},t3:{n:'Tepsi Ninjası',p:300},t4:{n:'Rush Hour Kralı',p:400},t5:{n:'Vardiya Kurdu',p:500},t6:{n:'Shift Efsanesi',p:800},t7:{n:'Federal Efsanesi',p:1500},t8:{n:'Son Siparişin Efendisi',p:600},t9:{n:'Tezgâhın Hayaleti',p:700},t10:{n:'Gece Nöbetçisi',p:350}};
+FRM.f_restroom={n:'Fener Işığı',p:0,c:'border:4px solid #d6bd7b;box-shadow:0 0 8px #ffe5a0'};
+const TIT={t_restroom:{n:'Sessiz Kaçış',p:0},t_umumi:{n:'Kalabalık Ustası',p:0},t_move:{n:'Koli Cambazı',p:0},t_glass:{n:'Bardak Cambazı',p:0},t_jokes:{n:'Fıkra Felaketi',p:0},t_shift:{n:'Son Dakika Kaptanı',p:0},t_kitchen:{n:'Meteor Savar',p:0},t_shipment:{n:'Ayazda Sevkiyat',p:0},t0:{n:'Yeni Başlayan',p:0},t1:{n:'Kapanış Ustası',p:200},t2:{n:'Bar Canavarı',p:300},t3:{n:'Tepsi Ninjası',p:300},t4:{n:'Rush Hour Kralı',p:400},t5:{n:'Vardiya Kurdu',p:500},t6:{n:'Shift Efsanesi',p:800},t7:{n:'Federal Efsanesi',p:1500},t8:{n:'Son Siparişin Efendisi',p:600},t9:{n:'Tezgâhın Hayaleti',p:700},t10:{n:'Gece Nöbetçisi',p:350}};
 const avP=id=>{const c=CH.find(q=>q.id===id);return c&&c.boss?400:150};
 const avImg=id=>{const c=CH.find(q=>q.id===id);return c?getP(c).toDataURL():''};
 const accLv=x=>1+Math.floor((x||0)/300);
@@ -4513,9 +4667,9 @@ function pfRender(d,own){pfBox.classList.toggle('accessoryProfile',own&&pfTab===
    '<button type="button" class="pfBuyRelic"'+(PRO.pt<DENIZ_BOOTS_PRICE?' disabled':'')+'>🪙 '+DENIZ_BOOTS_PRICE+'</button>';
   h+='<div style="max-height:52vh;overflow:auto"><p style="margin:4px 0"><b>Ekipman</b></p>'+grid([
    '<div style="border:1px solid #3a2a24;border-radius:8px;padding:6px;text-align:center;font-size:12px"><div style="font-size:26px">'+REL[DENIZ_BOOTS][0]+'</div><div>'+esc(REL[DENIZ_BOOTS][1])+'</div>'+bootsAction+'</div>'
-  ])+'<p style="margin:10px 0 4px"><b>Çerçeveler</b></p>'+grid(Object.entries(FRM).filter(([k])=>!['f_shipment','f_kitchen','f_shift','f_glass','f_jokes','f_move'].includes(k)||PRO.own.includes(k)).map(([k,f])=>item(k,f.n,f.p,PRO.own.includes(k)||!f.p,PRO.fr===k,'<div style="width:40px;height:50px;margin:auto;border-radius:6px;background:#120a08;'+f.c+'"></div>')));
+  ])+'<p style="margin:10px 0 4px"><b>Çerçeveler</b></p>'+grid(Object.entries(FRM).filter(([k])=>!['f_shipment','f_kitchen','f_shift','f_glass','f_jokes','f_move','f_restroom'].includes(k)||PRO.own.includes(k)).map(([k,f])=>item(k,f.n,f.p,PRO.own.includes(k)||!f.p,PRO.fr===k,'<div style="width:40px;height:50px;margin:auto;border-radius:6px;background:#120a08;'+f.c+'"></div>')));
   h+='<p style="margin:10px 0 4px"><b>Kaybedince çalan şarkı</b> <span style="font-size:12px;color:#c9b49a">(Sen kaybedince karakterin şarkısı yerine bu çalar)</span></p>'+grid([item('s0','Karakterin kendi şarkısı',0,true,!PRO.sg||PRO.sg==='s0','')].concat(Object.entries(SGS).map(([k,g])=>item(k,'♪ '+g.n+' <a href="#" class="sgPrev" data-f="'+g.f+'" style="color:#4fd1ff">dinle</a>',g.p,PRO.own.includes(k),PRO.sg===k,''))));
-  h+='<p style="margin:10px 0 4px"><b>Unvanlar</b></p>'+grid(Object.entries(TIT).filter(([k])=>!['t_shipment','t_kitchen','t_shift','t_glass','t_jokes','t_move'].includes(k)||PRO.own.includes(k)).map(([k,t])=>item(k,t.n,t.p,PRO.own.includes(k)||!t.p,PRO.ti===k,'')));
+  h+='<p style="margin:10px 0 4px"><b>Unvanlar</b></p>'+grid(Object.entries(TIT).filter(([k])=>!['t_shipment','t_kitchen','t_shift','t_glass','t_jokes','t_move','t_restroom'].includes(k)||PRO.own.includes(k)).map(([k,t])=>item(k,t.n,t.p,PRO.own.includes(k)||!t.p,PRO.ti===k,'')));
   h+='<p style="margin:10px 0 4px"><b>Avatarlar</b> <span style="font-size:12px;color:#c9b49a">(Bir karakter Lv 8 olunca avatarı hediye)</span></p>'+grid(CH.map(c=>{const k='a_'+c.id;return item(k,c.full,avP(c.id),PRO.own.includes(k),PRO.av===k,'<i style="display:block;width:40px;height:50px;margin:auto;background:url('+getP(c).toDataURL()+') center/cover;image-rendering:pixelated;border-radius:4px"></i>')}))+'</div>'}
  pfBox.innerHTML=h+pfClose();pfBox.scrollTop=0;pfBind();
  bindRewardCodes();
@@ -4541,6 +4695,11 @@ cv.addEventListener('pointerdown',e=>{
  if(quickSelect&&G.scr==='select'&&x>=172&&x<=304){
   if(y>=119&&y<=143){prs.add('Enter');return}
   if(y>=148&&y<=162){quickSelect=false;G.mode=3;G.scr='title';openNet();return}
+ }
+ if(G.scr==='fight'&&G.quest?.key==='restroom'&&!G.pause){
+  const door=RESTROOM_DOORS.findIndex(left=>x>=left-2&&x<=left+34);
+  if(door>=0&&y>=46&&y<=149)chooseRestroomDoor(G.quest,door);
+  return;
  }
  const gearSide=x>=160?1:0,gearX=gearSide?209:53;
  if(canPickGear(gearSide)&&x>=gearX&&x<=gearX+102&&y>=154&&y<=168){pickFightGear(gearSide);return}
