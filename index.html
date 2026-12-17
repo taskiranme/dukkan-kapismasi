@@ -149,6 +149,11 @@ html.paused .sys .resume{display:block}
 #pfCodeForm > div{display:flex;flex-wrap:wrap;gap:6px}
 #pfCodeForm input{flex:1 1 12ch;min-width:0;padding:8px;border:2px solid var(--edge);border-radius:8px;background:#120a08;color:#f3e6cf;font-size:16px}
 #pfCodeForm button{flex:0 1 auto;width:auto;margin:0}
+.rewardCodeList{margin-top:12px}
+.rewardCodeList summary{cursor:pointer;color:#ffd23f}
+.rewardCodeList h3{margin:12px 0 4px;font-size:14px}
+#prof .rewardCodeList button{display:flex;justify-content:space-between;align-items:center;gap:4px 8px;flex-wrap:wrap;text-align:left;margin:4px 0;padding:7px 9px}
+.rewardCodeList button small{color:#d7ac88}
 #pfCodeForm output{display:block;margin-top:8px;color:#ffe0aa;font-size:13px}
 </style>
 <div class="ios" id="gate" hidden style="z-index:70"><div style="max-width:380px"><b style="font-size:20px">👋 Hoş geldin!</b><p style="margin:6px 0 10px">Oynamak için hesabınla gir. Kullanıcılar listesinde ve profilinde seçtiğin isim görünecek.</p><p id="verifyNotice" style="color:#ffd23f;font-size:14px">Google doğrulaması için son tarih 18 Aralık saat 14.00 (TSİ).</p><div id="gMe"></div><button type="button" class="sec" id="loginBack">← Ana menüye dön</button></div></div>
@@ -3625,7 +3630,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.61';
+const VER='v1.62';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -4266,10 +4271,45 @@ document.getElementById('loginBack').onclick=navigateBack;
  const el=document.getElementById(id),button=document.createElement('button');
  button.type='button';button.className='bk';button.textContent='← Geri';button.onclick=navigateBack;el.appendChild(button);
 });
+const STANDARD_CODE_GROUPS = [
+ ["Çerçeveler",[
+  ["FEDERAL-GUMUS","own","f2","Gümüş profil çerçevesi"],
+  ["BRONZ-KENAR","own","f1","Bronz profil çerçevesi"],
+  ["NEON-ISIK","own","f4","Neon profil çerçevesi"],
+  ["BUZ-CERCEVE","own","f6","Buz profil çerçevesi"],
+  ["ATES-CERCEVE","own","f5","Ateş profil çerçevesi"]
+ ]],
+ ["Lakaplar",[
+  ["KAPANIS-USTASI","own","t1","Kapanış Ustası lakabı"],
+  ["BAR-CANAVARI","own","t2","Bar Canavarı lakabı"],
+  ["TEPSI-NINJASI","own","t3","Tepsi Ninjası lakabı"],
+  ["VARDIYA-KURDU","own","t5","Vardiya Kurdu lakabı"],
+  ["GECE-NOBETI","own","t10","Gece Nöbetçisi lakabı"]
+ ]],
+ ["Avatarlar",[
+  ["NAZLI-PORTRE","own","a_nazli","Nazlı avatarı"],
+  ["RIFAT-PORTRE","own","a_rifat","Rıfat avatarı"],
+  ["MIRAY-PORTRE","own","a_miray","Miray avatarı"],
+  ["SINA-PORTRE","own","a_sina","Sina avatarı"]
+ ]],
+ ["Aksesuarlar",[
+  ["DENIZ-BOT","relic","deniz_boots","Deniz’in Timberland botları"],
+  ["ELIS-BILEZIK","relic","elis","Elis’in bileziği"],
+  ["EYLUL-AYCICEGI","relic","eylul","Eylül’ün ayçiçeği"],
+  ["MIRAY-KEP","relic","miray","Miray’ın kepi"],
+  ["EREN-PLAK","relic","eren_extra","Eren’in favori plağı"],
+  ["YILDIZ-KUMANDA","relic","yildiz_extra","Yıldız’ın oyun kumandası"],
+  ["SINA-ROZET","relic","sina","Sina’nın rozeti"],
+  ["HEVAL-NAZAR","relic","heval","Heval’in nazar boncuğu"]
+ ]],
+ ["Şarkılar",[
+  ["ILY-FEDO","own","s1","ILY FEDO"],
+  ["KINA-YAK","own","s2","Öldüm Kına Yak"],
+  ["AH-FEDERAL","own","s3","Allah Kahretsin"]
+ ]]
+];
 const REWARD_CODES = new Map([
- ['FEDERAL-GUMUS',{kind:'own',id:'f2',label:'Gümüş profil çerçevesi'}],
- ['KAPANIS-USTASI',{kind:'own',id:'t1',label:'Kapanış Ustası lakabı'}],
- ['DENIZ-BOT',{kind:'relic',id:DENIZ_BOOTS,label:'Deniz’in Timberland botları'}],
+ ...STANDARD_CODE_GROUPS.flatMap(([,rewards])=>rewards.map(([code,kind,id,label])=>[code,{kind,id,label}])),
  ['BOSS-TUGSER',{kind:'boss',id:'tugser',label:'Tuğser karakteri'}],
  ['BOSS-ARGUN',{kind:'boss',id:'argun',label:'Argun karakteri'}]
 ]);
@@ -4295,7 +4335,13 @@ function redeemRewardCode(input){
  return {ok:true,message:label+' açıldı.'};
 }
 function rewardCodePanel(){
- return '<form id="pfCodeForm"><label for="pfCodeInput">Ödül kodu</label><div><input id="pfCodeInput" name="code" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button type="submit">Kodu kullan</button></div><output aria-live="polite"></output></form>';
+ const accessories=new Set(ownedAccessories());
+ const groups=STANDARD_CODE_GROUPS.map(([title,rows])=>'<section><h3>'+esc(title)+'</h3>'+rows.map(([code,kind,id,label])=>{
+  const owned=kind==='relic'?accessories.has(id):PRO.own.includes(id);
+  return '<button type="button" class="sec" data-reward-code="'+esc(code)+'"'+(owned?' disabled':'')+'><strong>'+esc(code)+'</strong><small>'+esc(label)+(owned?' · Açık':'')+'</small></button>';
+ }).join('')+'</section>').join('');
+ return '<form id="pfCodeForm"><label for="pfCodeInput">Ödül kodu</label><div><input id="pfCodeInput" name="code" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button type="submit">Kodu kullan</button></div><output aria-live="polite"></output></form>'
+  +'<details class="rewardCodeList"><summary>Standart kodları göster</summary>'+groups+'</details>';
 }
 function pfRender(d,own){pfBox.classList.toggle('accessoryProfile',own&&pfTab==='relic');if(own){const lv={};for(const k in PRO.xp)lv[k]=LV(k);d={name:ME?ME.name:'Misafir',g:!!ME?.g,fn:PRO.fn,bio:PRO.bio,ig:PRO.ig,tt:PRO.tt,av:PRO.av,fr:PRO.fr,ti:PRO.ti,lv,m:PRO.m,w:PRO.w,xp:Object.values(PRO.xp).reduce((a,b)=>a+b,0)}}
  const fr=FRM[d.fr]||FRM.f0,ti=TIT[d.ti]||TIT.t0,av=d.av&&d.av.startsWith('a_')?avImg(d.av.slice(2)):'';
@@ -4324,11 +4370,19 @@ function pfRender(d,own){pfBox.classList.toggle('accessoryProfile',own&&pfTab===
   h+='<p style="margin:10px 0 4px"><b>Avatarlar</b> <span style="font-size:12px;color:#c9b49a">(Bir karakter Lv 8 olunca avatarı hediye)</span></p>'+grid(CH.map(c=>{const k='a_'+c.id;return item(k,c.full,avP(c.id),PRO.own.includes(k),PRO.av===k,'<i style="display:block;width:40px;height:50px;margin:auto;background:url('+getP(c).toDataURL()+') center/cover;image-rendering:pixelated;border-radius:4px"></i>')}))+'</div>'}
  pfBox.innerHTML=h+pfClose();pfBox.scrollTop=0;pfBind();
  const codeForm=pfBox.querySelector('#pfCodeForm');
+ pfBox.querySelectorAll('[data-reward-code]').forEach(button=>button.onclick=()=>{
+  codeForm.elements.code.value=button.dataset.rewardCode;
+  codeForm.elements.code.focus();
+ });
  if(codeForm)codeForm.onsubmit=event=>{
   event.preventDefault();
   const field=codeForm.elements.code;
   const result=redeemRewardCode(field.value);
-  if(result.ok)pfRender(null,true);
+  if(result.ok){
+   const expanded=pfBox.querySelector('.rewardCodeList').open;
+   pfRender(null,true);
+   pfBox.querySelector('.rewardCodeList').open=expanded;
+  }
   const activeForm=pfBox.querySelector('#pfCodeForm');
   activeForm.querySelector('output').textContent=result.message;
  };
