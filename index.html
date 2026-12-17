@@ -603,12 +603,11 @@ function giveCard(kind,id,level){
    if(dup)PRO.pt+=50;else bag.push(id);
    return [legendary(id)?'EFSANEVİ':'NADİR',REL[id][1],dup?'+50 COİN':'ENVANTERDE']
   }
-  const owned=(PRO.gear||={});
-  const mask=(owned[id]||0)|LACC(LV(id));
-  const options=[[8,'Bileklik'],[16,'Altın bot'],[1,'Kolye'],[32,'Taç'],[64,'Ateş aurası']];
-  const gift=options.find(([bit])=>!(mask&bit));
-  if(gift)owned[id]=(owned[id]||0)|gift[0];
-  return ['AKSESUAR',name,gift?gift[1]:bonus()];
+  const owned=ownedAccessories();
+  const reward=CARD_ACCESSORIES.map(([bit])=>cardAccessoryId(id,bit)).find(key=>!owned.includes(key));
+  if(!reward)return ['AKSESUAR',name,bonus()];
+  (PRO.relics||=[]).push(reward);
+  return ['AKSESUAR',REL[reward][1],'ENVANTERDE'];
  }
  const items=['f1','t1',...CH.filter(c=>!c.boss).map(c=>'a_'+c.id)].filter(k=>!PRO.own.includes(k));
  if(!items.length)return ['HEDİYE','COİN',bonus()];
@@ -879,7 +878,7 @@ function drawF(f,ox,oy,st,t,sc=1){const L=f.lvl|0;if(L<5||st==='ko'||st==='down'
  drawFb(f,ox,oy,st,t,sc);
  if(T.sp)for(let k=0;k<T.sp;k++){const ph=(G.tk+k*23)%60;if(ph>30)continue;const r1=Math.abs(Math.sin(k*12.9898+L)*43758.5)%1,r2=Math.abs(Math.sin(k*78.233+L*3)*24634.6)%1,x=Math.round(ox+(r1-.5)*40*sc),y=Math.round(oy-(8+r2*64)*sc*by),z=ph<15?1:0;ctx.fillStyle=k%2?T.col:'#ffffff';R(x,y-1-z,1,3+2*z,ctx.fillStyle);R(x-1-z,y,3+2*z,1,ctx.fillStyle)}}
 function drawFb(f,ox,oy,st,t,sc=1){const c=f.c,up=st!=='ko'&&st!=='down';if(f.acc&64&&up&&PRO.acc!==0){const by=c.by||1;for(let k=0;k<16;k++){const h=(G.tk*1.6+k*11)%40,xx=ox-11*sc+((k*7)%22)*sc+Math.sin((G.tk+k)*.5)*2;ctx.globalAlpha=Math.max(0,.95-h/48);R(xx,oy-2-h*1.6*sc*by,3*sc,4*sc,h<12?'#fff2a0':h<26?'#ff9a2a':'#ff4a1a')}ctx.globalAlpha=1}if(f.acc&4&&st!=='ko'&&st!=='down'){const a=.25+.12*Math.sin(G.tk*.15);ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.ellipse(ox,oy-44*sc*(c.by||1),20*sc*(c.bx||1),50*sc*(c.by||1),0,0,7);ctx.fill();ctx.restore()}if(!c.bx&&!c.by)drawF0(f,ox,oy,st,t,sc);else{ctx.save();ctx.translate(ox,oy);ctx.scale(c.bx||1,c.by||1);ctx.translate(-ox,-oy);drawF0(f,ox,oy,st,t,sc);ctx.restore()}
- if(up&&REL[f.relic]&&!['gulin','kenan'].includes(f.relic)&&PRO.acc!==0){ctx.save();ctx.font=10*sc+'px sans-serif';ctx.textAlign='center';ctx.fillText(REL[f.relic][0],ox-f.face*13*sc,oy-20*sc);ctx.restore()}
+ if(up&&REL[f.relic]&&!REL[f.relic][4]&&!['gulin','kenan'].includes(f.relic)&&PRO.acc!==0){ctx.save();ctx.font=10*sc+'px sans-serif';ctx.textAlign='center';ctx.fillText(REL[f.relic][0],ox-f.face*13*sc,oy-20*sc);ctx.restore()}
  if(f.acc&32&&up&&PRO.acc!==0){const cy=Math.round(oy-55*sc*(c.by||1)+Math.sin(G.tk*.12)*1.5),cx=Math.round(ox),u=Math.max(1,Math.round(sc));R(cx-4*u,cy,8*u,2*u,'#e8b830');R(cx-4*u,cy-2*u,u,2*u,'#e8c860');R(cx-.5*u,cy-3*u,u,3*u,'#e8c860');R(cx+3*u,cy-2*u,u,2*u,'#e8c860');R(cx-1*u,cy,u,u,'#d01a3a');R(cx-4*u,cy+1*u,8*u,u,'#c89a20')}}
 function drawF0(f,ox,oy,st,t,sc=1){
  const c=f.acc&&PRO.acc!==0?accC(f.c,f.acc):f.c,U=Math.round(2*sc),fl=f.atk&&f.atk.d.flip&&f.atk.t>=f.atk.d.su?-1:1,d=f.face*fl;
@@ -1066,7 +1065,7 @@ muBtn.addEventListener('click',()=>{audioInit();toggleMute()});
 /* ---------- girdi ---------- */
 const dn=new Set(),prs=new Set();
 const BLOCK=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Backspace'];
-addEventListener('keydown',e=>{if(!gearPicker.hidden){if(e.code==='Escape'||e.code==='Backspace'){e.preventDefault();closeGearPicker()}return}if(e.code==='KeyE'&&canPickGear(mySide())){e.preventDefault();if(!e.repeat)pickFightGear(mySide());return}if(e.target&&e.target.tagName==='INPUT')return;audioInit();if(NET&&NET.live&&NET.role==='host'&&P2C.has(e.code)){e.preventDefault();return}if(BLOCK.includes(e.code)&&e.target.tagName!=='BUTTON')e.preventDefault();const k=lmap(e.code);if(!k)return;if(!e.repeat)prs.add(k);dn.add(k)});
+addEventListener('keydown',e=>{if(!gearPicker.hidden){if(e.code==='Escape'||e.code==='Backspace'){e.preventDefault();closeGearPicker()}return}if(e.code==='KeyE'){const side=[mySide(),1-mySide()].find(canPickGear);if(side!==undefined){e.preventDefault();if(!e.repeat)pickFightGear(side);return}}if(e.target&&e.target.tagName==='INPUT')return;audioInit();if(NET&&NET.live&&NET.role==='host'&&P2C.has(e.code)){e.preventDefault();return}if(BLOCK.includes(e.code)&&e.target.tagName!=='BUTTON')e.preventDefault();const k=lmap(e.code);if(!k)return;if(!e.repeat)prs.add(k);dn.add(k)});
 addEventListener('keyup',e=>{dn.delete(e.code);const m=lmap(e.code);if(m)dn.delete(m)});
 addEventListener('blur',()=>dn.clear());
 {const held=new Map();
@@ -1363,13 +1362,35 @@ const REL={
 gulin:['🎸','Elektro gitar','gulin','Gitar Parçalama'],kenan:['🏀','Basket topu','rBall','Basket Atışı'],duru:['🍽️','Servis tepsisi','rTray','Tepsi Bumerang'],firat:['🌹','Kırmızı gül','rRose','Gül Atışı'],nazli:['📱','Telefon','nazli','Selfie Çekmek'],barmen:['🥽','Kaynak maskesi','barmen','Kaynak Makinesi'],garson:['📕','Kural kitabı','garson','Kural Kitabı'],asci:['🍳','Tava','asci','Tava Darbesi'],deniz:['🍸','Shaker','deniz','Double Shake'],yagiz:['🃏','İskambil destesi','yagiz','Kart Numarası'],tugser:['📜','Altın bordro','tugser','Bordro Yağmuru'],argun:['📡','Altın modem','argun_dad','Wi-Fi Dalgası'],
 ozan:['👕','Beyaz tişört'],selma:['🎀','Puantiyeli bandana'],burak:['👟','Adidas','speed'],miray:['🧢','Şapka','hp'],rifat:['⌚','Saat','speed'],eren:['🎧','Kulaklık','power'],eylul:['🌻','Ayçiçeği'],furkan:['🧤','Eldiven','power'],sina:['🎖️','Rozet','hp'],elis:['🦋','Kelebek toka'],yildiz:['⭐','Yıldız','hp'],yunus:['🐬','Yunus rozeti','speed'],heval:['🧿','Nazar boncuğu','hp'],ilayda:['💎','Taşlı toka'],emre:['🧣','Atkı','hp'],mert:['⚡','Şimşek','speed'],kadir:['💪','Pazubant','power'],ozlem:['💍','Yüzük','hp'],yigit:['🧲','Mıknatıs','power'],irmak:['🌊','Dalga rozeti','speed'],barista:['☕','Fincan','power']
 };
+const CARD_ACCESSORIES=[[8,'📿','Bileklik'],[16,'🥾','Altın bot'],[1,'📿','Kolye'],[32,'👑','Taç'],[64,'🔥','Ateş aurası']];
+const cardAccessoryId=(fighter,bit)=>'card_'+fighter+'_'+bit;
+const accessorySource={};
+for(const c of CH){
+ if(REL[c.id])accessorySource[c.id]=c.name;
+ for(const [bit,icon,name] of CARD_ACCESSORIES){
+  const key=cardAccessoryId(c.id,bit);
+  REL[key]=[icon,c.id==='elis'&&bit===8?'Elis’in Bileziği':c.full+' · '+name,'',null,bit];
+  accessorySource[key]=c.name;
+ }
+}
+function ownedAccessories(){
+ const owned=new Set(Array.isArray(PRO.relics)?PRO.relics:[]);
+ // Older saves stored Story card awards as a bitmask per opponent.
+ for(const [fighter,mask] of Object.entries(PRO.gear||{})){
+  for(const [bit] of CARD_ACCESSORIES){
+   const key=cardAccessoryId(fighter,bit);
+   if((mask&bit)&&Object.hasOwn(REL,key))owned.add(key);
+  }
+ }
+ return [...owned].filter(id=>Object.hasOwn(REL,id));
+}
 const legendary=id=>id==='argun'||id==='tugser';
 function loadout(e,bag){
  const out={};for(const c of CH){const k=e?.[c.id];if(typeof k==='string'&&Object.hasOwn(REL,k)&&(!bag||bag.includes(k))&&!Object.values(out).includes(k))out[c.id]=k}return out
 }
-const myGear=()=>loadout(PRO.equip,PRO.relics||[]);
+const myGear=()=>loadout(PRO.equip,ownedAccessories());
 function fighterGear(f,s){
- if(!NET?.live)return s===0?myGear()[f.c.id]:null;
+ if(!NET?.live)return s===0||G.mode===2?myGear()[f.c.id]:null;
  const slot=f.slot??s;return slot===0?(NET.role==='host'?myGear()[f.c.id]:null):NET.conns?.find(q=>q.slot===slot)?.equip?.[f.c.id]
 }
 for(const [key,k] of [['rBall','c_ball'],['rTray','tray'],['rRose','rose']])SP[key]={n:'sp',su:12,ac:4,re:16,spawn:f=>PJ(f,{k,vx:4*f.face,y:26,w:12,h:12,dmg:k==='tray'?12:18,kd:1,nocol:1,boom:k==='tray'?1:0})};
@@ -1379,16 +1400,16 @@ function gearLabel(id){
  return icon+' '+name+'<small>'+(skill||({speed:'Hız +%5',hp:'Can +5',power:'Güç +%5'})[effect]||'Kozmetik')+'</small>';
 }
 function relicPanel(){
- const bag=PRO.relics||[],equipped=myGear();
- const ids=CH.map(c=>c.id).filter(id=>REL[id]).sort((a,b)=>Number(bag.includes(b))-Number(bag.includes(a)));
+ const bag=ownedAccessories(),equipped=myGear();
+ const ids=Object.keys(REL).sort((a,b)=>Number(bag.includes(b))-Number(bag.includes(a)));
  return '<div class="gearRows">'+ids.map(id=>{
   const who=CH.find(c=>equipped[c.id]===id);
   if(bag.includes(id))return '<button type="button" data-rel="'+id+'">'+gearLabel(id)+(who?'<small>'+who.name+' takıyor</small>':'')+'</button>';
-  return '<div class="gearLocked">🔒 '+gearLabel(id)+'<small>'+CH.find(c=>c.id===id).name+' · Story</small></div>';
+  return '<div class="gearLocked">🔒 '+gearLabel(id)+'<small>'+accessorySource[id]+' · Story</small></div>';
  }).join('')+'</div>';
 }
 function equipRelic(fighter,id){
- if(!UNL.has(fighter)||id&&!PRO.relics?.includes(id))return;
+ if(!UNL.has(fighter)||id&&!ownedAccessories().includes(id))return;
  const equipped=myGear();
  if(id){
   for(const key in equipped)if(equipped[key]===id)delete equipped[key];
@@ -1418,13 +1439,14 @@ function pickRelicWearer(id){
   pfRender(null,true);
  });
 }
+function canManageGear(p){return p===mySide()||(!NET?.live&&G.mode===2)}
 function canPickGear(p){
- return p===mySide()&&!tmSpect()&&G.scr==='select'&&!G.wait&&G.cph?.[p]&&!G.ok[p];
+ return canManageGear(p)&&!tmSpect()&&G.scr==='select'&&!G.wait&&G.cph?.[p]&&!G.ok[p];
 }
 function pickFightGear(p){
  if(!canPickGear(p))return;
  const fighter=CH[G.cur[p]],equipped=myGear()[fighter.id];
- const rows=(PRO.relics||[]).filter(id=>Object.hasOwn(REL,id)).map(id=>'<button type="button" data-choice="'+id+'" aria-pressed="'+(id===equipped)+'">'+gearLabel(id)+'</button>').join('');
+ const rows=ownedAccessories().map(id=>'<button type="button" data-choice="'+id+'" aria-pressed="'+(id===equipped)+'">'+gearLabel(id)+'</button>').join('');
  showGearChoices(fighter.name+' · Aksesuar',rows?(rows+'<button type="button" data-choice="">Aksesuar kullanma</button>'):'<p>Story ödüllerinden aksesuar kazanabilirsin.</p>',id=>equipRelic(fighter.id,id));
 }
 function trySp(f){
@@ -1713,7 +1735,7 @@ function drawTalk(){X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.72)');const
  T('ENTER / dokun: devam  ·  ⌫: atla',W/2,174,6,'#c9b49a')}
 function startMatch(){stopSong();bg=BGS[G.stg||0];G.f=[mk(G.cur[0],G.cos[0]),mk(G.cur[1],G.cos[1])];G.res=null;G.tagIn=[0,0];G.tagcd=[0,0];if(G.tm){const T=G.tm,A=T.teams[T.cur[0]],B=T.teams[T.cur[1]],cl=tmCtrl();if(T.kind==='tag'&&T.pick){const P=T.pick;G.res=[G.f[0],G.f[1]];G.f=[mk(P[0][0],P[0][1]),mk(P[1][0],P[1][1])];G.f[0].slot=A[0];G.f[1].slot=B[0];G.res[0].slot=A[1%A.length];G.res[1].slot=B[1%B.length]}else{G.f[0].slot=cl[0];G.f[1].slot=cl[1]}}applyLv();G.round=1;startRound();G.scr='fight';G.pause=false}
 function sideLv(f,side){const id=f.c.id;if(NET&&NET.live){const sl=f.slot!=null?f.slot:side;if(sl===0)return NET.role==='host'?LV(id):1;const c=NET.conns&&NET.conns.find(q=>q.slot===sl);return Math.max(1,Math.min(20,(c&&c.lvs&&c.lvs[id])|0||1))}return side===0||G.mode!==1?LV(id):cpuLv(id)}
-function applyLv(){const L=(f,s)=>{if(!f)return;const l=sideLv(f,s);f.lvl=l;f.pk=perks(f.c.id,l);f.relic=fighterGear(f,s)||null;const effect=REL[f.relic]?.[2];f.relicSpeed=effect==="speed"?1.05:1;f.lvp=LPW[l]*(effect==="power"?1.05:1);f.max+=LHP(l)+(effect==="hp"?5:0);f.acc=(LACC(l)|(s===0&&!(NET&&NET.live)?PRO.gear?.[f.c.id]||0:0))&(f.c.boss?~2:~0)};G.f.forEach(L);if(G.res)G.res.forEach(L)}
+function applyLv(){const L=(f,s)=>{if(!f)return;const l=sideLv(f,s);f.lvl=l;f.pk=perks(f.c.id,l);f.relic=fighterGear(f,s)||null;const effect=REL[f.relic]?.[2];f.relicSpeed=effect==="speed"?1.05:1;f.lvp=LPW[l]*(effect==="power"?1.05:1);f.max+=LHP(l)+(effect==="hp"?5:0);f.acc=(LACC(l)|(REL[f.relic]?.[4]||0))&(f.c.boss?~2:~0)};G.f.forEach(L);if(G.res)G.res.forEach(L)}
 function startRound(){
  G.f.forEach((f,i)=>Object.assign(f,{uc:0,ucS:[],x:i?220:100,y:0,vx:0,vy:0,face:i?-1:1,hp:f.max,lag:f.max,en:f.pk&&f.pk.start?36:30,finU:0,sw:0,st:'idle',atk:null,mind:0,frz:0,charm:0,sleep:0,hide:0,blind:0,bub:null,stun:0,guard:false,call:null,ai:{t:0,hold:{}}}));
  if(G.res)G.res.forEach(f=>f&&Object.assign(f,{hp:f.max,lag:f.max,en:30,st:'idle',atk:null,stun:0,bub:null}));G.pr=[];G.fx=[];G.rs='intro';G.rt=110;G.clock=3600;G.final=G.f[0].wins===1&&G.f[1].wins===1;
@@ -2118,7 +2140,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.17';
+const VER='v1.18';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -2165,11 +2187,11 @@ function drawSelect(){
   if(G.ok[p])T('HAZIR!',x+PWd-4,y+7,7,'#5fd38a','right');else if(cp)T('KOSTÜM ◀▶',x+PWd-4,y+7,6,G.tk%30<20?'#ffd23f':'#ff5a36','right');
   if(p===mySide()||G.mode===1&&p===1){const lv=p===1&&G.mode===1?cpuLv(c.id):G.camp&&!UNL.has(c.id)?storyBase(c.id):LV(c.id);R(x+3,y+4,16,7,'rgba(10,5,4,.85)');T('LV'+lv,x+11,y+7.5,5,lv>=10?'#ffd23f':'#5fd38a')}
   FT(c.tag,y+14.5,5.5,'#c9b49a');
-  const item=p===mySide()?REL[myGear()[c.id]]:null;FT('SIGNATURE · '+(item?.[3]||c.sp),y+22,6,'#ffd23f');WR(item?.[3]?item[1]+' takılı':c.spd,tx,y+28,5,'#f3e6cf',tw,5,2);
+  const item=canManageGear(p)?REL[myGear()[c.id]]:null;FT('SIGNATURE · '+(item?.[3]||c.sp),y+22,6,'#ffd23f');WR(item?.[3]?item[1]+' takılı':c.spd,tx,y+28,5,'#f3e6cf',tw,5,2);
   FT('ULTIMATE · '+c.sp2,y+39,6,'#ff8a3d');WR(c.spd2||'',tx,y+45,5,'#f3e6cf',tw,5,2);
   if(canPickGear(p)){
    R(tx,y+PHd-14,tw,13,'#443027');frame(tx,y+PHd-14,tw,13,'#a27154',1);
-   T(item?item[1]+' · E':'AKSESUAR SEÇ · E',tx+tw/2,y+PHd-7.5,5.5,'#ffd23f');
+   FT(item?item[1]+' · E':'AKSESUAR SEÇ · E',y+PHd-7.5,5.5,'#ffd23f');
    continue;
   }
   const S=c.st||[3,3,3];[['HIZ',S[0]],['GÜÇ',S[1]],['CAN',S[2]]].forEach(([l,v],k)=>{const xx=tx+k*34;T(l,xx,y+PHd-6,5,'#c9b49a','left',null);for(let q=0;q<5;q++)R(xx+13+q*4,y+PHd-8,3,4,q<v?col:'#3a241c')});
@@ -2489,7 +2511,7 @@ function pfEquip(i){if(i[0]==='s')PRO.sg=i;else if(i[0]==='f')PRO.fr=i;else if(i
 /* ---------- dokunma / tıklama ---------- */
 cv.addEventListener('pointerdown',e=>{
  audioInit();const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
- const gearSide=mySide(),gearX=gearSide?209:53;
+ const gearSide=x>=160?1:0,gearX=gearSide?209:53;
  if(canPickGear(gearSide)&&x>=gearX&&x<=gearX+102&&y>=154&&y<=168){pickFightGear(gearSide);return}
  if(NET&&NET.live&&NET.role==='guest'){if(G.scr==='stage'){const i=STG.findIndex((_,k)=>x>=SX(k)&&x<=SX(k)+124&&y>=SY(k)&&y<=SY(k)+62);if(i>=0)try{NET.conn.send({t:'stg',i})}catch(_){}return}if(G.scr==='result'){try{NET.conn.send({t:'next'})}catch(_){}return}if(G.scr==='select'&&((x>=165&&x<=205)||(x>=9&&x<=49))&&y>=99&&y<=164){try{NET.conn.send({t:'cos'})}catch(_){}return}if(G.scr==='select'){const i=CH.findIndex((_,k)=>x>=CX(k)&&x<=CX(k)+CW&&y>=CY(k)&&y<=CY(k)+CHH);if(i>=0)try{NET.conn.send({t:'pick',i})}catch(_){}}return}
  if(tmSpect())return;
