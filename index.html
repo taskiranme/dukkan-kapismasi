@@ -168,6 +168,9 @@ html.paused .sys .resume{display:block}
 .accessoryGallery{margin:14px 0}
 .accessoryGallery h3{margin:14px 0 6px;font-size:14px;color:#ffd23f}
 .accessoryGallery h3 span{color:#c9b49a;font-weight:400;margin-left:5px}
+.costumePiecePreview{width:54px;height:90px;object-fit:contain;image-rendering:pixelated}
+.accessoryGallery details{margin-top:12px}
+.accessoryGallery summary{color:#ffd23f;cursor:pointer;margin-bottom:8px}
 .accessoryGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,102px),1fr));gap:8px}
 .ios .accessoryGrid .accessoryTile{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:112px;margin:0;padding:8px 6px;border:1px solid #9e7055;border-radius:7px;background:#35241c;color:#f8ead8;text-align:center;line-height:1.15;overflow-wrap:anywhere}
 .ios .accessoryGrid button.accessoryTile:hover,.ios .accessoryGrid button.accessoryTile:focus-visible{border-color:#ffd23f;background:#4a3324}
@@ -313,7 +316,7 @@ const CH=[
  {id:'miray',cm:161,by:0.88,bx:0.838,fem:1,name:'MİRAY',full:'Miray',tag:'Staff · pozitif ve dalgın',skin:'#f2d4c0',hair:'#9a6a40',hs:'pony',bow:'#9a6a40',eye:'#4a3a2a',lip:'#c87070',lash:1,blush:1,ear:'#f4f4f4',hat:'cap',hatc:'#2a2a30',style:'tee',shirt:'#1a1a1e',apron:'#1a1a1e',pants:'#4a4a54',wide:3,shoe:'#f2f2f2',bgc:'#5a6a2a',st:[4,2,3],sp:'GÜÇLÜ MERHABA',spd:'Öyle pozitif bir merhaba der ki rakip geri savrulur',sp2:'KEDİ ORDUSU',spd2:'Kediler sahneye akın edip rakibe atlar',ult:'DALGIN MOD',ultd:'Miray dalar, kediler mırlarken rakip uyuyup yığılır',alt:{n:'KEDİ SEVER',o:{spk:'miray_2',sp:'YÜN YUMAĞI',spd:'Yün yumağı yuvarlar, rakip kedi gibi oyalanır',hat:'beanie',hatc:'#f0a0c0',shirt:'#f4c0d0',apron:'#f4c0d0'}}},
  {id:'furkan',cm:175,by:0.956,bx:0.865,name:'FURKAN',full:'Furkan',tag:'Staff · motorcu, yavaş ve sakin',skin:'#f0cdb4',hair:'#d8b060',hs:'short',stub:1,beardc:'#b08a40',eye:'#4a6a8a',ear:'#d8d8e0',smirk:1,style:'jacket',shirt:'#a82020',apron:'#a82020',inner:'#f4f4f0',pants:'#22222a',shoe:'#1a1410',bgc:'#4a1a1a',st:[2,2,5],sp:'MOTOSİKLET ÇETESİ',spd:'Kulüpten bir motorcu gazlayıp rakibi biçer',sp2:'GAZ VER',spd2:'Bütün çete arka arkaya sahneden geçer',ult:'KULÜP TOPLANTISI',ultd:'Çete motorlarla rakibin etrafında döner, rakip dumanda kaybolur',alt:{n:'MOTOR TULUMU',o:{spk:'furkan_2',sp:'KASK FIRLATMA',spd:'Motor kaskını orta menzile fırlatır; ayaktaki rakibi sendeletir',style:'jacket',shirt:'#141416',apron:'#141416',inner:'#c8202c',pants:'#141416',hat:'helmet',hatc:'#141416'}}},
  {id:'sina',cm:186,by:1.016,bx:1.127,name:'SİNA',full:'Sina',tag:'Staff · inşaat mühendisi',skin:'#d8a47e',hair:'#2a1a12',hs:'short',beard:1,beardc:'#2a1a12',eye:'#3a2418',hat:'cap',hatc:'#141418',smile:1,style:'jacket',shirt:'#1e1a1a',apron:'#1e1a1a',inner:'#7a4e2e',pants:'#2a2a32',shoe:'#2a1a10',bgc:'#3a4a6a',st:[2,2,5],sp:'BETON MİKSERİ',spd:'Beton mikseri çağırır, rakibi betona gömer',sp2:'AKADEMİK MAKALE',spd2:'Kalın kaynakça kitabı rakibin tepesine iner',ult:'TEMEL ATMA',ultd:'Rakip beton temele gömülür, üstüne bina yükselir',alt:{n:'MEZUNİYET',o:{spk:'sina_2',sp:'KEP ATMA',spd:'Mezuniyet kepi gidip geri döner',hat:0,style:'coat',shirt:'#141420',apron:'#141420',pants:'#141420',shoe:'#141414'}}},
- {id:'elis',cm:174,by:0.951,bx:1.098,fem:1,name:'ELİS',full:'Elis',tag:'Bartender · dövmeli psikolog adayı',skin:'#f2d4c2',hair:'#ecdca0',hs:'curtain',eye:'#3a5a6a',lip:'#7a2a3a',lash:1,wing:1,nose:'#c8c8d0',ear:'#c8c8d0',style:'gothic',shirt:'#18181a',apron:'#18181a',inner:'#5a1a2a',shorts:'#18181a',pants:'#2a2228',shoe:'#141414',heel:1,bgc:'#3a1a3a',st:[3,2,4],sp:'TATTOO ARTIST',spd:'Dövme makinesiyle dalar, rakibe seri işler',sp2:'SEANS',spd2:'Rakibi divana yatırır, sorularıyla uyutur',ult:'FULL SLEEVE',ultd:'Rakibin her yerine dövme çizer, rakip mürekkebe boyanır',alt:{n:'TERAPİST',o:{spk:'elis_2',sp:'ŞOK TEŞHİS',spd:'Teşhisler rakibe çarpar, sonuncusu sersemletir',style:'jacket',shirt:'#c89a68',apron:'#c89a68',inner:'#f8f2e8',shorts:0,skirt:'#18181c',skirtL:4,pants:'#f2d4c2',shoe:'#141414',heel:1,glasses:'#2a2a2a'}}},
+ {id:'elis',wrist:'#b894ef',cm:174,by:0.951,bx:1.098,fem:1,name:'ELİS',full:'Elis',tag:'Bartender · dövmeli psikolog adayı',skin:'#f2d4c2',hair:'#ecdca0',hs:'curtain',eye:'#3a5a6a',lip:'#7a2a3a',lash:1,wing:1,nose:'#c8c8d0',ear:'#c8c8d0',style:'gothic',shirt:'#18181a',apron:'#18181a',inner:'#5a1a2a',shorts:'#18181a',pants:'#2a2228',shoe:'#141414',heel:1,bgc:'#3a1a3a',st:[3,2,4],sp:'TATTOO ARTIST',spd:'Dövme makinesiyle dalar, rakibe seri işler',sp2:'SEANS',spd2:'Rakibi divana yatırır, sorularıyla uyutur',ult:'FULL SLEEVE',ultd:'Rakibin her yerine dövme çizer, rakip mürekkebe boyanır',alt:{n:'TERAPİST',o:{spk:'elis_2',sp:'ŞOK TEŞHİS',spd:'Teşhisler rakibe çarpar, sonuncusu sersemletir',style:'jacket',shirt:'#c89a68',apron:'#c89a68',inner:'#f8f2e8',shorts:0,skirt:'#18181c',skirtL:4,pants:'#f2d4c2',shoe:'#141414',heel:1,glasses:'#2a2a2a'}}},
  {id:'yildiz',cm:168,by:0.918,bx:0.851,fem:1,name:'YILDIZ',full:'Yıldız',tag:'Barista · İzmirli bilader',skin:'#c8946a',hair:'#1a1210',hs:'short',eye:'#2a1810',lip:'#a0605a',style:'oversize',shirt:'#3a6a4a',apron:'#3a6a4a',pants:'#3a3a44',shoe:'#f2f2f2',bgc:'#2a5a4a',st:[4,2,3],sp:'BİLADER',spd:'İzmir\'den tayfa gelir, rakibi omuzlayıp geçer',sp2:'ÇEKİRDEK MAKİNALISI',spd2:'Espresso makinesinden kahve çekirdeği yağdırır',ult:'İZMİR USULÜ',ultd:'Tayfa rakibi omuzlayıp Kordon\'dan denize atar',alt:{n:'OYUNCU',o:{spk:'yildiz_2',sp:'RAGE QUIT',spd:'Gamepad\'i sinirle rakibe fırlatır',style:'hoodie',shirt:'#4a2a6a',apron:'#4a2a6a',hat:'beanie',hatc:'#1a1a1e'}}},
  {id:'yunus',cm:178,by:0.973,bx:0.989,name:'YUNUS',full:'Yunus',tag:'Barista · filozof',skin:'#e6bc98',hair:'#6a4a30',hs:'bald',mus:1,beardc:'#3a2418',eye:'#3a2418',hat:'beanie',hatc:'#1a1a1e',style:'jacket',shirt:'#22242a',apron:'#22242a',inner:'#c89a64',pants:'#4a3a2a',shoe:'#3a2414',bgc:'#5a4a2a',st:[2,2,5],sp:'DÜŞÜNÜYORUM ÖYLEYSE VARIM',spd:'Felsefi bir cümle fırlatır, rakip düşünmekten donakalır',sp2:'VAROLUŞ KRİZİ',spd2:'Soru işaretleri yağar, rakip neden dövüştüğünü sorgular',ult:'MAĞARA ALEGORİSİ',ultd:'Rakip mağaraya kapanır, kendi gölgesiyle dövüşüp yığılır',alt:{n:'FİLOZOF',o:{spk:'yunus_2',sp:'BALDIRAN ÇAYI',spd:'Felsefi bir içecek ikram eder, rakip uyuklar',style:'coat',shirt:'#f0ece0',apron:'#f0ece0',pants:'#e0dccc',shoe:'#8a5a2a',hat:0}}},
  {id:'heval',cm:168,by:0.918,bx:1.083,fem:1,name:'HEVAL',full:'Heval',tag:'Mutfak · gür sesli',skin:'#f4d8c4',hair:'#f2e0a8',hs:'wavy',eye:'#4a5a6a',lip:'#b0283a',lash:1,blush:1,glasses:'#c8a860',style:'bib',shirt:'#2a2a30',apron:'#141416',pants:'#2a2a30',shoe:'#1a1a1a',bgc:'#6a3a2a',st:[2,2,5],sp:'OPERA ÇIĞLIĞI',spd:'Gür bir arya patlatır, ses dalgaları rakibi döver',sp2:'MUTFAK ABLUKASI',spd2:'Tencere kapaklarını fırlatır, rakibi abluka altına alır',ult:'FİNAL ARYASI',ultd:'Lambalar ve camlar patlar, rakip ses dalgasıyla uçar',alt:{n:'OPERA DİVASI',o:{spk:'heval_2',sp:'HIGH C',spd:'Tek bir tiz nota, rakibi devirir',style:'gown',shirt:'#a01828',apron:'#a01828',skirt:'#a01828',skirtL:8,pants:'#f2d4bc',heel:1,gold:1}}},
@@ -842,8 +845,12 @@ function startCards(){
   [deck[i],deck[j]]=[deck[j],deck[i]];
  }
  const id=rival.c.id,rollAccessory=Math.random(),rareChance=legendary(id)?.05:.10;
- const accessory=rollAccessory<rareChance?id:rollAccessory<rareChance+.24?id+'_extra':
-  id==='deniz'&&rollAccessory<rareChance+.36?DENIZ_BOOTS:null;
+ const costumePieces=[...COSTUME_PIECES].filter(([,piece])=>piece.fighter===id).map(([key])=>key);
+ const owned=new Set(ownedAccessories());
+ const missing=costumePieces.filter(key=>!owned.has(key));
+ const pool=missing.length?missing:costumePieces;
+ const accessory=REL[id]?.[3]&&rollAccessory<rareChance?id:
+  pool.length&&rollAccessory<.36?pool[Math.floor(Math.random()*pool.length)]:null;
  const items=['f1','t1',...CH.filter(c=>!c.boss).map(c=>'a_'+c.id)].filter(k=>!PRO.own.includes(k));
  const item=items[Math.floor(Math.random()*items.length)];
  G.cards={deck,level:rival.lvl,fighterLevel,id,accessory,item,opened:[],focus:2};
@@ -892,10 +899,11 @@ function giveCard(kind,id,level,card){
   const reward=card.accessory;
   if(!reward||!REL[reward])return ['AKSESUAR',name,bonus()];
   const owned=ownedAccessories().includes(reward);
-  if(owned)PRO.pt+=reward===id?50:25;
+  const skillItem=!!REL[reward][3];
+  if(owned)PRO.pt+=skillItem?50:25;
   else (PRO.relics||=[]).push(reward);
-  const label=reward===id?(legendary(id)?'EFSANEVİ':'NADİR'):'AKSESUAR';
-  return [label,REL[reward][1],owned?(reward===id?'+50 COİN':'+25 COİN'):'ENVANTERDE'];
+  const label=skillItem?(legendary(id)?'EFSANEVİ':'NADİR'):'KOSTÜM PARÇASI';
+  return [label,REL[reward][1],owned?(skillItem?'+50 COİN':'+25 COİN'):'ENVANTERDE'];
  }
  const key=card.item;
  if(!key||PRO.own.includes(key))return ['HEDİYE','COİN',bonus()];
@@ -923,8 +931,8 @@ function missedCardLines(d,i){
  if(kind==='accessory'){
   const key=d.accessory;
   if(!key||!REL[key])return ['AKSESUAR',name,'+15 COİN'];
-  const type=key===d.id?(legendary(d.id)?'EFSANEVİ':'NADİR'):'AKSESUAR';
-  return [type,REL[key][1],ownedAccessories().includes(key)?(key===d.id?'+50 COİN':'+25 COİN'):'AKSESUAR'];
+  const type=REL[key][3]?(legendary(d.id)?'EFSANEVİ':'NADİR'):'KOSTÜM PARÇASI';
+  return [type,REL[key][1],ownedAccessories().includes(key)?(REL[key][3]?'+50 COİN':'+25 COİN'):'AKSESUAR'];
  }
  return cardGiftLines(d.item&&!PRO.own.includes(d.item)?d.item:null);
 }
@@ -1469,6 +1477,7 @@ const ACCESSORY_HANDS={
 };
 const accessoryLooks=new WeakMap();
 function accessoryLook(c,id){
+ const piece=id&&COSTUME_PIECES.get(id);
  const [kind,color]=WORN_ACCESSORIES[id]||[];
  let attrs;
  if(kind==='cap')attrs={hat:'cap',hatc:color};
@@ -1476,6 +1485,7 @@ function accessoryLook(c,id){
  if(kind==='shirt')attrs={style:'tee',shirt:color,apron:color,sleeve:color};
  if(kind==='shoe')attrs={shoe:color,sole:'#aabac2',heel:0,bigshoe:1,boots:0};
  if(kind==='boots')attrs={shoe:color,heel:0,boots:1};
+ if(piece)attrs=piece.attrs;
  if(!attrs)return c;
  let variants=accessoryLooks.get(c);
  if(!variants){variants=new Map();accessoryLooks.set(c,variants)}
@@ -1484,7 +1494,7 @@ function accessoryLook(c,id){
 }
 function drawF0(f,ox,oy,st,t,sc=1){
  const relic=PRO.acc!==0?f.relic:null;
- const [wear,ink]=WORN_ACCESSORIES[relic]||[];
+ const [wear,ink]=relic&&COSTUME_PIECES.has(relic)?[]:WORN_ACCESSORIES[relic]||[];
  const base=f.acc&&PRO.acc!==0?accC(f.c,f.acc):f.c;
  const c=accessoryLook(base,relic),U=Math.round(2*sc),fl=f.atk&&f.atk.d.flip&&f.atk.t>=f.atk.d.su?-1:1,d=f.face*fl;
  const sk=c.skin,sh=c.shirt,sd=shade(c.shirt),hr=c.hair,pa=c.pants,so=c.boots?'#00000000':c.shoe,HS={longc:'long',wavy:'long',curtain:'long'}[c.hs]||c.hs,bh=c.beardc||c.hair;
@@ -1583,6 +1593,7 @@ function drawF0(f,ox,oy,st,t,sc=1){
  if(c.style==='track'){const W='#f2f2f2';B(-3,-17,6,1,shade(sh));B(0,-17,1,9,'#c8c8cc');B(-3,-16,.5,7,W);B(-2.25,-16,.5,7,W);B(2.25,-16,.5,7,W);B(-3,-9,6,1,shade(sh))}
  if(c.style==='hoodie'){const hd=shade(sh);B(-4,-18,3,3,hd);B(-2,-17,4,1,hd);B(-1,-16,1,3,'#9a9ca4');B(1,-16,1,3,'#9a9ca4');B(-3,-13,6,1,'#7a8090');B(-2,-13,1,1,sh);B(1,-13,1,1,sh);B(-2,-11,5,2,hd)}
  if(c.style==='tie'){B(0,-17,1,1,'#ffffff');B(1,-17,1,1,'#ffffff');B(0,-16,1,7,c.tie);B(0,-16,1,1,shade(c.tie))}
+ if(c.tie&&!['tie','jacket','gothic'].includes(c.style))B(0,-16,1,6,c.tie);
  if(c.style==='hivis'){B(-3,-17,6,1,sd);B(0,-17,.5,9,shade(sh,.5));B(-3,-13,6,1,'#e4e8ec');B(-3,-10,6,1,'#e4e8ec')}
  if(c.style==='jacket'||c.style==='gothic'){B(0,-17,2,8,c.inner);B(-1,-17,1,4,sd);B(2,-17,1,4,sd);if(c.tie)B(.5,-16,1,6,c.tie);if(c.bowt)B(-.5,-17,3,1,c.bowt);if(c.flower)B(-2,-15,1,1,c.flower);if(c.style==='gothic'){B(-3,-16,1,1,'#d8d8e0');B(2,-12,1,1,'#d8d8e0')}}
  if(c.style==='shirt'){B(-.5,-17,1,1,'#ffffff');B(1.5,-17,1,1,'#ffffff');B(.5,-17,1,1,sk);B(.75,-16,.5,8,shade(sh,.85));B(-3,-9,6,1,'#1a1a1a')}
@@ -1689,8 +1700,10 @@ function drawF0(f,ox,oy,st,t,sc=1){
    ctx.restore();
   }
  }
- if(c.watch&&arm==='id')B(3.5,-14,.75,2,'#c8c8d0');
- if(c.wrist){if(arm==='id')B(3.5,-14,.75,2,c.wrist);else if(arm==='pu')B(8.25,-16,.75,2,c.wrist)}
+ if(c.watch||c.wrist){
+  const [hx,hy]=ACCESSORY_HANDS[arm]||ACCESSORY_HANDS.id;
+  B(hx-.5,hy,.75,2,c.wrist||'#c8c8d0');
+ }
  if(c.ball&&relic!=='kenan'&&arm!=='pu'&&st!=='ko'&&st!=='down'){B(-7,-11,3.5,3.5,'#d8641e');B(-6,-10,1.5,1.5,'#f08a3a');B(-5.5,-11,.4,3.5,'#3a1a0a');B(-7,-9.5,3.5,.4,'#3a1a0a')}
 }
 function portrait(f,x,y,dir){
@@ -2044,6 +2057,62 @@ for(const c of CH){
   accessorySource[extra]=c.name;
  }
 }
+const COSTUME_PIECE_SLOTS={
+ body:['style','shirt','apron','sleeve','inner','vest','pocket'],
+ hat:['hat','hatc'],shoe:['shoe','sole','boots','heel','bigshoe'],
+ wrist:['wrist','watch'],watch:['watch','wrist'],scarf:['scarf'],tie:['tie'],ear:['ear'],
+ glasses:['glasses','shades'],shades:['shades','glasses']
+};
+const COSTUME_PIECES=new Map();
+const costumePieceSpecs=[
+ ["barmen",1,"body","Reflektörlü yelek","🦺","barmen_extra"],
+ ["barista",0,"scarf","Yeşil fular","🧣"],
+ ["ozan",0,"body","Beyaz tişört","👕","ozan"],
+ ["garson",1,"hat","Horon yemenisi","🧕"],
+ ["yigit",1,"tie","Catering kravatı","👔"],
+ ["duru",1,"hat","Yeşil bere","🧢"],
+ ["irmak",1,"body","Açık renk kürk ceket","🧥"],
+ ["firat",1,"body","Beyaz garson gömleği","👔"],
+ ["gulin",0,"glasses","Kahverengi çerçeveli gözlük","👓"],
+ ["kenan",1,"wrist","Beyaz basketbol bilekliği","🟠"],
+ ["asci",1,"body","Kiremit şef ceketi","🧥"],
+ ["deniz",0,"shoe","Timberland botları","🥾","deniz_boots"],
+ ["burak",1,"hat","Beyaz koşu bandı","⬜"],
+ ["kadir",1,"body","Mavi şişme mont","🧥"],
+ ["ozlem",0,"body","Kot ceket","🧥"],
+ ["yagiz",0,"tie","Bordo kravat","👔"],
+ ["nazli",0,"ear","Altın küpeler","✨"],
+ ["rifat",1,"hat","Sarı şantiye bareti","⛑️"],
+ ["eren",0,"shades","Koyu güneş gözlüğü","🕶️"],
+ ["eylul",1,"body","Bordo streetwear ceket","🧥"],
+ ["miray",0,"hat","Siyah kep","🧢","miray"],
+ ["miray",1,"hat","Pembe bere","🧢"],
+ ["furkan",1,"hat","Siyah motor kaskı","⛑️"],
+ ["sina",0,"hat","Siyah kep","🧢"],
+ ["elis",0,"wrist","Mor bilezik","🟣","elis"],
+ ["elis",1,"glasses","Terapist gözlüğü","👓"],
+ ["yildiz",1,"hat","Oyuncu beresi","🧢"],
+ ["yunus",0,"hat","Siyah bere","🧢"],
+ ["heval",0,"glasses","Altın çerçeveli gözlük","👓"],
+ ["ilayda",0,"hat","Mavi saç bandı","💙"],
+ ["selma",0,"hat","Kırmızı bandana","🟥","selma"],
+ ["emre",1,"body","Mengen aşçı ceketi","🧥"],
+ ["mert",1,"body","Mavi spor ceketi","🧥"],
+ ["tugser",1,"ear","Gece elbisesi küpeleri","💎"],
+ ["argun",0,"watch","Gümüş kol saati","⌚"],
+ ["argun",2,"hat","Kırmızı hokey kaskı","🏒"]
+];
+for(const [fighter,variant,slot,name,icon,legacyId] of costumePieceSpecs){
+ const costume=COSV[CH.findIndex(c=>c.id===fighter)][variant];
+ const id=legacyId||'outfit_'+fighter+'_'+variant+'_'+slot;
+ const attrs=Object.fromEntries(COSTUME_PIECE_SLOTS[slot].map(key=>[key,costume[key]]));
+ if(slot==='body')attrs.inner||=costume.shirt;
+ const label=costume.full+' · '+name;
+ const old=REL[id];
+ REL[id]=[icon,label,old?.[2],old?.[3],old?.[4]];
+ accessorySource[id]=costume.name;
+ COSTUME_PIECES.set(id,{fighter,costume,attrs});
+}
 function uniqueAccessoryId(id){
  if(typeof id!=='string')return null;
  if(Object.hasOwn(REL,id))return id;
@@ -2088,24 +2157,44 @@ function gearLabel(id){
  const [icon,name,effect,skill]=REL[id];
  return icon+' '+name+'<small>'+(skill||({speed:'Hız +%5',hp:'Can +5',power:'Güç +%5'})[effect]||'Kozmetik')+'</small>';
 }
+const costumePiecePreviews=new Map();
+function costumePiecePreview(piece){
+ const costume=piece.costume;
+ if(!costumePiecePreviews.has(costume)){
+  const canvas=document.createElement('canvas');
+  canvas.width=76;canvas.height=130;
+  const previous=ctx;ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+  try{drawF0({c:costume,face:1,y:0,acc:0},38,125,'idle',0)}
+  finally{ctx=previous}
+  costumePiecePreviews.set(costume,canvas.toDataURL());
+ }
+ return costumePiecePreviews.get(costume);
+}
 function relicPanel(){
  const owned=new Set(ownedAccessories());
  const equipped=myGear();
  const wearers=new Map(Object.entries(equipped).map(([fighter,id])=>[id,CH.find(c=>c.id===fighter)?.name]));
- const unlocked=[],locked=[];
+ const unlocked=[],locked=[],equipment=[],legacy=[];
  for(const [id,[icon,name,effect,skill]] of Object.entries(REL)){
+  const piece=COSTUME_PIECES.get(id);
+  if(!piece&&!skill&&!owned.has(id))continue;
   const hasItem=owned.has(id);
   const who=wearers.get(id);
   const detail=skill||({speed:'Hız +%5',hp:'Can +5',power:'Güç +%5'})[effect]||'';
-  const content='<span class="accessoryIcon" aria-hidden="true">'+icon+'</span><strong class="accessoryName">'+esc(name)+'</strong>'
+  const art=piece?'<img class="costumePiecePreview" src="'+costumePiecePreview(piece)+'" alt="">':'<span class="accessoryIcon" aria-hidden="true">'+icon+'</span>';
+  const content=art+'<strong class="accessoryName">'+esc(name)+'</strong>'
+    +(piece?'<small>'+esc(piece.costume.cn)+'</small>':'')
     +(hasItem?(who?'<small class="accessoryWearer">'+esc(who)+' takıyor</small>':'<small>'+esc(accessorySource[id])+'</small>')+(detail?'<small>'+esc(detail)+'</small>':'')
     :'<small>🔒 '+esc(accessorySource[id])+'</small>');
-  if(hasItem)unlocked.push('<button type="button" class="accessoryTile" data-rel="'+id+'">'+content+'</button>');
-  else locked.push('<div class="accessoryTile locked">'+content+'</div>');
+  const tile=hasItem?'<button type="button" class="accessoryTile" data-rel="'+id+'">'+content+'</button>':'<div class="accessoryTile locked">'+content+'</div>';
+  if(piece)(hasItem?unlocked:locked).push(tile);
+  else (skill?equipment:legacy).push(tile);
  }
  return '<div class="accessoryGallery"><h3>Kazanılanlar <span>'+unlocked.length+'</span></h3>'
   +(unlocked.length?'<div class="accessoryGrid">'+unlocked.join('')+'</div>':'<p>Story galibiyet kartlarından aksesuar kazanabilirsin.</p>')
-  +(locked.length?'<h3>Kilitliler <span>'+locked.length+'</span></h3><div class="accessoryGrid">'+locked.join('')+'</div>':'')+'</div>';
+  +(locked.length?'<h3>Kilitli kostüm parçaları <span>'+locked.length+'</span></h3><div class="accessoryGrid">'+locked.join('')+'</div>':'')
+  +(equipment.length?'<details><summary>Hareket ekipmanları</summary><div class="accessoryGrid">'+equipment.join('')+'</div></details>':'')
+  +(legacy.length?'<details><summary>Önceden kazanılan eşyalar</summary><div class="accessoryGrid">'+legacy.join('')+'</div></details>':'')+'</div>';
 }
 function equipRelic(fighter,id){
  if(!UNL.has(fighter)||id&&!ownedAccessories().includes(id))return;
@@ -2133,7 +2222,7 @@ function showGearChoices(title,rows,choose){
 function pickRelicWearer(id){
  const eq=myGear();
  const eligible=CH.filter(c=>UNL.has(c.id));
- const sourceId=id.replace(/_extra$/,'');
+ const sourceId=COSTUME_PIECES.get(id)?.fighter||id.replace(/_extra$/,'');
  const own=eligible.find(c=>c.id===sourceId);
  const button=c=>'<button type="button" data-choice="'+c.id+'" aria-pressed="'+(eq[c.id]===id)+'">'+c.name+(eq[c.id]===id?' · Çıkar':' · Tak')+(eq[c.id]&&eq[c.id]!==id?'<small>'+esc(REL[eq[c.id]][1])+' yerine</small>':'')+'</button>';
  const others=eligible.filter(c=>c.id!==sourceId);
@@ -2151,8 +2240,13 @@ function canPickGear(p){
 function pickFightGear(p){
  if(!canPickGear(p))return;
  const fighter=CH[G.cur[p]],equipped=myGear()[fighter.id];
- const rows=ownedAccessories().map(id=>'<button type="button" data-choice="'+id+'" aria-pressed="'+(id===equipped)+'">'+gearLabel(id)+'</button>').join('');
- showGearChoices(fighter.name+' · Aksesuar',rows?(rows+'<button type="button" data-choice="">Aksesuar kullanma</button>'):'<p>Story ödüllerinden aksesuar kazanabilirsin.</p>',id=>equipRelic(fighter.id,id));
+ const owned=ownedAccessories();
+ const tile=id=>'<button type="button" data-choice="'+id+'" aria-pressed="'+(id===equipped)+'">'+gearLabel(id)+'</button>';
+ const details=(title,ids)=>ids.length?'<details><summary>'+title+'</summary><div class="gearRows">'+ids.map(tile).join('')+'</div></details>':'';
+ const rows=owned.filter(id=>COSTUME_PIECES.has(id)).map(tile).join('')
+  +details('Hareket ekipmanları',owned.filter(id=>!COSTUME_PIECES.has(id)&&REL[id][3]))
+  +details('Önceden kazanılan eşyalar',owned.filter(id=>!COSTUME_PIECES.has(id)&&!REL[id][3]));
+ showGearChoices(fighter.name+' · Aksesuar',rows+'<button type="button" data-choice="">Aksesuar kullanma</button>',id=>equipRelic(fighter.id,id));
 }
 function trySp(f){
  const r=REL[f.relic],key=r?.[3]?r[2]:f.c.spk||f.c.id;
@@ -3670,7 +3764,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.63';
+const VER='v1.64';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -4345,6 +4439,7 @@ function rewardCodePanel(){
  }
  const accessories=new Set(ownedAccessories()),groups=new Map();
  for(const {code,kind,id,label,category} of revealedRewardCodes){
+  if(category==='Arşiv')continue;
   const owned=kind==='relic'?accessories.has(id):kind==='boss'||kind==='fighter'?UNL.has(id):PRO.own.includes(id);
   const row='<button type="button" class="sec" data-reward-code="'+esc(code)+'"'+(owned?' disabled':'')+'><strong>'+esc(code)+'</strong><small>'+esc(label)+(owned?' · Açık':'')+'</small></button>';
   if(!groups.has(category))groups.set(category,[]);
