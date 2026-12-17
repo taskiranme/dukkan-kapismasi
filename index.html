@@ -946,14 +946,27 @@ function stUmumi(_b,rnd){
   R(x-5,y-13,10,11,'#a96b3a55');R(x-1,y-9,2,3,'#ffac62');R(x-1,y-6,3,7,'#e9d2aa');
   if(y>100){R(x-13,y,26,3,'#634439');R(x-2,y+3,4,17,'#332727')}
  }
- for(let i=0;i<38;i++){
-  const x=Math.floor(rnd()*W),y=101+Math.floor(rnd()*16),c=['#342730','#53333e','#302a42','#493737'][i%4];
-  if(x>284)continue;
-  R(x,y,6,7,'#674c49');R(x-2,y+6,11,19,c);R(x+(i%2?8:-5),y-5,3,18,c);
- }
+
  R(282,68,33,68,'#392a2b');R(286,73,25,63,'#1b191f');R(302,103,4,2,'#bd9566');
  R(0,137,W,43,'#3e2d33');
  for(let y=143;y<H;y+=9){R(0,y,W,1,'#281d22');for(let x=y%18;x<W;x+=38)R(x,y,1,9,'#302126')}
+ for(let row=0;row<3;row++){
+  for(let i=0;i<23;i++){
+   const x=3+i*12+Math.floor(rnd()*8),y=89+row*13+Math.floor(rnd()*7);
+   umumiDancer(x,y,(i+row*3)%6,rnd()<.6,row===2);
+  }
+ }
+}
+function umumiDancer(x,y,i,raised,near){
+ const shirt=['#57364d','#3d4857','#704339','#51455d','#5a5445','#694054'][i];
+ const skin=['#a37464','#b98d76','#765247','#c79b82','#966b56','#ac7b72'][i];
+ const hair=['#241a25','#39272b','#32242c','#634634','#251d27','#563444'][i];
+ R(x-5,y+8,12,near?19:15,shirt);R(x-2,y,7,8,skin);
+ R(x-3,y-2,8,3,hair);R(x-3,y+1,2,i%2?10:5,hair);
+ R(x+3,y+3,1,1,'#2b2026');R(x-1,y+8,4,2,skin);
+ const arm=i%2?-1:1;
+ R(x+arm*7,y+(raised?-5:9),3,raised?17:10,shirt);
+ if(raised)R(x+arm*7,y-7,3,3,skin);
 }
 const STG=[{n:'FEDERAL BAR'},{n:'MUTFAK',f:stKitchen},{n:'ANKUVA MERDİVENLER',f:stAnkuva},{n:'SEVİLMEYEN KAHVECİ',f:stRival},
  {n:'ANKUVA TUVALET',f:stRestroom},{n:'ROLLHOUSE',f:stRollhouse},{n:'ÜST DEPO',f:stStorage},{n:'VESTİYER',f:stCoatroom},{n:'UMUMİ',f:stUmumi}];
@@ -2718,18 +2731,37 @@ const UMUMI_UNLOCK=1860,UMUMI_DURATION=2280,UMUMI_DOOR=290;
 const UMUMI_LINES=[
  'Bir öpücük?','Yok, teşekkürler! Biraz yol açar mısınız?','Pardon, çıkış nerede?','Kapıda buluşuruz dediler, kapıyı gören var mı?'
 ];
+function umumiGuests(fem){
+ const looks=fem?[
+  ['#8b3b63','#5b3250','#4c2d21','#efbd99','long'],
+  ['#426388','#423673','#231c24','#a77053','wavy'],
+  ['#985c48','#62453e','#daa369','#e4ab8c','pony'],
+  ['#68487e','#3f3354','#312326','#be8366','curtain']
+ ]:[
+  ['#744253','#402d46','#322329','#d9a384','short'],
+  ['#4a685f','#324343','#392821','#a77151','short'],
+  ['#7b6043','#594336','#27222b','#e2b99a','short'],
+  ['#4b5681','#363b5a','#62442e','#bf8c70','short']
+ ];
+ return looks.map(([shirt,cap,hair,skin,hs],i)=>{
+  const c=questNPC(fem?'KADIN KULÜP MÜDAVİMİ':'ERKEK KULÜP MÜDAVİMİ','umumi_guest_'+(fem?'w':'m')+i,shirt,cap,fem);
+  Object.assign(c,{hair,skin,hs,fem,by:.92+(i%3)*.04,bx:.89+(i%2)*.07,hat:!fem&&i===1?'cap':null,
+   style:i%2?'jacket':'tee',lip:fem?'#b34e69':undefined,stub:!fem&&i%2===0});
+  return {c,max:100,hp:100,lvl:1,t:0,wins:0,face:1};
+ });
+}
 function startUmumiQuest(){
  resetQuestMatch('umumi',8);
  const hero=missionFighter(CH[Math.floor(Math.random()*CH.length)].id);
- const crowd=questNPC('KALABALIK','umumi_crowd','#744253','#402d46');
- Object.assign(G.quest,{hero,crowd,cast:[hero.c,crowd],age:0,next:76,waves:[],count:0,hits:0,invuln:0,dash:0,cooldown:0,held:false,message:0});
+ const guests=umumiGuests(!hero.c.fem),lead=guests[Math.floor(Math.random()*guests.length)];
+ Object.assign(G.quest,{hero,guests,cast:[hero.c,lead.c],age:0,next:76,waves:[],count:0,hits:0,invuln:0,dash:0,cooldown:0,held:false,message:0});
  startTalk([
   [-1,'UMUMİ tıklım tıklım. Alçak tavan, mum ışığı ve çıkışı kapatan bir dans pisti.'],
   [1,'Bir öpücük?'],
   [0,'Yok, teşekkürler. Çıkışa doğru geçeceğim.'],
   [-1,'Kırmızı alanlardan çık. YUMRUK / F ile baktığın yöne sıyrıl. Kapı açılınca sağdaki çıkışa koş. Beş kez yakalanırsan görev biter.']
  ],()=>{
-  G.f=[hero,{c:crowd,max:100,hp:100,lvl:1,t:0,wins:0}];G.round=1;startRound();
+  G.f=[hero,lead];G.round=1;startRound();
   hero.x=153;G.rs='fight';G.clock=UMUMI_DURATION;G.scr='fight';
  });
 }
@@ -2751,10 +2783,10 @@ function stepUmumiQuest(){
  if(q.age>=q.next&&q.age<UMUMI_UNLOCK-54){
   const phase=Math.min(3,Math.floor(q.age/470)),warn=48-phase*5;
   const x=Math.max(46,Math.min(W-46,f.x+Math.floor((Math.random()-.5)*74)));
-  q.waves.push({x,half:33+phase*4,age:0,warn,face:q.count%2?1:-1});
+  q.waves.push({x,half:33+phase*4,age:0,warn,face:q.count%2?1:-1,first:q.count%q.guests.length,group:phase>0?3:2});
   if(phase>0&&q.count%3===2){
    const other=x<W/2?Math.min(W-37,x+102):Math.max(37,x-102);
-   q.waves.push({x:other,half:28+phase*3,age:-10,warn,face:q.count%2?-1:1});
+   q.waves.push({x:other,half:28+phase*3,age:-10,warn,face:q.count%2?-1:1,first:(q.count+2)%q.guests.length,group:2});
   }
   q.count++;q.next=q.age+Math.max(48,90-phase*13);
  }
@@ -2768,9 +2800,18 @@ function stepUmumiQuest(){
  q.waves=q.waves.filter(w=>w.age<w.warn+18);
  if(q.age>=UMUMI_DURATION)finishSideQuest(false);
 }
+function umumiHeart(x,y,color){
+ R(x-4,y,3,2,color);R(x+1,y,3,2,color);R(x-4,y+2,8,2,color);
+ R(x-3,y+4,6,1,color);R(x-2,y+5,4,1,color);R(x-1,y+6,2,1,color);
+}
 function drawUmumiQuest(){
  const q=G.quest,f=q.hero,open=q.age>=UMUMI_UNLOCK;
  X.drawImage(bg,0,0,W,H);
+ for(let i=0;i<16;i++){
+  const x=7+i*17+Math.sin(q.age*.05+i*1.9)*4;
+  const y=110+(i%3)*4+Math.round(Math.sin(q.age*.09+i)*2);
+  umumiDancer(x,y,(i*5)%6,Math.sin(q.age*.075+i*.8)>-.1,true);
+ }
  if(open){
   R(286,73,25,63,'#305247');R(290,79,17,57,'#587b65');R(287,135,22,17,'#668c6b55');T('ÇIKIŞ',298,66,6,'#c3f4b6');
  }
@@ -2779,17 +2820,25 @@ function drawUmumiQuest(){
   const active=w.age>=w.warn;
   R(w.x-w.half,FL-5,2*w.half,15,active?'#f64f637a':'#bd45514f');
   R(w.x-w.half,FL+9,2*w.half,2,active?'#ff6d79':'#ed8c84');
-  const px=Math.max(9,Math.min(W-9,w.x+w.face*Math.max(0,w.warn-w.age)*1.3));
-  shadow(px,0);drawF(G.f[1],px,FL,active?'idle':'walk',G.tk);
-  if(!active)T('!',px,FL-47,9,'#ffc67a');
+  const approach=Math.max(0,w.warn-w.age)*1.35;
+  for(let i=w.group-1;i>=0;i--){
+   const side=i===1?-w.face:w.face;
+   const px=Math.max(10,Math.min(W-10,w.x+side*(approach+12+i*10)));
+   const y=FL-(i===2?6:0),guest=q.guests[(w.first+i)%q.guests.length];
+   guest.face=-side;
+   if(i<2)shadow(px,0);
+   drawF(guest,px,y,active?'idle':'walk',G.tk+i*13);
+   const heartX=px-side*(active?12:4),heartY=y-52-(i%2)*5-(active?(w.age-w.warn)*.4:0);
+   umumiHeart(heartX,heartY,active?'#ff77a3':'#ffbfd4');
+  }
  }
  if(q.invuln%8<4){shadow(f.x,0);drawFb(f,f.x,FL,f.st,G.tk)}
  R(4,4,W-8,20,'#1e151def');
  T('CAN '+(5-q.hits)+'/5',10,13,7,'#ffd6da','left');
  T(open?'ÇIKIŞ AÇIK · '+Math.ceil(G.clock/60)+' sn':'Kapı '+Math.ceil((UMUMI_UNLOCK-q.age)/60)+' sn',160,13,8,open?'#b4f4b7':'#f7cf81');
  T(q.cooldown?'SIYRILMA '+Math.ceil(q.cooldown/60)+' sn':'SIYRILMA HAZIR',311,13,6,'#e7ccd8','right');
- if(q.message>q.age)T('Kalabalığa yakalandın!',160,91,8,'#ff9f9e');
- else if(q.count>0&&q.age%150<55)T(UMUMI_LINES[q.count%UMUMI_LINES.length],160,91,6.5,'#f3ded0');
+ if(q.message>q.age)T('Öpücükten sıyrılamadın · −1 CAN',160,82,7,'#ff9f9e');
+ else if(q.count>0&&q.age%150<55)T(UMUMI_LINES[(q.count-1)%UMUMI_LINES.length],160,82,6.5,'#f3ded0');
  questFooter(open?'Sağdaki kapıya koş':'Kırmızı alandan kaç · YUMRUK / F ile sıyrıl');
  if(G.pause){R(0,0,W,H,'#130c0bcf');big('DURAKLATILDI');T('P: devam · Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
@@ -3231,7 +3280,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.43';
+const VER='v1.44';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
