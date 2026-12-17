@@ -2108,10 +2108,10 @@ function startMatch(){stopSong();bg=BGS[G.stg||0];G.f=[mk(G.cur[0],G.cos[0]),mk(
 function sideLv(f,side){const id=f.c.id;if(NET&&NET.live){const sl=f.slot!=null?f.slot:side;if(sl===0)return NET.role==='host'?LV(id):1;const c=NET.conns&&NET.conns.find(q=>q.slot===sl);return Math.max(1,Math.min(20,(c&&c.lvs&&c.lvs[id])|0||1))}return side===0||G.mode!==1?LV(id):cpuLv(id)}
 function applyLv(){const L=(f,s)=>{if(!f)return;const l=sideLv(f,s);f.lvl=l;f.pk=perks(f.c.id,l);f.relic=fighterGear(f,s)||null;const effect=REL[f.relic]?.[2];f.relicSpeed=effect==="speed"?1.05:1;f.lvp=LPW[l]*(effect==="power"?1.05:1);f.max+=LHP(l)+(effect==="hp"?5:0);f.acc=(LACC(l)|(REL[f.relic]?.[4]||0))&(f.c.boss?~2:~0)};G.f.forEach(L);if(G.res)G.res.forEach(L)}
 const SHIFT_CHALLENGERS=[
- {id:'duru',name:'DURU',hp:42,line:'Reglim çok sancılı. Bu akşam gelemeyeceğim.'},
- {id:'irmak',name:'IRMAK',hp:46,line:'Sevgilimden ayrıldım. Bu akşam vardiyaya gelemem.'},
- {id:'miray',name:'MİRAY',hp:50,line:'Grip oldum. Az önce çayın tadını bile alamadım.'},
- {id:'furkan',name:'SALİH FURKAN',hp:58,line:'Mideme de vurdu, yeni iş de buldum. Bu akşam gelemiyorum.'}
+ {id:'duru',name:'DURU',hp:46,line:'Reglim çok sancılı. Bu akşam gelemeyeceğim.'},
+ {id:'irmak',name:'IRMAK',hp:51,line:'Sevgilimden ayrıldım. Bu akşam vardiyaya gelemem.'},
+ {id:'miray',name:'MİRAY',hp:55,line:'Grip oldum. Az önce çayın tadını bile alamadım.'},
+ {id:'furkan',name:'SALİH FURKAN',hp:64,line:'Mideme de vurdu, yeni iş de buldum. Bu akşam gelemiyorum.'}
 ];
 const SHIFT_MESSAGES=[
  'Eylül: Mezun oldum. Kepi çıkardım, önlüğü takamam.',
@@ -2179,7 +2179,7 @@ function startShift(){
   [-1,'Federal’de akşam servisi başlamak üzere. Ozan’ın telefonu çaldı. Aynı anda Gökçe’ninki de titredi.'],
   [-1,'Duru düştü. Ardından Irmak. Miray’dan ses kaydı geldi. En son Salih Furkan vardiya grubuna yazdı.'],
   [-1,'Ozan ve Gökçe çizelgeyi kapatmaya çalışırken itirazlar salona taştı. Dört çalışan sırayla karşılarına çıkacak.'],
-  [-1,'Ozan ve Gökçe sırayla dövüşür. Her kazanılan raunt, ayakta kalan ekip üyelerine 12 can kazandırır.']
+  [-1,'Ozan ve Gökçe sırayla dövüşür. Her kazanılan raunt, ayakta kalan ekip üyelerine 10 can kazandırır.']
  ],()=>questWave());
 }
 function questWave(opponentHealth=null){
@@ -2203,7 +2203,7 @@ function advanceQuestWave(){
  if(G.rw===0){
   q.wave++;
   if(q.wave===(q.key==='shift'?SHIFT_CHALLENGERS.length:SHIPMENT_TRUCKERS.length)){finishSideQuest(true);return}
-  const recovery=q.key==='shift'?12:10;
+  const recovery=10;
   q.health=q.health.map((hp,i)=>hp>0?Math.min(q.crew[i].max,hp+recovery):hp);
   if(hasTeammate)q.active=teammate;
   else if(q.health[q.active]===0){finishSideQuest(false);return}
@@ -2303,7 +2303,7 @@ function stepKitchenQuest(){
  const f=q.hero;G.clock=Math.max(0,2160-q.age);
  upd(f,o,{l:input.l,r:input.r,u:input.u,g:input.g});
  if(q.invuln>0)q.invuln--;
- const phase=Math.min(2,Math.floor(q.age/720)),interval=[52,27,22][phase];
+ const phase=Math.min(2,Math.floor(q.age/720)),interval=[48,25,19][phase];
  if(q.age%interval===1){
   const target=Math.min(302,Math.max(18,f.x+(Math.random()-.5)*(phase===0?130:85)));
   const side=phase===2?(Math.random()<.5?-1:1):0;
@@ -2383,7 +2383,7 @@ function drawYigitFinisher(k,f,o){
   T(reactions[index],236,81,7,'#ffdace','center','#26141c');
  }
 }
-const GLASS_DURATION=1920,GLASS_GOAL=20,GLASS_LIMIT=7;
+const GLASS_DURATION=1920,GLASS_GOAL=22,GLASS_LIMIT=6;
 const GLASS_ULTIMATE_WINDOWS=[[475,695],[1210,1490]];
 const GLASS_RAIN_LINES=[
  'Yağmur: Yağız, bardaklar servis için! Sirkte değiliz!',
@@ -2399,7 +2399,7 @@ function startGlassQuest(){
   [-1,'Federal Bar’da servis başlamadan Yağız cam bardakları havada çevirmeye başladı. Yiğit ile Deniz tezgâhın iki ucuna koştu.'],
   [0,'Bir tanesini bile kırmadan kaç bardak çevirebilirim, izleyin!'],
   [1,'Yağız, bunlar sayımlı bardak. Şov bittiğinde tek tek sayacağım!'],
-  [-1,'Bardağın ineceği çizginin altına koş. Bardak el hizasına geldiğinde kendiliğinden yakalarsın. En az 20 bardak tut, 7 bardak kırılmadan bitir.']
+  [-1,'Bardağın ineceği çizginin altına koş. Bardak el hizasına geldiğinde kendiliğinden yakalarsın. En az 22 bardak tut, 6 bardak kırılmadan bitir.']
  ],()=>{
   const q=G.quest;G.f=[crew[0],juggler];G.round=1;startRound();
   Object.assign(crew[0],{x:125,face:1});Object.assign(crew[1],{x:195,y:0,vx:0,face:-1,st:'idle',atk:null});
@@ -2474,35 +2474,44 @@ function drawGlassQuest(){
  questFooter(q.crew[q.active].c.name+' · Bardak işaretinin altına koş');
  if(G.pause){R(0,0,W,H,'#130c0bcf');big('DURAKLATILDI');T('P: devam · Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const JOKE_WAVES=10,JOKE_BEAT=210,JOKE_SAFE_CENTERS=[54,257,151,64,253,78,238,104,263,52];
-function jokeEscapeZone(index){
- return {center:JOKE_SAFE_CENTERS[index],half:Math.max(22,47-index*3),hitAt:159-index*4};
+const JOKE_WAVES=10,JOKE_READ_FRAMES=180,JOKE_REACTION_FRAMES=96;
+function jokeEscapeFrames(index){return 180-index*5}
+function jokeEscapeZone(index,elapsed,seed){
+ const half=18-index*.9;
+ const edge=18+half,span=W-2*edge;
+ const travel=Math.max(0,Math.min(jokeEscapeFrames(index),elapsed-JOKE_READ_FRAMES));
+ const position=((seed*span*2+travel*(3.25+index*.20))%(span*2));
+ return {center:edge+(position<=span?position:2*span-position),half};
+}
+function jokeCountdown(elapsed,index){
+ return Math.max(0,Math.ceil((JOKE_READ_FRAMES+jokeEscapeFrames(index)-elapsed)/60));
 }
 function startJokeQuest(){
  resetQuestMatch('jokes',0);
  const pool=CH.filter(c=>c.id!=='yigit');
  const listener=missionFighter(pool[Math.floor(Math.random()*pool.length)].id),teller=missionFighter('yigit');
- Object.assign(G.quest,{hero:listener,teller,cast:[teller.c,listener.c],age:0,index:0,elapsed:0,hits:0,jokeStart:Math.floor(Math.random()*YIGIT_JOKES.length)});
+ Object.assign(G.quest,{hero:listener,teller,cast:[teller.c,listener.c],age:0,index:0,elapsed:0,hits:0,zoneSeed:Math.random(),jokeStart:Math.floor(Math.random()*YIGIT_JOKES.length)});
  startTalk([
   [0,'Otur, sana bir fıkra anlatacağım. Sonra bir tane daha. Hatta on tane.'],
   [1,'Bir fıkra daha anlatırsan seni döveceğim! Yok, en iyisi buradan kaçmak.'],
-  [-1,listener.c.full+' ile yeşil bölgeye kaç. Yiğit fıkrayı bitirdiğinde dışarıda kalırsan can kaybedersin. On fıkraya dayan.']
+  [-1,listener.c.full+' ile önce fıkrayı oku. Geri sayım başladığında dar yeşil alanı takip et. Sıfırda alanın dışındaysan can kaybedersin. On fıkraya dayan.']
  ],()=>{
   G.f=[listener,teller];G.round=1;startRound();listener.x=160;teller.x=159;
-  G.rs='fight';G.clock=JOKE_WAVES*JOKE_BEAT;G.scr='fight';
+  G.rs='fight';G.clock=Array.from({length:JOKE_WAVES},(_,i)=>JOKE_READ_FRAMES+jokeEscapeFrames(i)+JOKE_REACTION_FRAMES).reduce((a,b)=>a+b,0);G.scr='fight';
  });
 }
 function stepJokeQuest(){
  const q=G.quest,input=hin(0,true),listener=q.hero;
- q.age++;q.elapsed++;G.clock=Math.max(0,JOKE_WAVES*JOKE_BEAT-q.age);
+ q.age++;q.elapsed++;G.clock=Math.max(0,G.clock-1);
+ const hitAt=JOKE_READ_FRAMES+jokeEscapeFrames(q.index);
  const axis=(input.r?1:0)-(input.l?1:0);
  if(listener.stun>0)listener.stun--;
  if(!listener.stun){
-  listener.x=Math.max(14,Math.min(W-14,listener.x+axis*2.8));
+  listener.x=Math.max(14,Math.min(W-14,listener.x+axis*3.45));
   listener.st=axis?'walk':'idle';if(axis)listener.face=axis;
  }
- const zone=jokeEscapeZone(q.index);
- if(q.elapsed===zone.hitAt){
+ const zone=jokeEscapeZone(q.index,q.elapsed,q.zoneSeed);
+ if(q.elapsed===hitAt){
   const escaped=Math.abs(listener.x-zone.center)<=zone.half;
   if(!escaped){
    q.hits++;listener.hp=Math.max(0,listener.hp-(24+Math.floor(q.index/3)*2));
@@ -2511,23 +2520,24 @@ function stepJokeQuest(){
   q.escaped=escaped;sfx('yigit_laugh');
   if(listener.hp<=0){finishSideQuest(false);return}
  }
- if(q.elapsed>=JOKE_BEAT){
+ if(q.elapsed>=hitAt+JOKE_REACTION_FRAMES){
   q.index++;
   if(q.index>=JOKE_WAVES){finishSideQuest(true);return}
-  q.elapsed=0;q.escaped=null;
+  q.elapsed=0;q.escaped=null;q.zoneSeed=Math.random();
  }
 }
 function drawJokeQuest(){
- const q=G.quest,zone=jokeEscapeZone(q.index);
+ const q=G.quest,zone=jokeEscapeZone(q.index,q.elapsed,q.zoneSeed);
+ const hitAt=JOKE_READ_FRAMES+jokeEscapeFrames(q.index);
  const [setup,punch]=YIGIT_JOKES[(q.jokeStart+q.index)%YIGIT_JOKES.length];
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'#20101a67');
- const warning=q.elapsed>=35,qHit=q.elapsed>=zone.hitAt;
+ const warning=q.elapsed>=JOKE_READ_FRAMES,qHit=q.elapsed>=hitAt;
  if(warning){
   R(zone.center-zone.half,FL-3,zone.half*2,8,'#3ac88366');
   R(zone.center-zone.half,FL-3,zone.half*2,2,'#91f3b4');
   T('KAÇIŞ ALANI',zone.center,141,5,'#a7ffcb','center','#183c29');
  }
- if(qHit&&q.elapsed<zone.hitAt+9){
+ if(qHit&&q.elapsed<hitAt+9){
   R(0,FL-6,zone.center-zone.half,6,'#f2894670');
   R(zone.center+zone.half,FL-6,W-zone.center-zone.half,6,'#f2894670');
  }
@@ -2536,12 +2546,16 @@ function drawJokeQuest(){
  R(12,7,296,52,'#211713ef');frame(12,7,296,52,'#845842',1);
  T('FIKRA '+(q.index+1)+'/'+JOKE_WAVES,22,17,7,'#ffd23f','left');
  R(225,14,65,5,'#59342c');R(225,14,65*q.hero.hp/q.hero.max,5,'#dcba55');
- T(setup,160,32,8,'#f6eada','center',null);
- T(qHit?punch:'Son cümleden önce güvenli bölgeye kaç!',160,46,7,qHit?'#ffd23f':'#d7c9be','center',null);
- const timeLeft=Math.max(0,1-q.elapsed/zone.hitAt);
- R(89,66,142,4,'#281715');R(89,66,142*timeLeft,4,'#ffd23f');
- if(qHit)T(q.escaped?'SIYRILDIN':'YAKALANDIN!',160,79,7,q.escaped?'#a5f2b1':'#ffb49a','center','#2b1a14');
- questFooter('Yön tuşları / joystick · Yeşil alana koş');
+ T(setup,160,31,8,'#f6eada','center',null);
+ T(punch,160,46,7,'#ffd23f','center',null);
+ if(!warning){
+  T('OKU',160,75,11,'#f6eada','center','#2b1a14');
+  R(105,84,110,3,'#281715');R(105,84,110*(1-q.elapsed/JOKE_READ_FRAMES),3,'#d8b17d');
+ }else if(!qHit){
+  const seconds=jokeCountdown(q.elapsed,q.index);
+  T(String(seconds),160,78,20,'#fff1b5','center','#2b1a14');
+ }else T(q.escaped?'SIYRILDIN':'YAKALANDIN!',160,76,9,q.escaped?'#a5f2b1':'#ffb49a','center','#2b1a14');
+ questFooter(warning?'Yeşil alanı takip et · Sıfırda içinde kal':'Fıkrayı oku · Geri sayım birazdan başlayacak');
  if(G.pause){R(0,0,W,H,'#130c0bcf');big('DURAKLATILDI');T('P: devam · Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
 function startRound(){
@@ -2978,7 +2992,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.39';
+const VER='v1.40';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
