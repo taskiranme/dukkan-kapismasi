@@ -162,6 +162,8 @@ html.paused .sys .resume{display:block}
 .accessoryName{font-size:13px}
 .accessoryTile small{color:#dbc3a9;font-size:11px}
 .accessoryTile .accessoryWearer{color:#ffd23f}
+#gearChoices summary{padding:8px 4px;cursor:pointer;color:#ffd23f}
+#gearChoices details .gearRows{max-height:none}
 .gearRows{display:grid;gap:4px;max-height:42dvh;overflow:auto;margin:8px 0}
 .ios .gearRows button,.gearLocked{display:block;text-align:left;width:100%;margin:0;padding:6px 10px;min-height:40px;background:#30221c;color:#f3e6cf;border-radius:5px}
 .gearLocked{color:#c9b49a}.gearRows small{display:block;color:#c9b49a;font-weight:400}.ios .gearRows [aria-pressed=true]{outline:1px solid #ffd23f;outline-offset:-1px}
@@ -613,16 +615,14 @@ function giveCard(kind,id,level){
   return ['KOSTÜM',name,duplicate?bonus():'2. KOSTÜM'];
  }
  if(kind==='accessory'){
-  if(REL[id]&&Math.random()<(legendary(id)?.05:.10)){
-   const bag=PRO.relics||=[],dup=bag.includes(id);
-   if(dup)PRO.pt+=50;else bag.push(id);
-   return [legendary(id)?'EFSANEVİ':'NADİR',REL[id][1],dup?'+50 COİN':'ENVANTERDE']
+  const item=REL[id];
+  if(!item||Math.random()>=(legendary(id)?.05:.10)){
+   return ['AKSESUAR',name,bonus()];
   }
-  const owned=ownedAccessories();
-  const reward=CARD_ACCESSORIES.map(([bit])=>cardAccessoryId(id,bit)).find(key=>!owned.includes(key));
-  if(!reward)return ['AKSESUAR',name,bonus()];
-  (PRO.relics||=[]).push(reward);
-  return ['AKSESUAR',REL[reward][1],'ENVANTERDE'];
+  const owned=ownedAccessories().includes(id);
+  if(owned)PRO.pt+=50;
+  else (PRO.relics||=[]).push(id);
+  return [legendary(id)?'EFSANEVİ':'NADİR',item[1],owned?'+50 COİN':'ENVANTERDE'];
  }
  const items=['f1','t1',...CH.filter(c=>!c.boss).map(c=>'a_'+c.id)].filter(k=>!PRO.own.includes(k));
  if(!items.length)return ['HEDİYE','COİN',bonus()];
@@ -1375,33 +1375,38 @@ function fx(x,y,c){G.fx.push({x,y,c,t:0})}
 function startAtk(f,d){f.atk={d,t:0,cd:0};f.st='atk';if(!d.air)f.vx=0}
 const REL={
 gulin:['🎸','Elektro gitar','gulin','Gitar Parçalama'],kenan:['🏀','Basket topu','rBall','Basket Atışı'],duru:['🍽️','Servis tepsisi','rTray','Tepsi Bumerang'],firat:['🌹','Kırmızı gül','rRose','Gül Atışı'],nazli:['📱','Telefon','nazli','Selfie Çekmek'],barmen:['🥽','Kaynak maskesi','barmen','Kaynak Makinesi'],garson:['📕','Kural kitabı','garson','Kural Kitabı'],asci:['🍳','Tava','asci','Tava Darbesi'],deniz:['🍸','Shaker','deniz','Double Shake'],yagiz:['🃏','İskambil destesi','yagiz','Kart Numarası'],tugser:['📜','Altın bordro','tugser','Bordro Yağmuru'],argun:['📡','Altın modem','argun_dad','Wi-Fi Dalgası'],
-ozan:['👕','Beyaz tişört'],selma:['🎀','Puantiyeli bandana'],burak:['👟','Adidas','speed'],miray:['🧢','Şapka','hp'],rifat:['⌚','Saat','speed'],eren:['🎧','Kulaklık','power'],eylul:['🌻','Ayçiçeği'],furkan:['🧤','Eldiven','power'],sina:['🎖️','Rozet','hp'],elis:['🦋','Kelebek toka'],yildiz:['⭐','Yıldız','hp'],yunus:['🐬','Yunus rozeti','speed'],heval:['🧿','Nazar boncuğu','hp'],ilayda:['💎','Taşlı toka'],emre:['🧣','Atkı','hp'],mert:['⚡','Şimşek','speed'],kadir:['💪','Pazubant','power'],ozlem:['💍','Yüzük','hp'],yigit:['🧲','Mıknatıs','power'],irmak:['🌊','Dalga rozeti','speed'],barista:['☕','Fincan','power']
+ozan:['👕','Beyaz tişört'],selma:['🎀','Puantiyeli bandana'],burak:['👟','Adidas','speed'],miray:['🧢','Miray’ın Kepi','hp'],rifat:['⌚','Saat','speed'],eren:['🎧','Kulaklık','power'],eylul:['🌻','Eylül’ün Ayçiçeği'],furkan:['🧤','Furkan’ın Sürüş Eldiveni','power'],sina:['🎖️','Rozet','hp'],elis:['🦋','Elis’in Bileziği','',null,8],yildiz:['⭐','Yıldız','hp'],yunus:['🐬','Yunus rozeti','speed'],heval:['🧿','Nazar boncuğu','hp'],ilayda:['💎','Taşlı toka'],emre:['🧣','Atkı','hp'],mert:['⚡','Şimşek','speed'],kadir:['💪','Pazubant','power'],ozlem:['💍','Yüzük','hp'],yigit:['🧲','Mıknatıs','power'],irmak:['🌊','Dalga rozeti','speed'],barista:['☕','Fincan','power']
 };
-const CARD_ACCESSORIES=[[8,'📿','Bileklik'],[16,'🥾','Altın bot'],[1,'📿','Kolye'],[32,'👑','Taç'],[64,'🔥','Ateş aurası']];
-const cardAccessoryId=(fighter,bit)=>'card_'+fighter+'_'+bit;
-const accessorySource={};
-for(const c of CH){
- if(REL[c.id])accessorySource[c.id]=c.name;
- for(const [bit,icon,name] of CARD_ACCESSORIES){
-  const key=cardAccessoryId(c.id,bit);
-  REL[key]=[icon,c.id==='elis'&&bit===8?'Elis’in Bileziği':c.full+' · '+name,'',null,bit];
-  accessorySource[key]=c.name;
- }
+const accessorySource=Object.fromEntries(CH.filter(c=>Object.hasOwn(REL,c.id)).map(c=>[c.id,c.name]));
+function uniqueAccessoryId(id){
+ if(typeof id!=='string')return null;
+ if(Object.hasOwn(REL,id))return id;
+ const oldId=/^card_([a-z]+)_(?:1|8|16|32|64)$/.exec(id)?.[1];
+ return oldId&&Object.hasOwn(REL,oldId)?oldId:null;
 }
 function ownedAccessories(){
- const owned=new Set(Array.isArray(PRO.relics)?PRO.relics:[]);
- // Older saves stored Story card awards as a bitmask per opponent.
- for(const [fighter,mask] of Object.entries(PRO.gear||{})){
-  for(const [bit] of CARD_ACCESSORIES){
-   const key=cardAccessoryId(fighter,bit);
-   if((mask&bit)&&Object.hasOwn(REL,key))owned.add(key);
-  }
+ const owned=new Set();
+ for(const id of Array.isArray(PRO.relics)?PRO.relics:[]){
+  const unique=uniqueAccessoryId(id);
+  if(unique)owned.add(unique);
  }
- return [...owned].filter(id=>Object.hasOwn(REL,id));
+ // Early versions kept card rewards in one bitmask per source character.
+ for(const [id,mask] of Object.entries(PRO.gear||{})){
+  if((mask&121)&&Object.hasOwn(REL,id))owned.add(id);
+ }
+ return [...owned];
 }
 const legendary=id=>id==='argun'||id==='tugser';
 function loadout(e,bag){
- const out={};for(const c of CH){const k=e?.[c.id];if(typeof k==='string'&&Object.hasOwn(REL,k)&&(!bag||bag.includes(k))&&!Object.values(out).includes(k))out[c.id]=k}return out
+ const result={},used=new Set();
+ const ordered=[...CH.filter(c=>e?.[c.id]===uniqueAccessoryId(e?.[c.id])),...CH.filter(c=>e?.[c.id]!==uniqueAccessoryId(e?.[c.id]))];
+ for(const c of ordered){
+  const id=uniqueAccessoryId(e?.[c.id]);
+  if(!id||used.has(id)||bag&&!bag.includes(id))continue;
+  result[c.id]=id;
+  used.add(id);
+ }
+ return result;
 }
 const myGear=()=>loadout(PRO.equip,ownedAccessories());
 function fighterGear(f,s){
@@ -1424,7 +1429,7 @@ function relicPanel(){
   const who=wearers.get(id);
   const detail=skill||({speed:'Hız +%5',hp:'Can +5',power:'Güç +%5'})[effect]||'';
   const content='<span class="accessoryIcon" aria-hidden="true">'+icon+'</span><strong class="accessoryName">'+esc(name)+'</strong>'
-    +(hasItem?(who?'<small class="accessoryWearer">'+esc(who)+' takıyor</small>':detail?'<small>'+esc(detail)+'</small>':'')
+    +(hasItem?(who?'<small class="accessoryWearer">'+esc(who)+' takıyor</small>':'<small>'+esc(accessorySource[id])+'</small>')+(detail?'<small>'+esc(detail)+'</small>':'')
     :'<small>🔒 '+esc(accessorySource[id])+'</small>');
   if(hasItem)unlocked.push('<button type="button" class="accessoryTile" data-rel="'+id+'">'+content+'</button>');
   else locked.push('<div class="accessoryTile locked">'+content+'</div>');
@@ -1458,8 +1463,13 @@ function showGearChoices(title,rows,choose){
 }
 function pickRelicWearer(id){
  const eq=myGear();
- const rows=CH.filter(c=>UNL.has(c.id)).map(c=>'<button type="button" data-choice="'+c.id+'" aria-pressed="'+(eq[c.id]===id)+'">'+c.name+(eq[c.id]===id?' · Çıkar':eq[c.id]?' · '+REL[eq[c.id]][1]+' takılı':'')+'</button>').join('');
- showGearChoices(REL[id][1]+' · Karakter seç',rows,fighter=>{
+ const eligible=CH.filter(c=>UNL.has(c.id));
+ const own=eligible.find(c=>c.id===id);
+ const button=c=>'<button type="button" data-choice="'+c.id+'" aria-pressed="'+(eq[c.id]===id)+'">'+c.name+(eq[c.id]===id?' · Çıkar':' · Tak')+(eq[c.id]&&eq[c.id]!==id?'<small>'+esc(REL[eq[c.id]][1])+' yerine</small>':'')+'</button>';
+ const others=eligible.filter(c=>c.id!==id);
+ const rows=(own?button(own):'<small>'+esc(accessorySource[id])+' henüz açılmadı.</small>')
+  +(others.length?'<details><summary>Başka karakter seç</summary><div class="gearRows">'+others.map(button).join('')+'</div></details>':'');
+ showGearChoices(esc(REL[id][1]),rows,fighter=>{
   equipRelic(fighter,eq[fighter]===id?'':id);
   pfRender(null,true);
  });
@@ -2165,7 +2175,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.19';
+const VER='v1.20';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
