@@ -1418,7 +1418,6 @@ const BZ=['bak şimdi...','dinle beni!','yani şöyle','bi saniye','aynen ya','d
 const PS=['ben kimim?','neden buradayım?','çocukken de böyleydi...','hayat bu mu yani?','kimse beni anlamıyor','annem haklıydı...','ne için yaşıyorum?','her şey anlamsız','ben aslında kötü biri miyim?'];
 const KR=['Madde 4: Koşmak yasak!','Madde 7: Telefon yok!','Madde 2: Önlük şart!','Madde 9: Geç kalma!','Madde 1: Kural kuraldır!'];
 const SP={
- quest_notice:{n:'sp',su:15,ac:4,re:18,spawn:f=>{PJ(f,{k:'word',s:'VARDİYA İPTAL!',vx:3.8*f.face,y:26,w:28,h:8,dmg:12,nocol:1,life:68});sfx('sel')}},
  quest_keg:{n:'sp',su:21,ac:4,re:22,spawn:f=>{PJ(f,{k:'quest_keg',vx:3.5*f.face,y:12,w:16,h:13,dmg:13,life:64});sfx('sp')}},
  nazli:{n:'sp',su:14,ac:4,re:16,phone:1,tick:(f,o,a)=>{if(a.t===2)f.bub={s:'Bir selfie!',t:22}},spawn:f=>{PJ(f,{k:'n_flash',vx:4.4*f.face,y:30,w:16,h:16,dmg:18,nocol:1,blind:1,life:60,hb:['Gözüm!','Flaş kapat!']});sfx('sel')}},
  rifat:{n:'sp',su:10,ac:24,re:12,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)f.bub={s:'Bir hesaplayalım...',t:22};if(k>=0&&k%8===0&&k<24){PJ(f,{k:'word',s:['F=m·a','ΣM=0','σ=P/A'][k/8],vx:3.6*f.face,y:30-k/3,w:22,h:8,dmg:5.6,nocol:1});sfx('whiff')}}},
@@ -1862,6 +1861,7 @@ function cpuIn(f,o){
  if(A.t>0){A.t--;return{...A.hold}}
  const threat=(o.atk&&dist<48)||G.pr.some(p=>p.own===o&&Math.abs(p.x-f.x)<60&&Math.sign(f.x-p.x)===Math.sign(p.vx));
  if(threat&&r<.45){A.hold={g:1};A.t=12;return{g:1}}
+ if(G.quest?.key==='shipment'&&dist>=35&&dist<=205&&f.en>=35&&r<.07+G.quest.wave*.025){A.hold={};A.t=18;return {s:1}}
  if(dist>80){if(f.en>=35&&r<.06&&f.c.id!=='barmen')i.s=1;else if(r<.03){i.u=1;i[tw]=1}else{A.hold={[tw]:1};A.t=8+(r*12|0)}}
  else if(dist>30){if(f.en>=35&&r<.08)i.s=1;else if(r<.12){i.u=1;i[tw]=1}else if(r<.7){A.hold={[tw]:1};A.t=5}else if(r<.8){A.hold={[aw]:1};A.t=10}else{A.hold={};A.t=8}}
  else{if(r<.32)i.p=1;else if(r<.55)i.k=1;else if(f.en>=35&&r<.62)i.s=1;else if(r<.75){A.hold={g:1};A.t=14}else if(r<.85){A.hold={[aw]:1};A.t=10}else{A.hold={};A.t=6}}
@@ -2085,8 +2085,7 @@ const SHIFT_CHALLENGERS=[
  {id:'duru',name:'DURU',hp:42,line:'Reglim çok sancılı. Bu akşam gelemeyeceğim.'},
  {id:'irmak',name:'IRMAK',hp:46,line:'Sevgilimden ayrıldım. Bu akşam vardiyaya gelemem.'},
  {id:'miray',name:'MİRAY',hp:50,line:'Grip oldum. Az önce çayın tadını bile alamadım.'},
- {id:'salih',name:'SALİH',hp:54,line:'İshal oldum, tuvaletten çıkamıyorum.'},
- {id:'furkan',name:'FURKAN',hp:58,line:'Yeni iş buldum. Bu akşam gelemiyorum.'}
+ {id:'furkan',name:'SALİH FURKAN',hp:58,line:'Mideme de vurdu, yeni iş de buldum. Bu akşam gelemiyorum.'}
 ];
 const SHIFT_MESSAGES=[
  'Eylül: Mezun oldum. Kepi çıkardım, önlüğü takamam.',
@@ -2101,9 +2100,21 @@ const SHIFT_MESSAGES=[
  'Hikmet: Belim tutuldu. Tencerenin kapağını bile açamadım.'
 ];
 const SHIPMENT_TRUCKERS=[
- {name:'DAĞITICI',coat:'#605c56',hat:'#3d3838',hp:56,line:'Ulan, koca fıçıyı ben mi taşıyacağım?'},
- {name:'ŞOFÖR',coat:'#53493e',hat:'#722d32',hp:62,line:'Lanet olsun, yolumu açın!'},
- {name:'MUAVİN',coat:'#364554',hat:'#504256',hp:70,line:'Siktir git, o fıçı burada kalacak!'}
+ {name:'DAĞITICI',coat:'#605c56',hat:'#3d3838',hp:88,power:.92,lines:[
+  'Arda’yı da s***yim, Yiğit’i de s***yim!',
+  'Ulan, koca fıçıyı ben mi taşıyacağım?',
+  'Lanet olsun, irsaliye de dondu!'
+ ]},
+ {name:'ŞOFÖR',coat:'#53493e',hat:'#722d32',hp:106,power:.96,lines:[
+  'Lanet olsun, yolumu açın!',
+  'S***r git, kamyonu buraya kadar zor getirdim!',
+  'Yeni kaldırım taşı diye fıçıyı sırtımıza verdiler!'
+ ]},
+ {name:'MUAVİN',coat:'#364554',hat:'#504256',hp:124,power:1,lines:[
+  'S***r git, o fıçı burada kalacak!',
+  'B*** gibi soğuk! Daha son kasayı indirmedik!',
+  'Kapanış mı? Bu iş daha bitmedi ulan!'
+ ]}
 ];
 function questNPC(name,key,coat,cap,fem=false){
  return {id:key,ck:key,name,full:name,questNpc:true,skin:'#c89b7e',hair:'#352926',hs:fem?'long':'short',
@@ -2124,7 +2135,9 @@ function missionFighter(id){
 }
 function startShipment(){
  resetQuestMatch('shipment',2);
- Object.assign(G.quest,{wave:0,active:0,crew:MISSION_CREWS.shipment.map(missionFighter),health:[null,null]});
+ const crew=MISSION_CREWS.shipment.map(missionFighter);
+ for(const fighter of crew)fighter.max+=18;
+ Object.assign(G.quest,{wave:0,active:0,crew,health:[null,null]});
  startTalk([
   [-1,'Ankuva Merdivenler. Hava −5°C. Yeni kaldırım taşları zarar görmesin diye kamyon girişi yasaklandı.'],
   [-1,'Efes sevkiyatı merdiven başında kaldı. Yağız ile Yiğit, ağır kolileri ve fıçıları soğukta dükkâna taşımak zorunda.'],
@@ -2138,8 +2151,8 @@ function startShift(){
  Object.assign(G.quest,{wave:0,active:0,crew:MISSION_CREWS.shift.map(missionFighter),health:[null,null]});
  startTalk([
   [-1,'Federal’de akşam servisi başlamak üzere. Ozan’ın telefonu çaldı. Aynı anda Gökçe’ninki de titredi.'],
-  [-1,'Duru düştü. Ardından Irmak. Miray’dan ses kaydı geldi, sonra Salih aradı. En son Furkan vardiya grubuna yazdı.'],
-  [-1,'Ozan ve Gökçe çizelgeyi kapatmaya çalışırken itirazlar salona taştı. Beş çalışan sırayla karşılarına çıkacak.'],
+  [-1,'Duru düştü. Ardından Irmak. Miray’dan ses kaydı geldi. En son Salih Furkan vardiya grubuna yazdı.'],
+  [-1,'Ozan ve Gökçe çizelgeyi kapatmaya çalışırken itirazlar salona taştı. Dört çalışan sırayla karşılarına çıkacak.'],
   [-1,'Ozan ve Gökçe sırayla dövüşür. Her kazanılan raunt, ayakta kalan ekip üyelerine 12 can kazandırır.']
  ],()=>questWave());
 }
@@ -2147,14 +2160,15 @@ function questWave(opponentHealth=null){
  const q=G.quest,shift=q.key==='shift',player=q.crew[q.active];
  const data=(shift?SHIFT_CHALLENGERS:SHIPMENT_TRUCKERS)[q.wave];
  const fighter=shift&&CH.find(c=>c.id===data.id);
- const npc=shift?questNPC(data.name,'shift_salih','#3a5960','#493d46'):questNPC(data.name,'shipment_'+q.wave,data.coat,data.hat);
- if(shift)Object.assign(npc,{spk:'quest_notice',sp:'TELEFON BİLDİRİMİ'});
- const opponent={c:fighter||npc,max:data.hp,t:0,wins:0,lvl:5,lvp:1,pk:{}};
+ const npc=shift?null:questNPC(data.name,'shipment_'+q.wave,data.coat,data.hat);
+ if(npc)npc.power=data.power;
+ const opponent={c:fighter?{...fighter,name:data.name,full:data.name==='SALİH FURKAN'?'Salih Furkan':fighter.full}:npc,max:data.hp,t:0,wins:0,lvl:5,lvp:1,pk:{}};
  G.f=[player,opponent];G.round=q.wave+1;startRound();
  if(q.health[q.active]!=null)player.hp=player.lag=q.health[q.active];
  if(opponentHealth!=null)opponent.hp=opponent.lag=Math.max(1,opponentHealth);
- G.ult=null;G.stop=0;G.shake=0;opponent.en=G.quest.key==='shift'?36:55;opponent.bub={s:data.line,t:100};
- player.wins=0;G.final=false;G.clock=3000;G.scr='fight';
+ G.ult=null;G.stop=0;G.shake=0;opponent.en=shift?36:45+q.wave*7;
+ if(shift)opponent.bub={s:data.line,t:100};
+ player.wins=0;G.final=false;G.clock=shift?3000:3900;G.scr='fight';
 }
 function advanceQuestWave(){
  const q=G.quest,[player,opponent]=G.f;
@@ -2163,7 +2177,8 @@ function advanceQuestWave(){
  if(G.rw===0){
   q.wave++;
   if(q.wave===(q.key==='shift'?SHIFT_CHALLENGERS.length:SHIPMENT_TRUCKERS.length)){finishSideQuest(true);return}
-  if(q.key==='shift')q.health=q.health.map((hp,i)=>hp>0?Math.min(q.crew[i].max,hp+12):hp);
+  const recovery=q.key==='shift'?12:10;
+  q.health=q.health.map((hp,i)=>hp>0?Math.min(q.crew[i].max,hp+recovery):hp);
   if(hasTeammate)q.active=teammate;
   else if(q.health[q.active]===0){finishSideQuest(false);return}
   questWave();return;
@@ -2183,6 +2198,17 @@ function finishSideQuest(won){
  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
  G.cards={quest:q.key,deck,opened:[],focus:2};
  G.scr='cards';
+}
+function drawShipmentNotice(){
+ const q=G.quest,data=SHIPMENT_TRUCKERS[q.wave];
+ const elapsed=Math.max(0,3900-G.clock);
+ const line=data.lines[Math.floor(elapsed/240)%data.lines.length];
+ R(25,40,270,23,'#19141bed');R(25,40,270,1,'#68808c');
+ T('−5°C SEVKİYATI · '+(q.wave+1)+'/3 · '+data.name,160,46,6,'#bcecff');
+ const message='“'+line+'”';
+ ctx.font='700 7px '+FONT;
+ const size=Math.min(7,7*256/Math.max(1,ctx.measureText(message).width));
+ T(message,160,56,size,'#fff1da','center',null);
 }
 function drawShiftNotice(){
  const q=G.quest;
@@ -2672,7 +2698,7 @@ function drawFight(){
   R(x,y,i%5===0?2:1,1,'#d5edf66a');
  }
  hud();
- if(G.quest?.key==='shipment'){R(86,40,148,10,'#17121bee');T('−5°C SEVKİYATI · KAMYONCU '+Math.min(3,G.quest.wave+1)+'/3',160,45,6,'#bcecff')}
+ if(G.quest?.key==='shipment')drawShipmentNotice();
  if(G.quest?.key==='shift')drawShiftNotice();
  if(G.ult)drawUlt();
  if(G.rs==='intro'||G.rs==='fight'){
@@ -2694,7 +2720,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.35';
+const VER='v1.36';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
