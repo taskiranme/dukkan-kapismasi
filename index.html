@@ -520,7 +520,6 @@ function proData(){const lv={};for(const k in PRO.xp){const l=LV(k);if(l>1)lv[k]
 function lvMap(){const o={};for(const k in PRO.xp){const l=LV(k);if(l>1)o[k]=l}return o}
 let AW=null;
 function award(id,win,kind,rw,noXP=false){
- if(win&&kind!=='story')unlockWin(G.win?.lc,false);
  const l0=LV(id);let xp=win?60:25,pt=win?30:10;if(kind==='online'){xp=Math.round(xp*1.5);pt*=2}if(kind==='story'&&win){xp+=20;pt+=10}xp+=(rw||0)*10;if(noXP)xp=0;
  PRO.xp[id]=(PRO.xp[id]||0)+xp;PRO.pt+=pt;PRO.m++;if(win)PRO.w++;const l1=LV(id);const ups=[];for(let l=l0+1;l<=l1;l++){ups.push(l);if(l===8&&!PRO.own.includes('a_'+id))PRO.own.push('a_'+id)}
  AW={id,xp,pt,l:l1,ups,t:0};proSave();if(NET&&NET.live&&NET.role==='guest')sendName()}
@@ -551,20 +550,25 @@ function unlockedForSide(i,p){
 const STO={asci:1,heval:1,ilayda:1,selma:1,emre:1,yildiz:3,yunus:3,barista:3,nazli:2,rifat:2,kadir:2,furkan:2,sina:2,eren:2,mert:2,irmak:2,kenan:2};
 function storyScene(a,b){const B=CH[b],L=CAMP(),k=L.indexOf(B);const stg=B.boss?0:(STO[B.id]??0);const oc=B.boss?(B.id==='tugser'?1:0):(k%2);const pid=CH[a].id;const pc=oc&&hasAlt(pid)?1:0;return{stg,oc,pc}}
 function restoreWins(){
- const ids=Array.isArray(PRO.cleared)?PRO.cleared:[];
- for(const c of CH)if(ids.includes(c.id))UNL.add(c.id);
- saveUnl()
+ const cleared=new Set(Array.isArray(PRO.cleared)?PRO.cleared:[]);
+ const outside=Array.isArray(PRO.outsideStory)?PRO.outsideStory:[];
+ if(!CWALL)for(const id of outside){
+  if(!START.includes(id)&&!cleared.has(id))UNL.delete(id);
+ }
+ for(const c of CH)if(cleared.has(c.id))UNL.add(c.id);
+ for(const id of START)UNL.add(id);
+ saveUnl();
 }
-function unlockWin(c,story){
+function unlockStoryWin(c){
  if(!c)return;
- if(story){const cleared=PRO.cleared||=[];if(!cleared.includes(c.id))cleared.push(c.id)}
+ const cleared=PRO.cleared||=[];
+ if(!cleared.includes(c.id))cleared.push(c.id);
  if(!UNL.has(c.id)){
   UNL.add(c.id);saveUnl();G.unl=c.name;rosterHTML();
-  if(!story)(PRO.outsideStory||=[]).push(c.id)
  }
 }
 function storyCleared(c){
- return (UNL.has(c.id)&&!PRO.outsideStory?.includes(c.id))||(PRO.cleared||[]).includes(c.id);
+ return PRO.cleared?.includes(c.id)||(UNL.has(c.id)&&!PRO.outsideStory?.includes(c.id));
 }
 function campNext(){
  const lineup=CAMP();
@@ -577,7 +581,7 @@ function campNext(){
 }
 function startCards(){
  const rival=G.f[1];
- unlockWin(rival.c,true);proSave();
+ unlockStoryWin(rival.c);proSave();
  const roll=Math.random();
  const deck=[roll<.10&&rival.lvl>LV(rival.c.id)&&rival.c.id!==G.f[0].c.id?'fighter':'coins',roll>=.10&&roll<.20&&rival.lvl>G.f[0].lvl?'xp':'purse','accessory','costume','item'];
  for(let i=deck.length-1;i>0;i--){
@@ -2305,7 +2309,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.26';
+const VER='v1.27';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
