@@ -144,6 +144,13 @@ html.paused .sys .resume{display:block}
 <p id="netS" style="margin:12px 0;color:#ffd23f;font-size:17px"></p><button type="button" id="nGo" hidden>Başlat</button> <button type="button" id="nX" class="sec">Kapat</button></div></div>
 <div class="ios" id="rank" hidden><div style="min-width:min(420px,92vw)"><b style="font-size:18px">👥 KULLANICILAR</b><p style="margin:4px 0 8px;font-size:13px;color:#c9b49a">En yüksek hesap seviyesi en üstte. Aynı seviyede toplam XP sıralamayı belirler. Profilini görmek için oyuncunun adına dokun.</p><p hidden>Online maçlarda kazananlar burada sıralanır. Sonucun işlenmesi için iki oyuncunun da kullanıcı adı olmalı.</p><div id="rMe" style="margin-bottom:10px"></div><div id="rList">Yükleniyor...</div><p style="margin:12px 0 4px"><b>Son maçlar</b></p><div id="rRec" style="font-size:13px"></div><button type="button" id="rX" class="sec" style="margin-top:12px">Kapat</button></div></div>
 <div class="ios" id="prof" hidden><div id="pfBox"></div></div>
+<style>
+#pfCodeForm label{display:block;margin:8px 0 6px}
+#pfCodeForm > div{display:flex;flex-wrap:wrap;gap:6px}
+#pfCodeForm input{flex:1 1 12ch;min-width:0;padding:8px;border:2px solid var(--edge);border-radius:8px;background:#120a08;color:#f3e6cf;font-size:16px}
+#pfCodeForm button{flex:0 1 auto;width:auto;margin:0}
+#pfCodeForm output{display:block;margin-top:8px;color:#ffe0aa;font-size:13px}
+</style>
 <div class="ios" id="gate" hidden style="z-index:70"><div style="max-width:380px"><b style="font-size:20px">👋 Hoş geldin!</b><p style="margin:6px 0 10px">Oynamak için hesabınla gir. Kullanıcılar listesinde ve profilinde seçtiğin isim görünecek.</p><p id="verifyNotice" style="color:#ffd23f;font-size:14px">Google doğrulaması için son tarih 18 Aralık saat 14.00 (TSİ).</p><div id="gMe"></div><button type="button" class="sec" id="loginBack">← Ana menüye dön</button></div></div>
 <div class="ios" id="gearPicker" hidden role="dialog" aria-label="Aksesuar seçimi" style="z-index:65"><div id="gearChoices" style="width:min(380px,88vw)"></div></div>
 <style>
@@ -636,7 +643,7 @@ function mergeProgress(local,remote,base){
  const union=(a=[],b=[])=>[...new Set([...a,...b])];
  const maxima=(a={},b={})=>Object.fromEntries(union(Object.keys(a),Object.keys(b)).map(k=>[k,Math.max(a[k]||0,b[k]||0)]));
  pro.xp=maxima(l.xp,r.xp);
- for(const k of ['own','relics','cleared'])if(l[k]||r[k])pro[k]=union(l[k],r[k]);
+ for(const k of ['own','relics','cleared','codeFighters'])if(l[k]||r[k])pro[k]=union(l[k],r[k]);
  for(const k of ['m','w'])pro[k]=Math.max(l[k]||0,r[k]||0);
  if(base?.pro&&r.pt!==base.pro.pt&&l.pt!==base.pro.pt&&r.pt!==l.pt)
   pro.pt=Math.max(0,r.pt+l.pt-base.pro.pt);
@@ -704,7 +711,8 @@ function restoreWins(){
  if(!CWALL)for(const id of outside){
   if(!START.includes(id)&&!cleared.has(id))UNL.delete(id);
  }
- for(const c of CH)if(cleared.has(c.id))UNL.add(c.id);
+ const codeFighters=new Set(Array.isArray(PRO.codeFighters)?PRO.codeFighters:[]);
+ for(const c of CH)if(cleared.has(c.id)||(c.boss&&codeFighters.has(c.id)))UNL.add(c.id);
  for(const id of START)UNL.add(id);
  saveUnl();
 }
@@ -717,7 +725,7 @@ function unlockStoryWin(c){
  }
 }
 function storyCleared(c){
- return PRO.cleared?.includes(c.id)||(UNL.has(c.id)&&!PRO.outsideStory?.includes(c.id));
+ return PRO.cleared?.includes(c.id)||(UNL.has(c.id)&&!PRO.outsideStory?.includes(c.id)&&!PRO.codeFighters?.includes(c.id));
 }
 function campNext(){
  const lineup=CAMP();
@@ -3591,7 +3599,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.59';
+const VER='v1.60';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -4231,14 +4239,45 @@ document.getElementById('loginBack').onclick=navigateBack;
  const el=document.getElementById(id),button=document.createElement('button');
  button.type='button';button.className='bk';button.textContent='← Geri';button.onclick=navigateBack;el.appendChild(button);
 });
+const REWARD_CODES = new Map([
+ ['FEDERAL-GUMUS',{kind:'own',id:'f2',label:'Gümüş profil çerçevesi'}],
+ ['KAPANIS-USTASI',{kind:'own',id:'t1',label:'Kapanış Ustası lakabı'}],
+ ['DENIZ-BOT',{kind:'relic',id:DENIZ_BOOTS,label:'Deniz’in Timberland botları'}],
+ ['BOSS-TUGSER',{kind:'boss',id:'tugser',label:'Tuğser karakteri'}],
+ ['BOSS-ARGUN',{kind:'boss',id:'argun',label:'Argun karakteri'}]
+]);
+function redeemRewardCode(input){
+ const code=String(input).trim().toUpperCase();
+ const reward=REWARD_CODES.get(code);
+ if(!reward)return {ok:false,message:code?'Bu kod geçersiz.':'Önce bir kod gir.'};
+ const {kind,id,label}=reward;
+ if(kind==='boss'){
+  if(UNL.has(id))return {ok:false,message:label+' zaten açık.'};
+  (PRO.codeFighters||=[]).push(id);
+  UNL.add(id);
+  saveUnl();
+  rosterHTML();
+ }else if(kind==='relic'){
+  if(ownedAccessories().includes(id))return {ok:false,message:'Bu aksesuar zaten sende.'};
+  (PRO.relics||=[]).push(id);
+ }else{
+  if(PRO.own.includes(id))return {ok:false,message:'Bu ödül zaten sende.'};
+  PRO.own.push(id);
+ }
+ proSave();
+ return {ok:true,message:label+' açıldı.'};
+}
+function rewardCodePanel(){
+ return '<form id="pfCodeForm"><label for="pfCodeInput">Ödül kodu</label><div><input id="pfCodeInput" name="code" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button type="submit">Kodu kullan</button></div><output aria-live="polite"></output></form>';
+}
 function pfRender(d,own){pfBox.classList.toggle('accessoryProfile',own&&pfTab==='relic');if(own){const lv={};for(const k in PRO.xp)lv[k]=LV(k);d={name:ME?ME.name:'Misafir',g:!!ME?.g,fn:PRO.fn,bio:PRO.bio,ig:PRO.ig,tt:PRO.tt,av:PRO.av,fr:PRO.fr,ti:PRO.ti,lv,m:PRO.m,w:PRO.w,xp:Object.values(PRO.xp).reduce((a,b)=>a+b,0)}}
  const fr=FRM[d.fr]||FRM.f0,ti=TIT[d.ti]||TIT.t0,av=d.av&&d.av.startsWith('a_')?avImg(d.av.slice(2)):'';
  let h='<div style="display:flex;gap:14px;align-items:center"><div style="width:72px;height:90px;flex:none;border-radius:8px;background:#120a08 '+(av?'url('+av+') center/cover':'')+';image-rendering:pixelated;'+fr.c+';display:flex;align-items:center;justify-content:center;font-size:30px;color:#5a3a2a">'+(av?'':'?')+'</div><div style="flex:1;min-width:0"><div style="font-size:20px;color:#ffd23f;font-weight:bold;word-break:break-word">'+esc(d.name)+'</div><div style="font-size:13px;margin:3px 0;color:'+(d.g?'#5fd38a':'#e6b990')+'">'+(d.g?'✓ Google ile doğrulandı':'Google ile doğrulanmadı')+'</div>'+(d.fn?'<div style="font-size:14px;color:#f3e6cf">'+esc(d.fn)+'</div>':'')+'<div style="color:#ff9a6a;font-size:14px">'+esc(ti.n)+'</div><div style="font-size:13px;margin-top:4px">Hesap Level <b>'+accLv(d.xp)+'</b> · '+(d.m||0)+' maç · '+(d.w||0)+' galibiyet</div>'+(own?'<div style="font-size:15px;margin-top:4px">🪙 <b>'+PRO.pt+'</b> coin</div>':'')+'</div></div>';
  {const ig=hndl(d.ig),tt=hndl(d.tt);if(d.bio)h+='<p style="margin:10px 0 0;font-size:14px;white-space:pre-wrap;word-break:break-word">'+esc(String(d.bio).slice(0,160))+'</p>';if(ig||tt)h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px">'+(ig?'<a href="https://instagram.com/'+ig+'" target="_blank" rel="noopener noreferrer" style="color:#ff8ab0">📷 @'+ig+'</a>':'')+(tt?'<a href="https://www.tiktok.com/@'+tt+'" target="_blank" rel="noopener noreferrer" style="color:#4fd1ff">🎵 @'+tt+'</a>':'')+'</div>'}
  if(own){if(!ME)h+='<p style="font-size:12px;color:#c9b49a;margin:8px 0 0">Profilini başkalarının görebilmesi için KULLANICILAR ekranından hesap aç.</p>';
-  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 8px"><button type="button" class="pfT'+(pfTab==='ch'?'':' sec')+'" data-t="ch" style="flex:1;margin:0">Karakterler</button><button type="button" class="pfT'+(pfTab==='mk'?'':' sec')+'" data-t="mk" style="flex:1;margin:0">Market</button><button type="button" class="pfT'+(pfTab==='ed'?'':' sec')+'" data-t="ed" style="flex:1;margin:0">Düzenle</button><button type="button" class="pfT'+(pfTab==='relic'?'':' sec')+'" data-t="relic" style="margin:0">Aksesuarlar</button></div>'}
+  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 8px"><button type="button" class="pfT'+(pfTab==='ch'?'':' sec')+'" data-t="ch" style="flex:1;margin:0">Karakterler</button><button type="button" class="pfT'+(pfTab==='mk'?'':' sec')+'" data-t="mk" style="flex:1;margin:0">Market</button><button type="button" class="pfT'+(pfTab==='ed'?'':' sec')+'" data-t="ed" style="flex:1;margin:0">Düzenle</button><button type="button" class="pfT'+(pfTab==='relic'?'':' sec')+'" data-t="relic" style="margin:0">Aksesuarlar</button><button type="button" class="pfT'+(pfTab==='code'?'':' sec')+'" data-t="code" style="grid-column:1/-1;margin:0">Kod Kullan</button></div>'}
  else h+='<p style="margin:12px 0 6px"><b>Karakterleri</b></p>';
- if(own&&pfTab==='relic')h+=relicPanel();else if(own&&pfTab==='ed'){const I=(c,l,v,m,ph)=>'<label style="display:block;font-size:13px;margin:8px 0 2px">'+l+'</label><input class="pfF" data-k="'+c+'" maxlength="'+m+'" value="'+esc(v||'')+'" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:8px;border:2px solid var(--edge);background:#120a08;color:#f3e6cf">';
+ if(own&&pfTab==='code')h+=rewardCodePanel();else if(own&&pfTab==='relic')h+=relicPanel();else if(own&&pfTab==='ed'){const I=(c,l,v,m,ph)=>'<label style="display:block;font-size:13px;margin:8px 0 2px">'+l+'</label><input class="pfF" data-k="'+c+'" maxlength="'+m+'" value="'+esc(v||'')+'" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:8px;border:2px solid var(--edge);background:#120a08;color:#f3e6cf">';
   h+=(ME?'':'<p style="color:#ff9a6a;font-size:13px">Önce hesap açman gerekiyor, yoksa profilin sadece bu cihazda kalır.</p>')+'<p style="font-size:13px;color:#c9b49a;margin:0">Kullanıcı adın: <b>'+esc(d.name)+'</b> (değiştirilemez)</p>'+I('fn','Ad Soyad',PRO.fn,40,'İsteğe bağlı')+'<label style="display:block;font-size:13px;margin:8px 0 2px">Biyografi <span style="color:#c9b49a">(en fazla 160 harf)</span></label><textarea class="pfF" data-k="bio" maxlength="160" rows="3" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:8px;border:2px solid var(--edge);background:#120a08;color:#f3e6cf;resize:vertical">'+esc(PRO.bio||'')+'</textarea>'+I('ig','Instagram kullanıcı adı',PRO.ig?'@'+PRO.ig:'',40,'@kullaniciadi')+I('tt','TikTok kullanıcı adı',PRO.tt?'@'+PRO.tt:'',40,'@kullaniciadi')+'<button type="button" class="pfSave" style="margin-top:12px;width:100%">Kaydet</button><p class="pfMsg" style="font-size:13px;color:#5fd38a;margin:6px 0 0"></p>'}
  else if(!own||pfTab==='ch'){const rows=CH.map(c=>({c,l:own?LV(c.id):(d.lv[c.id]||1),x:own?PRO.xp[c.id]||0:0})).filter(r=>own||r.l>1).sort((a,b)=>b.l-a.l||b.x-a.x);
   if(own)h+='<label style="font-size:13px;display:block;margin-bottom:6px"><input type="checkbox" class="pfAcc" '+(PRO.acc!==0?'checked':'')+'> Kazandığım aksesuarlar oyunda görünsün</label><p style="font-size:12px;color:#c9b49a;margin:0 0 6px">2. kostüm için Story temel seviyesinin 4 üstüne çık (en fazla Lv 20) veya kostüm kartını bul. Boss kostümü için o boss ile 5 maç kazan.</p>';
@@ -4257,6 +4296,15 @@ function pfRender(d,own){pfBox.classList.toggle('accessoryProfile',own&&pfTab===
   h+='<p style="margin:10px 0 4px"><b>Unvanlar</b></p>'+grid(Object.entries(TIT).filter(([k])=>!['t_shipment','t_kitchen','t_shift','t_glass','t_jokes','t_move'].includes(k)||PRO.own.includes(k)).map(([k,t])=>item(k,t.n,t.p,PRO.own.includes(k)||!t.p,PRO.ti===k,'')));
   h+='<p style="margin:10px 0 4px"><b>Avatarlar</b> <span style="font-size:12px;color:#c9b49a">(Bir karakter Lv 8 olunca avatarı hediye)</span></p>'+grid(CH.map(c=>{const k='a_'+c.id;return item(k,c.full,avP(c.id),PRO.own.includes(k),PRO.av===k,'<i style="display:block;width:40px;height:50px;margin:auto;background:url('+getP(c).toDataURL()+') center/cover;image-rendering:pixelated;border-radius:4px"></i>')}))+'</div>'}
  pfBox.innerHTML=h+pfClose();pfBox.scrollTop=0;pfBind();
+ const codeForm=pfBox.querySelector('#pfCodeForm');
+ if(codeForm)codeForm.onsubmit=event=>{
+  event.preventDefault();
+  const field=codeForm.elements.code;
+  const result=redeemRewardCode(field.value);
+  if(result.ok)pfRender(null,true);
+  const activeForm=pfBox.querySelector('#pfCodeForm');
+  activeForm.querySelector('output').textContent=result.message;
+ };
  pfBox.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>pickRelicWearer(b.dataset.rel));
  pfBox.querySelectorAll('.pfT').forEach(b=>b.addEventListener('click',()=>{pfTab=b.dataset.t;pfRender(null,true)}));
  const sv=pfBox.querySelector('.pfSave');if(sv)sv.addEventListener('click',()=>{const g=k=>{const e=pfBox.querySelector('.pfF[data-k="'+k+'"]');return e?e.value:''};const ig0=g('ig').trim(),tt0=g('tt').trim();PRO.fn=g('fn').trim().slice(0,40);PRO.bio=g('bio').trim().slice(0,160);PRO.ig=hndl(ig0);PRO.tt=hndl(tt0);proSave();const m=pfBox.querySelector('.pfMsg');const bad=(ig0&&!PRO.ig)||(tt0&&!PRO.tt);if(m){m.style.color=bad?'#ff9a6a':'#5fd38a';m.textContent=bad?'Kaydedildi, ama bir sosyal medya adı geçersiz olduğu için boş bırakıldı (sadece harf, rakam, nokta ve alt çizgi).':(ME?'Kaydedildi! Profilin herkese görünüyor.':'Bu cihaza kaydedildi.')}});
