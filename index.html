@@ -150,7 +150,10 @@ html.paused .sys .resume{display:block}
 #pfCodeForm input{flex:1 1 12ch;min-width:0;padding:8px;border:2px solid var(--edge);border-radius:8px;background:#120a08;color:#f3e6cf;font-size:16px}
 #pfCodeForm button{flex:0 1 auto;width:auto;margin:0}
 .rewardCodeList{margin-top:12px}
-.rewardCodeList summary{cursor:pointer;color:#ffd23f}
+.rewardCodeList summary{cursor:pointer;color:#ffd23f;padding:5px 0}
+#pfCodeAccess input{max-width:100%;font-size:16px;padding:7px;box-sizing:border-box}
+#pfCodeAccess label,#pfCodeAccess output{display:block}
+.rewardCodeList strong{overflow-wrap:anywhere}
 .rewardCodeList h3{margin:12px 0 4px;font-size:14px}
 #prof .rewardCodeList button{display:flex;justify-content:space-between;align-items:center;gap:4px 8px;flex-wrap:wrap;text-align:left;margin:4px 0;padding:7px 9px}
 .rewardCodeList button small{color:#d7ac88}
@@ -717,7 +720,7 @@ function restoreWins(){
   if(!START.includes(id)&&!cleared.has(id))UNL.delete(id);
  }
  const codeFighters=new Set(Array.isArray(PRO.codeFighters)?PRO.codeFighters:[]);
- for(const c of CH)if(cleared.has(c.id)||(c.boss&&codeFighters.has(c.id)))UNL.add(c.id);
+ for(const c of CH)if(cleared.has(c.id)||(codeFighters.has(c.id)))UNL.add(c.id);
  for(const id of START)UNL.add(id);
  saveUnl();
 }
@@ -818,11 +821,22 @@ function questCard(i){
  }
  sfx('sel');
 }
+function rollFighterRewardLevel(maxLevel,currentLevel,random=Math.random){
+ const tiers=[38,28,20,14].map((weight,index)=>({
+  weight,level:Math.ceil(maxLevel*(index+1)/4)
+ })).filter(tier=>tier.level>currentLevel);
+ let roll=random()*tiers.reduce((total,tier)=>total+tier.weight,0);
+ for(const tier of tiers){
+  roll-=tier.weight;
+  if(roll<0)return tier.level;
+ }
+ return 0;
+}
 function startCards(){
  const rival=G.f[1];
  unlockStoryWin(rival.c);proSave();
- const roll=Math.random();
- const deck=[roll<.10&&rival.lvl>LV(rival.c.id)&&rival.c.id!==G.f[0].c.id?'fighter':'coins',roll>=.10&&roll<.20&&rival.lvl>G.f[0].lvl?'xp':'purse','accessory','costume','item'];
+ const fighterLevel=rival.c.id===G.f[0].c.id?0:rollFighterRewardLevel(rival.lvl,LV(rival.c.id));
+ const deck=[fighterLevel?'fighter':'coins',Math.random()<.10&&rival.lvl>G.f[0].lvl?'xp':'purse','accessory','costume','item'];
  for(let i=deck.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));
   [deck[i],deck[j]]=[deck[j],deck[i]];
@@ -832,7 +846,7 @@ function startCards(){
   id==='deniz'&&rollAccessory<rareChance+.36?DENIZ_BOOTS:null;
  const items=['f1','t1',...CH.filter(c=>!c.boss).map(c=>'a_'+c.id)].filter(k=>!PRO.own.includes(k));
  const item=items[Math.floor(Math.random()*items.length)];
- G.cards={deck,level:rival.lvl,id,accessory,item,opened:[],focus:2};
+ G.cards={deck,level:rival.lvl,fighterLevel,id,accessory,item,opened:[],focus:2};
  G.scr='cards';
 }
 function giveCard(kind,id,level,card){
@@ -851,7 +865,7 @@ function giveCard(kind,id,level,card){
    G.unl=name;
    rosterHTML();
   }
-  return ['NADİR',name,duplicate?bonus():'LV '+LV(id)];
+  return ['KARAKTER',name,duplicate?bonus():'LV '+LV(id)];
  }
  if(kind==='xp'){
   const start=G.f[0].lvl;
@@ -899,7 +913,7 @@ function missedCardLines(d,i){
  if(d.quest)return SIDE_QUEST_REWARDS[d.quest][kind];
  const name=CH.find(c=>c.id===d.id).name;
  if(kind==='coins'||kind==='purse')return ['COİN',kind==='coins'?'+20':'+30','COİN'];
- if(kind==='fighter')return ['NADİR',name,'LV '+d.level];
+ if(kind==='fighter')return ['KARAKTER',name,'LV '+d.fighterLevel];
  if(kind==='xp'){
   let xp=0;
   for(let level=G.f[0].lvl;level<d.level;level++)xp+=xpNeed(level);
@@ -918,7 +932,7 @@ function pickCard(i){
  const d=G.cards;
  if(d.quest){questCard(i);return}
  if(d.opened.length>=2||d.opened.some(o=>o.i===i))return;
- const lines=d.deck[i]==='xp'?['NADİR','Seviye XP','+'+(d.level-G.f[0].lvl)+' LV']:giveCard(d.deck[i],d.id,d.level,d);
+ const lines=d.deck[i]==='xp'?['NADİR','Seviye XP','+'+(d.level-G.f[0].lvl)+' LV']:giveCard(d.deck[i],d.id,d.deck[i]==='fighter'?d.fighterLevel:d.level,d);
  d.opened.push({i,lines,t:G.tk});
  if(d.opened.length===2){
   const gotFighter=d.opened.some(o=>d.deck[o.i]==='fighter');
@@ -2142,9 +2156,9 @@ function pickFightGear(p){
 }
 function trySp(f){
  const r=REL[f.relic],key=r?.[3]?r[2]:f.c.spk||f.c.id;
- const sc=f.pk&&f.pk.sig?28:35;if(f.en<sc)return;
+ const sc=f.pk&&f.pk.sig?28:35;if(f.en<sc||!SP[key])return false;
  if(['garson','yigit','duru','rTray'].includes(key)&&G.pr.some(p=>p.own===f))return;
- f.en-=sc;startAtk(f,SP[key]);if(legendary(f.relic))for(let j=0;j<12;j++)G.fx.push({x:f.x+18*Math.cos(j*.524),y:FL-26+18*Math.sin(j*.524),c:j%2?"#ffd23f":"#fff",t:0});f.call={s:r?.[3]||f.c.sp,t:55};sfx('sp');
+ f.en-=sc;startAtk(f,SP[key]);if(legendary(f.relic))for(let j=0;j<12;j++)G.fx.push({x:f.x+18*Math.cos(j*.524),y:FL-26+18*Math.sin(j*.524),c:j%2?"#ffd23f":"#fff",t:0});f.call={s:r?.[3]||f.c.sp,t:55};sfx('sp');return true;
 }
 const GAP_LIMIT=2;
 const STORY_GAP_LIMIT=4;
@@ -2161,8 +2175,8 @@ function doUlt(f,o){if(!hasFinisher(f))return;f.en=0;f.atk=null;f.vx=0;f.st='idl
 function finisherEnd(f){return f.c.id==='yigit'?60+6*96:200}
 function ultStep(){const U=G.ult,f=G.f[U.a],o=G.f[1-U.a],end=finisherEnd(f);U.t++;f.t++;o.t++;if(U.t>60&&U.t<end&&(U.t-60)%(f.c.id==='yigit'?96:35)===(f.c.id==='yigit'?51:20)){G.shake=5;sfx(f.c.id==='yigit'?'yigit_laugh':'hit')}if(U.t===60)sfx('sp');
  if(U.t>=end+10){G.ult=null;Object.assign(o,{hide:0,frz:0,charm:0,sleep:0,mind:0,stun:0,blind:0,guard:false,atk:null,st:'idle',y:0});o.face=f.x>=o.x?1:-1;if(f.c.boss&&o.c.boss){hurt(f.x,f,o,Math.min(o.hp-1,Math.ceil(o.hp/2)),6,30,true,24);o.bub={s:'Boss ölmez!',t:40};G.shake=8}else{hurt(f.x,f,o,o.hp+50,6,30,true,24,false,true);G.shake=12;sfx('ko')}}}
-function trySp2(f){const move=SP2[f.c.s2k||f.c.id]||SP2[f.c.id];if(!move||!hasUltimate(f))return;const c2=f.pk&&f.pk.u2?60:70;if(f.en<c2)return;f.en-=c2;startAtk(f,move);f.call={s:f.c.sp2,t:55};sfx('sp');G.shake=4}
-function hurt(sx,at,df,dmg,kb,hs,kd,hy,bean=false,finisher=false){
+function trySp2(f){const move=SP2[f.c.s2k||f.c.id]||SP2[f.c.id];if(!move||!hasUltimate(f))return false;const c2=f.pk&&f.pk.u2?60:70;if(f.en<c2)return false;f.en-=c2;startAtk(f,move);f.call={s:f.c.sp2,t:55};sfx('sp');G.shake=4;return true}
+function hurt(sx,at,df,dmg,kb,hs,kd,hy,projectile=false,finisher=false){
  if(df.st==='down'||df.st==='ko'||df.hide>G.tk){G.u2h=0;return 0}const h0=df.hp;
  const da=df.atk;if(da&&da.d.armor&&da.t>=da.d.su&&da.t<da.d.su+da.d.ac)return 0;
  if(!finisher&&at&&at!==df&&df.pk&&df.pk.dodge&&!df.guard&&Math.random()<.1){df.bub={s:'Sıyrıldım!',t:24};G.u2h=0;return 0}
@@ -2178,13 +2192,14 @@ function hurt(sx,at,df,dmg,kb,hs,kd,hy,bean=false,finisher=false){
   if(gap>=3)pm*=gap===3?.58:.49;
  }
  dmg=dmg>0?Math.max(1,Math.round(dmg*pm)):0;
+ const special=projectile||finisher||at?.atk?.d?.n==='sp'||at?.atk?.d?.n==='s2';
  const blk=df.guard&&df.y<=0&&!df.atk&&Math.sign(sx-df.x)===df.face;
- if(blk){df.hp-=Math.max(1,Math.round(dmg*(df.pk&&df.pk.blk?.075:.15)));df.st='block';df.stun=9;df.vx=dir*kb*.8;fx(df.x-dir*7,FL-hy,'#7fd6ff');sfx('block');at.en=Math.min(100,at.en+3)}
- else{df.hp-=dmg;df.atk=null;df.guard=false;df.vx=dir*kb;df.stun=hs;df.st='hit';
+ if(blk){df.hp-=Math.max(1,Math.round(dmg*(df.pk&&df.pk.blk?.075:.15)));df.st='block';df.stun=9;df.vx=dir*kb*.8;fx(df.x-dir*7,FL-hy,'#7fd6ff');sfx('block');if(!special)at.en=Math.min(100,at.en+3)}
+ else{df.hp-=dmg;df.pendingSpecial=null;df.atk=null;df.guard=false;df.vx=dir*kb;df.stun=hs;df.st='hit';
   if(kd||df.y>0){
    const strongerRival=storyCPU(df)&&levelGap(at,df)>=3;
    df.st='down';df.stun=kd?(strongerRival?32:44):32;df.vy=Math.max(df.vy,kd?3.5:2.5)}
-  at.en=Math.min(100,at.en+(cpuHit&&bean?1:at.pk&&at.pk.en?9.2:8));df.en=Math.min(100,df.en+(df.pk&&df.pk.en?5.75:5));if(at!==df){if(at.pk&&at.pk.life)at.hp=Math.min(at.max,at.hp+2);if(df.pk&&df.pk.thorns&&at.hp>2)at.hp-=2}G.stop=5;sfx('hit');fx(df.x-dir*7,FL-hy,'#fff3a0');if(kd)G.shake=10}
+  if(!special)at.en=Math.min(100,at.en+(at.pk&&at.pk.en?9.2:8));df.en=Math.min(100,df.en+(df.pk&&df.pk.en?5.75:5));if(at!==df){if(at.pk&&at.pk.life)at.hp=Math.min(at.max,at.hp+2);if(df.pk&&df.pk.thorns&&at.hp>2)at.hp-=2}G.stop=5;sfx('hit');fx(df.x-dir*7,FL-hy,'#fff3a0');if(kd)G.shake=10}
  if(!mainStory()&&at!==df&&df.hp<=0&&outmatched(at,df)){
   df.hp=1;
   df.bub={s:'K.O. için en az Lv '+(df.lvl-GAP_LIMIT),t:50};
@@ -2206,7 +2221,21 @@ function stepAtk(f,o){
    if(x2>o.x-8&&x1<o.x+8&&y2>o.y&&y1<o.y+44&&hurt(f.x,f,o,d.dmg*f.c.power,d.kb,d.hs,d.kd,(y1+y2)/2))a.cd=d.multi||999}}
  if(a.t>=d.su+d.ac+d.re){f.atk=null;f.st=f.y>0?'jump':'idle'}
 }
+function specialKey(i){
+ return i.u3?'u3':i.s2?'s2':i.s?'s':null;
+}
+function queueBlockedSpecial(f,i){
+ const key=specialKey(i);
+ if(key&&(f.st==='block'||f.st==='guard')&&!f.atk)f.pendingSpecial={key,until:G.tk+24};
+}
+function useSpecialInput(f,o,key){
+ if(key==='u3'&&canUlt(f,o)){f.guard=false;doUlt(f,o);return true}
+ const used=key==='s'?trySp(f):key==='s2'?trySp2(f):false;
+ if(used)f.guard=false;
+ return used;
+}
 function upd(f,o,i){
+ if(G.rs==='fight')queueBlockedSpecial(f,i);
  f.t++;if(f.call&&--f.call.t<=0)f.call=null;if(f.bub&&--f.bub.t<=0)f.bub=null;
  if(f.lag>f.hp)f.lag=Math.max(f.hp,f.lag-.6);else f.lag=f.hp;
  if(G.rs==='fight'){f.en=Math.min(100,f.en+(f.pk&&f.pk.en?.0345:.03));if(f.pk&&f.pk.regen&&G.tk%(storyCPU(f)?360:180)===0&&f.hp>0&&f.hp<f.max&&f.st!=='ko')f.hp++}
@@ -2220,11 +2249,16 @@ function upd(f,o,i){
  else if(f.atk)stepAtk(f,o);
  else{
   if(gr)f.face=o.x>=f.x?1:-1;
+  const queued=f.pendingSpecial;
+  f.pendingSpecial=null;
   f.guard=!!(i.g&&gr);
-  if(f.guard){f.st='guard';f.vx=0}
+  const liveKey=specialKey(i);
+  const key=(liveKey==='u3'&&!canUlt(f,o)?(i.s?'s':i.s2?'s2':null):liveKey)||(queued?.until>=G.tk?queued.key:null);
+  if(gr&&key&&useSpecialInput(f,o,key)){}
+  else if(f.guard){f.st='guard';f.vx=0}
   else if(gr){const mv=(i.r?1:0)-(i.l?1:0);f.vx=mv*f.c.speed*(f.relicSpeed||1)*(f.pk&&f.pk.spd?1.08:1);f.st=mv?'walk':'idle';
    if(i.u){f.vy=5.4;f.vx=mv*f.c.speed*(f.relicSpeed||1)*1.4;f.st='jump';sfx('jump')}
-   else if(i.p)startAtk(f,AD.p);else if(i.k)startAtk(f,AD.k);else if(i.u3&&canUlt(f,o))doUlt(f,o);else if(i.s)trySp(f);else if(i.s2)trySp2(f)}
+   else if(i.p)startAtk(f,AD.p);else if(i.k)startAtk(f,AD.k)}
   else{if(i.p)startAtk(f,AD.jp);else if(i.k)startAtk(f,AD.jk)}
  }
  const air=f.y>0||f.vy>0;
@@ -3196,7 +3230,7 @@ function drawUmumiQuest(){
  if(G.pause){R(0,0,W,H,'#130c0bcf');big('DURAKLATILDI');T('P: devam · Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
 function startRound(){
- G.f.forEach((f,i)=>Object.assign(f,{uc:0,ucS:[],x:i?220:100,y:0,vx:0,vy:0,face:i?-1:1,hp:f.max,lag:f.max,en:f.pk&&f.pk.start?36:30,finU:0,sw:0,st:'idle',atk:null,mind:0,frz:0,charm:0,sleep:0,hide:0,blind:0,bub:null,stun:0,guard:false,call:null,ai:{t:0,hold:{}}}));
+ G.f.forEach((f,i)=>Object.assign(f,{uc:0,ucS:[],x:i?220:100,y:0,vx:0,vy:0,face:i?-1:1,hp:f.max,lag:f.max,en:f.pk&&f.pk.start?36:30,finU:0,sw:0,pendingSpecial:null,st:'idle',atk:null,mind:0,frz:0,charm:0,sleep:0,hide:0,blind:0,bub:null,stun:0,guard:false,call:null,ai:{t:0,hold:{}}}));
  if(G.res)G.res.forEach(f=>f&&Object.assign(f,{hp:f.max,lag:f.max,en:30,st:'idle',atk:null,stun:0,bub:null}));G.pr=[];G.fx=[];G.rs='intro';G.rt=110;G.clock=3600;G.final=G.f[0].wins===1&&G.f[1].wins===1;
 }
 function endRound(w,ko){
@@ -3263,7 +3297,13 @@ function fightStep(){
  if(G.quest?.key==='umumi'){stepUmumiQuest();return}
  G.fx.forEach(e=>e.t++);G.fx=G.fx.filter(e=>e.t<(e.c==='heart'?24:(e.c==='paper'||e.c==='shift')?60:12));
  if(G.ult){if(G.shake>0)G.shake--;ultStep();return}
- if(G.stop>0){G.stop--;return}
+ if(G.stop>0){
+  if(G.rs==='fight'){
+   queueBlockedSpecial(G.f[0],hin(0,G.mode===1));
+   if(G.mode!==1)queueBlockedSpecial(G.f[1],hin(1));
+  }
+  G.stop--;return;
+ }
  if(G.shake>0)G.shake--;
  tagStep();
  const[a,b]=G.f;let ia={},ib={};
@@ -3291,7 +3331,7 @@ function fightStep(){
    if(p.charm&&o.st!=='down'&&o.st!=='ko'){p.charm=0;o.charm=G.tk+60;o.bub={s:'Ayy... ❤',t:40}}
    if(p.blind&&o.st!=='down'&&o.st!=='ko'){p.blind=0;o.sleep=G.tk+30;o.blind=G.tk+30;o.bub={s:'Göremiyorum!',t:30}}
    const hitSource=p.vx?o.x-Math.sign(p.vx):p.x;
-   G.u2h=p.u2;if(hurt(hitSource,p.own,o,p.dmg*p.own.c.power,p.tick?.8:2.5,p.k==='n_bean'&&storyCPU(p.own)?3:p.k==='n_bro'&&storyCPU(p.own)?10:p.tick?12:16,p.kd||false,p.tick?30:p.y+p.h/2,p.k==='n_bean')){if(p.hb)o.bub={s:p.hb[G.tk%p.hb.length],t:28};if(p.daze&&o.st!=='down'&&o.st!=='ko'){o.sleep=G.tk+p.daze;o.st='hit'}if(p.wifi)o.bub={s:['Bağlantı koptu!','Sinyal yok!','Ping 9999!'][G.tk%3],t:24};if(p.shock)o.bub={s:['Maaş günü!','Bordro geldi!','Tam zamanında!'][G.tk%3],t:24};if(p.tour&&o.st!=='ko'){p.life=0;const dir=o.x>=W/2?1:-1;G.pr.push({k:'van',tourV:1,tesla:p.k==='tesla',own:p.own,vic:o,x:o.x,y:0,vx:0,dir,w:34,h:22,dmg:0,life:999,nocol:1,hit:1,t:0});continue}if(p.tick){p.hit=1;p.hc=0}else if(p.boom||p.thru){p.hit=1;if(p.nm){p.hitT=p.t;o.bub={s:p.nm+'!',t:24}}}else p.life=0}}
+   G.u2h=p.u2;if(hurt(hitSource,p.own,o,p.dmg*p.own.c.power,p.tick?.8:2.5,p.k==='n_bean'&&storyCPU(p.own)?3:p.k==='n_bro'&&storyCPU(p.own)?10:p.tick?12:16,p.kd||false,p.tick?30:p.y+p.h/2,true)){if(p.hb)o.bub={s:p.hb[G.tk%p.hb.length],t:28};if(p.daze&&o.st!=='down'&&o.st!=='ko'){o.sleep=G.tk+p.daze;o.st='hit'}if(p.wifi)o.bub={s:['Bağlantı koptu!','Sinyal yok!','Ping 9999!'][G.tk%3],t:24};if(p.shock)o.bub={s:['Maaş günü!','Bordro geldi!','Tam zamanında!'][G.tk%3],t:24};if(p.tour&&o.st!=='ko'){p.life=0;const dir=o.x>=W/2?1:-1;G.pr.push({k:'van',tourV:1,tesla:p.k==='tesla',own:p.own,vic:o,x:o.x,y:0,vx:0,dir,w:34,h:22,dmg:0,life:999,nocol:1,hit:1,t:0});continue}if(p.tick){p.hit=1;p.hc=0}else if(p.boom||p.thru){p.hit=1;if(p.nm){p.hitT=p.t;o.bub={s:p.nm+'!',t:24}}}else p.life=0}}
  }
  for(const p of G.pr)for(const q of G.pr)if(p!==q&&p.own!==q.own&&!p.nocol&&!q.nocol&&p.life>0&&q.life>0&&Math.abs(p.x-q.x)<(p.w+q.w)/2&&Math.abs(p.y-q.y)<12){p.life=q.life=0;fx(p.x,FL-p.y-4,'#ffffff');sfx('block')}
  G.pr=G.pr.filter(p=>p.life>0);
@@ -3630,7 +3670,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.62';
+const VER='v1.63';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -4202,6 +4242,7 @@ function pfBind(){pfBox.querySelectorAll('.pfX').forEach(b=>b.addEventListener('
 const leaveGame=document.getElementById('leaveGame');
 let leaveAction=null,wasPaused=false;
 function closeProfileScreen(){
+ revealedRewardCodes=null;
  pfEl.hidden=true;stopSong();
  if(profileFromRank){profileFromRank=false;openRank()}
 }
@@ -4271,54 +4312,16 @@ document.getElementById('loginBack').onclick=navigateBack;
  const el=document.getElementById(id),button=document.createElement('button');
  button.type='button';button.className='bk';button.textContent='← Geri';button.onclick=navigateBack;el.appendChild(button);
 });
-const STANDARD_CODE_GROUPS = [
- ["Çerçeveler",[
-  ["FEDERAL-GUMUS","own","f2","Gümüş profil çerçevesi"],
-  ["BRONZ-KENAR","own","f1","Bronz profil çerçevesi"],
-  ["NEON-ISIK","own","f4","Neon profil çerçevesi"],
-  ["BUZ-CERCEVE","own","f6","Buz profil çerçevesi"],
-  ["ATES-CERCEVE","own","f5","Ateş profil çerçevesi"]
- ]],
- ["Lakaplar",[
-  ["KAPANIS-USTASI","own","t1","Kapanış Ustası lakabı"],
-  ["BAR-CANAVARI","own","t2","Bar Canavarı lakabı"],
-  ["TEPSI-NINJASI","own","t3","Tepsi Ninjası lakabı"],
-  ["VARDIYA-KURDU","own","t5","Vardiya Kurdu lakabı"],
-  ["GECE-NOBETI","own","t10","Gece Nöbetçisi lakabı"]
- ]],
- ["Avatarlar",[
-  ["NAZLI-PORTRE","own","a_nazli","Nazlı avatarı"],
-  ["RIFAT-PORTRE","own","a_rifat","Rıfat avatarı"],
-  ["MIRAY-PORTRE","own","a_miray","Miray avatarı"],
-  ["SINA-PORTRE","own","a_sina","Sina avatarı"]
- ]],
- ["Aksesuarlar",[
-  ["DENIZ-BOT","relic","deniz_boots","Deniz’in Timberland botları"],
-  ["ELIS-BILEZIK","relic","elis","Elis’in bileziği"],
-  ["EYLUL-AYCICEGI","relic","eylul","Eylül’ün ayçiçeği"],
-  ["MIRAY-KEP","relic","miray","Miray’ın kepi"],
-  ["EREN-PLAK","relic","eren_extra","Eren’in favori plağı"],
-  ["YILDIZ-KUMANDA","relic","yildiz_extra","Yıldız’ın oyun kumandası"],
-  ["SINA-ROZET","relic","sina","Sina’nın rozeti"],
-  ["HEVAL-NAZAR","relic","heval","Heval’in nazar boncuğu"]
- ]],
- ["Şarkılar",[
-  ["ILY-FEDO","own","s1","ILY FEDO"],
-  ["KINA-YAK","own","s2","Öldüm Kına Yak"],
-  ["AH-FEDERAL","own","s3","Allah Kahretsin"]
- ]]
-];
-const REWARD_CODES = new Map([
- ...STANDARD_CODE_GROUPS.flatMap(([,rewards])=>rewards.map(([code,kind,id,label])=>[code,{kind,id,label}])),
- ['BOSS-TUGSER',{kind:'boss',id:'tugser',label:'Tuğser karakteri'}],
- ['BOSS-ARGUN',{kind:'boss',id:'argun',label:'Argun karakteri'}]
-]);
-function redeemRewardCode(input){
+let revealedRewardCodes=null;
+async function redeemRewardCode(input){
  const code=String(input).trim().toUpperCase();
- const reward=REWARD_CODES.get(code);
- if(!reward)return {ok:false,message:code?'Bu kod geçersiz.':'Önce bir kod gir.'};
+ if(!code)return {ok:false,message:'Önce bir kod gir.'};
+ const account=ME,profile=PRO;
+ const reward=await rpc('dk_reward_code',{p_code:code});
+ if(account!==ME||(!account&&profile!==PRO))return {ok:false,message:'Profil değişti.'};
+ if(!reward?.kind)return {ok:false,message:'Bu kod geçersiz.'};
  const {kind,id,label}=reward;
- if(kind==='boss'){
+ if(kind==='boss'||kind==='fighter'){
   if(UNL.has(id))return {ok:false,message:label+' zaten açık.'};
   (PRO.codeFighters||=[]).push(id);
   UNL.add(id);
@@ -4335,13 +4338,64 @@ function redeemRewardCode(input){
  return {ok:true,message:label+' açıldı.'};
 }
 function rewardCodePanel(){
- const accessories=new Set(ownedAccessories());
- const groups=STANDARD_CODE_GROUPS.map(([title,rows])=>'<section><h3>'+esc(title)+'</h3>'+rows.map(([code,kind,id,label])=>{
-  const owned=kind==='relic'?accessories.has(id):PRO.own.includes(id);
-  return '<button type="button" class="sec" data-reward-code="'+esc(code)+'"'+(owned?' disabled':'')+'><strong>'+esc(code)+'</strong><small>'+esc(label)+(owned?' · Açık':'')+'</small></button>';
- }).join('')+'</section>').join('');
- return '<form id="pfCodeForm"><label for="pfCodeInput">Ödül kodu</label><div><input id="pfCodeInput" name="code" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button type="submit">Kodu kullan</button></div><output aria-live="polite"></output></form>'
-  +'<details class="rewardCodeList"><summary>Standart kodları göster</summary>'+groups+'</details>';
+ const redeem='<form id="pfCodeForm"><label for="pfCodeInput">Ödül kodu</label><div><input id="pfCodeInput" name="code" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button type="submit">Kodu kullan</button></div><output aria-live="polite"></output></form>';
+ if(!revealedRewardCodes){
+  return redeem+'<details class="rewardCodeList"><summary>Kod listesini aç</summary>'
+   +(ME?'<form id="pfCodeAccess"><label for="pfCodePin">Liste şifresi</label><input id="pfCodePin" name="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" required><button type="submit">Göster</button><output aria-live="polite"></output></form>':'<p>Listeyi açmak için hesabına giriş yap.</p>')+'</details>';
+ }
+ const accessories=new Set(ownedAccessories()),groups=new Map();
+ for(const {code,kind,id,label,category} of revealedRewardCodes){
+  const owned=kind==='relic'?accessories.has(id):kind==='boss'||kind==='fighter'?UNL.has(id):PRO.own.includes(id);
+  const row='<button type="button" class="sec" data-reward-code="'+esc(code)+'"'+(owned?' disabled':'')+'><strong>'+esc(code)+'</strong><small>'+esc(label)+(owned?' · Açık':'')+'</small></button>';
+  if(!groups.has(category))groups.set(category,[]);
+  groups.get(category).push(row);
+ }
+ const sections=[...groups].map(([category,rows])=>'<details><summary>'+esc(category)+' · '+rows.length+'</summary>'+rows.join('')+'</details>').join('');
+ return redeem+'<div class="rewardCodeList">'+sections+'</div>';
+}
+function bindRewardCodes(){
+ const form=pfBox.querySelector('#pfCodeForm');
+ if(!form)return;
+ pfBox.querySelectorAll('[data-reward-code]').forEach(button=>button.onclick=()=>{
+  form.elements.code.value=button.dataset.rewardCode;
+  form.elements.code.focus();
+ });
+ const gate=pfBox.querySelector('#pfCodeAccess');
+ if(gate)gate.onsubmit=async event=>{
+  event.preventDefault();
+  const account=ME,submit=gate.querySelector('button'),output=gate.querySelector('output');
+  submit.disabled=true;
+  try{
+   const result=await rpc('dk_reward_catalog',{p_token:account?.token,p_pin:gate.elements.pin.value});
+   if(!gate.isConnected||ME!==account||pfEl.hidden)return;
+   if(Array.isArray(result?.codes)){
+    revealedRewardCodes=result.codes;
+    pfRender(null,true);
+   }else{
+    output.textContent=result?.error==='limit'?'Çok fazla deneme. Biraz sonra tekrar dene.':result?.error==='login'?'Oturumun yenilenmeli.':'Şifre yanlış.';
+   }
+  }catch(_){output.textContent='Liste şu anda açılamıyor.'}
+  finally{gate.elements.pin.value='';submit.disabled=false}
+ };
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const submit=form.querySelector('button');
+  submit.disabled=true;
+  try{
+   const result=await redeemRewardCode(form.elements.code.value);
+   if(pfEl.hidden||pfTab!=='code'||profileFromRank)return;
+   if(result.ok){
+    const expanded=[...pfBox.querySelectorAll('.rewardCodeList details')].map(section=>section.open);
+    const scroll=pfBox.scrollTop;
+    pfRender(null,true);
+    pfBox.querySelectorAll('.rewardCodeList details').forEach((section,i)=>{section.open=!!expanded[i]});
+    pfBox.scrollTop=scroll;
+   }
+   const output=pfBox.querySelector('#pfCodeForm output');
+   if(output)output.textContent=result.message;
+  }catch(_){form.querySelector('output').textContent='Koda şu anda ulaşılamıyor.'}
+  finally{submit.disabled=false}
+ };
 }
 function pfRender(d,own){pfBox.classList.toggle('accessoryProfile',own&&pfTab==='relic');if(own){const lv={};for(const k in PRO.xp)lv[k]=LV(k);d={name:ME?ME.name:'Misafir',g:!!ME?.g,fn:PRO.fn,bio:PRO.bio,ig:PRO.ig,tt:PRO.tt,av:PRO.av,fr:PRO.fr,ti:PRO.ti,lv,m:PRO.m,w:PRO.w,xp:Object.values(PRO.xp).reduce((a,b)=>a+b,0)}}
  const fr=FRM[d.fr]||FRM.f0,ti=TIT[d.ti]||TIT.t0,av=d.av&&d.av.startsWith('a_')?avImg(d.av.slice(2)):'';
@@ -4369,23 +4423,7 @@ function pfRender(d,own){pfBox.classList.toggle('accessoryProfile',own&&pfTab===
   h+='<p style="margin:10px 0 4px"><b>Unvanlar</b></p>'+grid(Object.entries(TIT).filter(([k])=>!['t_shipment','t_kitchen','t_shift','t_glass','t_jokes','t_move'].includes(k)||PRO.own.includes(k)).map(([k,t])=>item(k,t.n,t.p,PRO.own.includes(k)||!t.p,PRO.ti===k,'')));
   h+='<p style="margin:10px 0 4px"><b>Avatarlar</b> <span style="font-size:12px;color:#c9b49a">(Bir karakter Lv 8 olunca avatarı hediye)</span></p>'+grid(CH.map(c=>{const k='a_'+c.id;return item(k,c.full,avP(c.id),PRO.own.includes(k),PRO.av===k,'<i style="display:block;width:40px;height:50px;margin:auto;background:url('+getP(c).toDataURL()+') center/cover;image-rendering:pixelated;border-radius:4px"></i>')}))+'</div>'}
  pfBox.innerHTML=h+pfClose();pfBox.scrollTop=0;pfBind();
- const codeForm=pfBox.querySelector('#pfCodeForm');
- pfBox.querySelectorAll('[data-reward-code]').forEach(button=>button.onclick=()=>{
-  codeForm.elements.code.value=button.dataset.rewardCode;
-  codeForm.elements.code.focus();
- });
- if(codeForm)codeForm.onsubmit=event=>{
-  event.preventDefault();
-  const field=codeForm.elements.code;
-  const result=redeemRewardCode(field.value);
-  if(result.ok){
-   const expanded=pfBox.querySelector('.rewardCodeList').open;
-   pfRender(null,true);
-   pfBox.querySelector('.rewardCodeList').open=expanded;
-  }
-  const activeForm=pfBox.querySelector('#pfCodeForm');
-  activeForm.querySelector('output').textContent=result.message;
- };
+ bindRewardCodes();
  pfBox.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>pickRelicWearer(b.dataset.rel));
  pfBox.querySelectorAll('.pfT').forEach(b=>b.addEventListener('click',()=>{pfTab=b.dataset.t;pfRender(null,true)}));
  const sv=pfBox.querySelector('.pfSave');if(sv)sv.addEventListener('click',()=>{const g=k=>{const e=pfBox.querySelector('.pfF[data-k="'+k+'"]');return e?e.value:''};const ig0=g('ig').trim(),tt0=g('tt').trim();PRO.fn=g('fn').trim().slice(0,40);PRO.bio=g('bio').trim().slice(0,160);PRO.ig=hndl(ig0);PRO.tt=hndl(tt0);proSave();const m=pfBox.querySelector('.pfMsg');const bad=(ig0&&!PRO.ig)||(tt0&&!PRO.tt);if(m){m.style.color=bad?'#ff9a6a':'#5fd38a';m.textContent=bad?'Kaydedildi, ama bir sosyal medya adı geçersiz olduğu için boş bırakıldı (sadece harf, rakam, nokta ve alt çizgi).':(ME?'Kaydedildi! Profilin herkese görünüyor.':'Bu cihaza kaydedildi.')}});
