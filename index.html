@@ -3475,7 +3475,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.48';
+const VER='v1.49';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -3515,7 +3515,7 @@ function drawStage(){
 function drawSelect(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.8)');
  T('KARAKTERİNİ SEÇ',W/2,12,11,'#ffd23f');
- {const nl=CH.filter(c=>!UNL.has(c.id)).length;if(G.camp){const L=CAMP(),d=L.filter(storyCleared).length;T('STORY '+d+'/'+L.length,8,12,6,'#5fd38a','left');const foe=(L.find(q=>!storyCleared(q))||CH[G.cur[1]]||L[0]),lv=storyBase(foe.id);T(foe.name+' Lv '+lv+' · En az Lv '+Math.max(1,lv-GAP_LIMIT),160,12,6,'#ffd23f')}if(nl)T(nl+' kilitli',W-(document.documentElement.classList.contains('wide')?34:8),12,6,'#c9b49a','right');if(G.lockMsg>0){G.lockMsg--;T('KİLİTLİ · RAKİBİ YENEREK AÇ',W/2,90,7,'#ff5a36')}}
+ {const nl=CH.filter(c=>!UNL.has(c.id)).length;if(G.camp){const L=CAMP(),d=L.filter(storyCleared).length;T('STORY '+d+'/'+L.length,8,12,6,'#5fd38a','left');}if(nl)T(nl+' kilitli',W-(document.documentElement.classList.contains('wide')?34:8),12,6,'#c9b49a','right');if(G.lockMsg>0){G.lockMsg--;T('KİLİTLİ · RAKİBİ YENEREK AÇ',W/2,90,7,'#ff5a36')}}
  CH.forEach((c,i)=>{const x=CX(i),y=CY(i);
   const sel0=G.cur[0]===i,sel1=G.mode===2&&G.cur[1]===i,cpu=G.mode===1&&G.ok[0]&&G.cur[1]===i,on=sel0||sel1||cpu;
   R(x,y,CW,CHH,'#120a08');ctx.save();ctx.beginPath();ctx.rect(x,y,CW,CHH);ctx.clip();drawP(c,(sel0&&G.ok[0])||((sel1||cpu)&&G.ok[1])?'h':'n',x+(CW-32*CS)/2,y,CS,1);ctx.restore();
@@ -3534,6 +3534,16 @@ function drawSelect(){
    R(172,119,132,24,'#ff5a36');
    T(G.cph?.[0]?'BU KARAKTERLE RAKİP ARA':'KOSTÜM SEÇİMİNE GEÇ',238,131,7,'#241612');
    T('◀  ONLINE VS’YE DÖN',238,155,6.2,'#f3e6cf');
+   continue;
+  }
+  if(p===1&&G.camp&&!G.ok[0]){
+   const foe=CH[campNext()],level=storyBase(foe.id);
+   R(x+6,y+15,34,42,'#120a08');
+   drawP(foe,'n',x+7,y+16,1,1);
+   frame(x+6,y+15,34,42,'#765140',1);
+   T('SIRADAKİ RAKİP',x+47,y+19,6,'#4fd1ff','left');
+   T(foe.name+' · LV '+level,x+47,y+34,8,'#ffd23f','left');
+   T('En az LV '+Math.max(1,level-GAP_LIMIT),x+47,y+49,6,'#f3e6cf','left');
    continue;
   }
   if(p===1&&G.mode===1&&!G.ok[0]){T(G.practice?'Seviyene yakın yapay zekâ rakibi':'Sonra rakibini seçeceksin',x+PWd/2,y+PHd/2,6.5,'#c9b49a');continue}
