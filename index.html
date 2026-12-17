@@ -1604,10 +1604,10 @@ function cpuIn(f,o){
 function resGo(){if(G.tm&&NET&&NET.live&&NET.role==='host'){tmRes();return}if(G.camp&&G.campWin){if(G.finishedStory&&!G.stDone){G.stDone=1;startTalk(endLines(),()=>{G.scr='title'});return}G.cur[1]=campNext();const sc=storyScene(G.cur[0],G.cur[1]);G.cos=[sc.pc,sc.oc];G.stg=sc.stg;bg=BGS[G.stg]}goMatch()}
 function choosePracticeRival(){
  const hero=CH[G.cur[0]],level=LV(hero.id);
- const candidates=CH.filter(c=>c.id!==hero.id&&(c.boss?level>=18:storyBase(c.id)<=level+3));
+ const candidates=CH.filter(c=>c.id!==hero.id);
  const rival=candidates[Math.floor(Math.random()*candidates.length)];
- const offsets=level>=10?[-2,-1,0,1,2]:[-1,0,1];
- const target=rival.boss?LVMAX:Math.max(1,Math.min(LVMAX,level+offsets[Math.floor(Math.random()*offsets.length)]));
+ const low=Math.max(1,level-2),high=Math.min(LVMAX,level+2);
+ const target=low+Math.floor(Math.random()*(high-low+1));
  const index=CH.indexOf(rival);
  const variants=target>=16?COSV[index].length:target>=6?Math.min(2,COSV[index].length):1;
  const items=target>=10?Object.keys(REL):[rival.id,rival.id+'_extra'];
@@ -1615,8 +1615,7 @@ function choosePracticeRival(){
  G.practice={level:target,gear};
  G.cur[1]=index;
  G.cos[1]=Math.floor(Math.random()*variants);
- G.ok[1]=true;
- toast('Yapay zekâ rakibi · '+rival.name+' Lv '+target);
+
 }
 function goSelect(){stopSong();G.scr='select';G.ok=[false,false];G.cph=[false,false];G.wait=0;sfx('sel')}
 /* ---------- STORY MODE: diyaloglar ---------- */
@@ -1796,7 +1795,7 @@ function storyLines(a,b,vs){const A=CH[a],B=CH[b],L=[];
  const t=(DL[B.id]||[''])[0];if(t&&B.id!=='selma')L.push([1,t]);
  return L}
 function startTalk(L,done){G.tl=L;G.ti=0;G.tt=0;G.tdone=done;G.scr='talk'}
-function goMatch(){if(G.camp&&G.mode===1)startTalk(storyLines(G.cur[0],G.cur[1]),startMatch);else if(G.mode===1&&!(NET&&NET.live))startTalk(storyLines(G.cur[0],G.cur[1],1),startMatch);else startMatch()}
+function goMatch(){if(G.practice){startMatch();return}if(G.camp&&G.mode===1)startTalk(storyLines(G.cur[0],G.cur[1]),startMatch);else if(G.mode===1&&!(NET&&NET.live))startTalk(storyLines(G.cur[0],G.cur[1],1),startMatch);else startMatch()}
 function endLines(){const A=CH[G.cur[0]];return[[-1,'Son rakip de yere düştü. Federal\'de mezar sessizliği. Kelimenin tam anlamıyla.'],[-1,'Sabah olduğunda "Ayın Çalışanı" panosunda yeni bir fotoğraf vardı: '+A.full+'. Siyah kurdeleli değildi. Bu bir başarıydı.'],[0,(DL[A.id]||['',''])[1]],[-1,'Ödül: yarın yine shift var. Hem de açılış.'],[-1,'STORY MODE TAMAMLANDI · Tüm rakipleri yendin. Tebrikler, hayatta kaldın.']]}
 function talkStep(){const l=G.tl[G.ti];if(!l){G.tdone();return}const n=l[1].length;if(G.tt<n)G.tt+=1.2;
  if(prs.has('Backspace')){G.tdone();return}
@@ -1852,7 +1851,7 @@ function selStep(){
   if(G.cph[p]){if(any(K.l)||any(K.r)){const nC=COSV[G.cur[p]].length;G.cos[p]=(G.cos[p]+(any(K.l)?nC-1:1))%nC;sfx('sel')}if(any(K.c)){if(!cosOK(p)){sfx('block');G.cosMsg=60;return}G.ok[p]=true;sfx('round')}return}
   if(any(K.l))mv(p,-1);if(any(K.r))mv(p,1);if(any(K.u))mv(p,-COLS);if(any(K.d))mv(p,COLS);
   if(any(K.c)){if(!isU(G.cur[p])){sfx('block');G.lockMsg=40;return}G.cos[p]=0;G.cph[p]=true;sfx('sel')}};
- if(one){const a=G.ok[0]?1:0;hd(a,{l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],u:['KeyW','ArrowUp'],d:['KeyS','ArrowDown'],c:OK});if(a===0&&G.ok[0]){if(G.camp){G.cur[1]=campNext();const sc=storyScene(G.cur[0],G.cur[1]);G.cos[1]=sc.oc;G.stg=sc.stg;G.ok[1]=true}else if(G.practice){choosePracticeRival()}else{G.cur[1]=(G.cur[0]+1)%NC;while(!isU(G.cur[1]))G.cur[1]=(G.cur[1]+1)%NC}}}
+ if(one){const a=G.ok[0]?1:0;hd(a,{l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],u:['KeyW','ArrowUp'],d:['KeyS','ArrowDown'],c:OK});if(a===0&&G.ok[0]){if(G.camp){G.cur[1]=campNext();const sc=storyScene(G.cur[0],G.cur[1]);G.cos[1]=sc.oc;G.stg=sc.stg;G.ok[1]=true}else{G.cur[1]=(G.cur[0]+1)%NC;while(!isU(G.cur[1]))G.cur[1]=(G.cur[1]+1)%NC}}}
  else{hd(0,{l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],c:['KeyF','Enter','Space']});hd(1,{l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],c:NET&&NET.live?['KeyJ']:['KeyJ','Numpad1','NumpadEnter']})}
  if(G.ok[0]&&G.ok[1]){if(G.tm&&G.tm.kind==='tag'&&G.tm.pk===0){G.tm.pick=[[G.cur[0],G.cos[0]],[G.cur[1],G.cos[1]]];G.tm.pk=1;G.ok=[false,false];G.cph=[false,false];dn.clear();if(NET&&NET.conns){NET.conns.forEach(c=>c.rdn=new Set());NET.r0.clear()}sfx('round');return}if(G.camp){G.ok=[false,false];G.cph=[false,false];bg=BGS[G.stg||0];sfx('round');goMatch();return}G.scr='stage';G.sc=G.stg||0;G.ok=[false,false];G.cph=[false,false];sfx('round')}
 }
@@ -2003,7 +2002,7 @@ function hud(){
   const w=Math.round(BW*f.hp/f.max),lw=Math.round(BW*f.lag/f.max);
   if(dir>0){R(x,8,lw,8,'#ff8a3d');R(x,8,w,8,f.hp/f.max<.3?'#ff5a36':'#ffd23f');R(x,8,w,2,'#fff6c8')}
   else{R(x+BW-lw,8,lw,8,'#ff8a3d');R(x+BW-w,8,w,8,f.hp/f.max<.3?'#ff5a36':'#ffd23f');R(x+BW-w,8,w,2,'#fff6c8')}
-  T(f.c.name+(f===b&&G.mode===1?' · CPU':''),dir>0?x:x+BW,23,7,'#f3e6cf',dir>0?'left':'right');
+  T(f.c.name+(f===b&&G.mode===1?(G.practice?' · YZ':' · CPU'):''),dir>0?x:x+BW,23,7,'#f3e6cf',dir>0?'left':'right');
   const ew=Math.round(60*f.en/100),ex=dir>0?x:x+BW-60,full=f.en>=35;
   R(ex,29,60,3,'#120a08');R(dir>0?ex:ex+60-ew,29,ew,3,f.en>=100?(G.tk%20<10?'#ffd23f':'#fff2a0'):full?(G.tk%30<15?'#4fd1ff':'#a8ecff'):'#2b6c88');{const oo=G.f[1-G.f.indexOf(f)];if(oo&&canUlt(f,oo)&&G.tk%30<22)T('FINISHER! (H+T)',dir>0?ex:ex+60,37,5,'#ffd23f',dir>0?'left':'right')}R(dir>0?ex+21:ex+39,28,1,5,'#ffffffaa');R(dir>0?ex+42:ex+18,28,1,5,'#ffd23f');
  }
@@ -2214,11 +2213,20 @@ function drawFight(){
  const low=diff>0?0:1;
  R(67,37,186,10,'#190e0be0');T(G.f[low].c.name+' · Kazanmak için en az Lv '+(teamLevel(1-low)-GAP_LIMIT),160,42,6,'#ffd23f')
  }}
- if(G.rs==='intro')big(G.rt>55?(G.final?'FİNAL ROUND':'ROUND '+G.round):'DÖVÜŞ!');
+ if(G.rs==='intro'&&G.practice&&G.round===1&&G.rt>70){
+  const [player,rival]=G.f;
+  R(24,60,W-48,34,'#190e0bf0');
+  R(24,60,W-48,1,'#a27154');
+  T(player.c.name,89,73,9,'#ffd23f');
+  T('VS',W/2,74,13,'#f3e6cf');
+  T(rival.c.name,231,73,9,'#ffd23f');
+  T('LV '+player.lvl+' · SEN',89,85,6,'#f3e6cf');
+  T('LV '+rival.lvl+' · YAPAY ZEKÂ',231,85,6,'#f3e6cf');
+ }else if(G.rs==='intro')big(G.rt>55?(G.final?'FİNAL ROUND':'ROUND '+G.round):'DÖVÜŞ!');
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.21';
+const VER='v1.22';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -2387,10 +2395,18 @@ function startPracticeFallback(search){
  if(matchSearch!==search||NET?.live)return;
  netClose();
  netEl.hidden=true;
- G.mode=1;G.camp=false;G.tm=null;G.practice={};
+ G.mode=1;G.camp=false;G.tm=null;
+ const available=CH.map((c,i)=>UNL.has(c.id)?i:-1).filter(i=>i>=0);
+ const playerIndex=available.length?available[Math.floor(Math.random()*available.length)]:0;
+ const player=CH[playerIndex];
+ const costumes=COSV[playerIndex].map((_,i)=>i).filter(i=>i===0||canWear(player.id,i));
+ G.cur=[playerIndex,0];
+ G.cos=[costumes[Math.floor(Math.random()*costumes.length)],0];
+ G.stg=Math.floor(Math.random()*BGS.length);
+ G.ok=[false,false];G.cph=[false,false];G.wait=0;
+ choosePracticeRival();
  dn.clear();prs.clear();
- goSelect();
- toast('Oyuncu bulunamadı. Yapay zekâ maçına geçildi.');
+ startMatch();
 }
 async function findOpponent(search,code){
  if(matchSearch!==search)return;
