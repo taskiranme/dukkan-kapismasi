@@ -2155,11 +2155,11 @@ function hurt(sx,at,df,dmg,kb,hs,kd,hy,bean=false,finisher=false){
  else{df.hp-=dmg;df.atk=null;df.guard=false;df.vx=dir*kb;df.stun=hs;df.st='hit';
   if(kd||df.y>0){df.st='down';df.stun=kd?44:32;df.vy=Math.max(df.vy,kd?3.5:2.5)}
   at.en=Math.min(100,at.en+(cpuHit&&bean?1:at.pk&&at.pk.en?9.2:8));df.en=Math.min(100,df.en+(df.pk&&df.pk.en?5.75:5));if(at!==df){if(at.pk&&at.pk.life)at.hp=Math.min(at.max,at.hp+2);if(df.pk&&df.pk.thorns&&at.hp>2)at.hp-=2}G.stop=5;sfx('hit');fx(df.x-dir*7,FL-hy,'#fff3a0');if(kd)G.shake=10}
- if(at!==df&&df.hp<=0&&outmatched(at,df)){
+ if(!mainStory()&&at!==df&&df.hp<=0&&outmatched(at,df)){
   df.hp=1;
   df.bub={s:'K.O. için en az Lv '+(df.lvl-GAP_LIMIT),t:50};
  }
- if(df.c.boss&&df.hp<1&&at!==df&&!(G.practice&&df===G.f[1]&&!hasFinisher(df))){const need=storyCPU(df)?1:df.c.bossU||3,u=G.u2h||(at&&at.atk&&at.atk.d&&at.atk.d.n==='s2'?(at.atk.uid||(at.atk.uid=(G.uidc=(G.uidc||0)+1))):0);df.ucS=df.ucS||[];if((storyCPU(df)||h0<=1)&&u&&!df.ucS.includes(u)){df.ucS.push(u);df.uc=(df.uc||0)+1}if((df.uc||0)<need){df.hp=1;df.bub={s:(df.uc?'ULTIMATE '+df.uc+'/'+need+'! ':'')+['Ben ölmem!','Boss ölmez!','Daha bitmedi!'][G.tk%3],t:34}}}
+ if(!mainStory()&&df.c.boss&&df.hp<1&&at!==df&&!(G.practice&&df===G.f[1]&&!hasFinisher(df))){const need=df.c.bossU||3,u=G.u2h||(at&&at.atk&&at.atk.d&&at.atk.d.n==='s2'?(at.atk.uid||(at.atk.uid=(G.uidc=(G.uidc||0)+1))):0);df.ucS=df.ucS||[];if(h0<=1&&u&&!df.ucS.includes(u)){df.ucS.push(u);df.uc=(df.uc||0)+1}if((df.uc||0)<need){df.hp=1;df.bub={s:(df.uc?'ULTIMATE '+df.uc+'/'+need+'! ':'')+['Ben ölmem!','Boss ölmez!','Daha bitmedi!'][G.tk%3],t:34}}}
  G.u2h=0;
  if(df.pk&&df.pk.sw&&!df.sw&&df.hp>0&&df.hp<df.max*.25){df.sw=1;df.hp=Math.min(df.max,df.hp+12);df.bub={s:'İkinci nefes!',t:34};fx(df.x,FL-30,'#7aff9a')}
  if(df.hp<=0){df.hp=0;df.st='ko';df.stun=0;df.atk=null;df.vy=3.2;df.vx=dir*2.6;G.stop=14;G.shake=14}
@@ -2417,7 +2417,17 @@ function storyLines(a,b,vs){const A=CH[a],B=CH[b],L=[];
  const t=(DL[B.id]||[''])[0];if(t&&B.id!=='selma')L.push([1,t]);
  return L}
 function startTalk(L,done){G.tl=L;G.ti=0;G.tt=0;G.tdone=done;G.scr='talk'}
-function goMatch(){if(G.practice){startMatch();return}if(G.camp&&G.mode===1)startTalk(storyLines(G.cur[0],G.cur[1]),startMatch);else if(G.mode===1&&!(NET&&NET.live))startTalk(storyLines(G.cur[0],G.cur[1],1),startMatch);else startMatch()}
+function goMatch(){
+ if(mainStory()){
+  const player=CH[G.cur[0]],rival=CH[G.cur[1]];
+  const minimum=Math.max(1,cpuLv(rival.id)-GAP_LIMIT);
+  if(LV(player.id)<minimum){
+   goSelect();
+   toast(rival.full+' için en az Lv '+minimum+' gerekli. Karakterini geliştir veya başka bir karakter seç.');
+   return;
+  }
+ }
+ if(G.practice){startMatch();return}if(G.camp&&G.mode===1)startTalk(storyLines(G.cur[0],G.cur[1]),startMatch);else if(G.mode===1&&!(NET&&NET.live))startTalk(storyLines(G.cur[0],G.cur[1],1),startMatch);else startMatch()}
 function endLines(){const A=CH[G.cur[0]];return[[-1,'Son rakip de yere düştü. Federal\'de mezar sessizliği. Kelimenin tam anlamıyla.'],[-1,'Sabah olduğunda "Ayın Çalışanı" panosunda yeni bir fotoğraf vardı: '+A.full+'. Siyah kurdeleli değildi. Bu bir başarıydı.'],[0,(DL[A.id]||['',''])[1]],[-1,'Ödül: yarın yine shift var. Hem de açılış.'],[-1,'STORY MODE TAMAMLANDI · Tüm rakipleri yendin. Tebrikler, hayatta kaldın.']]}
 function talkStep(){const l=G.tl[G.ti];if(!l){G.tdone();return}const n=l[1].length,wasTyping=G.tt<n;if(wasTyping)G.tt+=1.2;
  if(prs.has('Backspace')){G.tdone();return}
@@ -3136,7 +3146,7 @@ function startRound(){
  if(G.res)G.res.forEach(f=>f&&Object.assign(f,{hp:f.max,lag:f.max,en:30,st:'idle',atk:null,stun:0,bub:null}));G.pr=[];G.fx=[];G.rs='intro';G.rt=110;G.clock=3600;G.final=G.f[0].wins===1&&G.f[1].wins===1;
 }
 function endRound(w,ko){
- const diff=teamLevel(1)-teamLevel(0),locked=Math.abs(diff)>GAP_LIMIT&&(!ko||!G.res?.some(Boolean));
+ const diff=teamLevel(1)-teamLevel(0),locked=!mainStory()&&Math.abs(diff)>GAP_LIMIT&&(!ko||!G.res?.some(Boolean));
  if(locked)w=diff>0?1:0;
  G.rs='end';G.rt=170;G.rw=w;G.msg=locked&&!ko?'SEVİYE FARKI':ko?'K.O.':'SÜRE BİTTİ';if(w>=0){G.f[w].wins++;if(G.res&&G.res[w])G.res[w].wins=G.f[w].wins}sfx(ko?'ko':'round')}
 
@@ -3546,7 +3556,7 @@ function drawFight(){
  if(G.ult)drawUlt();
  if(G.rs==='intro'||G.rs==='fight'){
  const diff=teamLevel(1)-teamLevel(0);
- if(Math.abs(diff)>GAP_LIMIT){
+ if(!mainStory()&&Math.abs(diff)>GAP_LIMIT){
  const low=diff>0?0:1;
  R(67,37,186,10,'#190e0be0');T(G.f[low].c.name+' · Kazanmak için en az Lv '+(teamLevel(1-low)-GAP_LIMIT),160,42,6,'#ffd23f')
  }}
@@ -3563,7 +3573,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.56';
+const VER='v1.57';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
