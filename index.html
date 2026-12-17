@@ -2309,7 +2309,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.29';
+const VER='v1.30';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -2318,6 +2318,10 @@ function drawTitle(){
  [['STORY MODE',4],['VS CPU',1],['ONLİNE VS',3],['KULLANICILAR',5],['PROFİL & MARKET',6]].forEach(([s,m],k)=>{const y=94+k*13,on=G.mode===m;
   if(on)R(W/2-68,y-6,136,12,'#ff5a36');T(s,W/2,y,8,on?'#1a0f0c':'#f3e6cf','center',on?null:'#000')});
 
+ if(Date.now()<Date.parse(GDL)){
+  R(36,156,248,11,'#25150e');
+  T('Google doğrulaması için son tarih · '+gDate()+' (TSİ)',W/2,161.5,6.2,'#ffd23f');
+ }
  if(G.tk%60<40)T('ENTER veya dokun',W/2,172,7,'#f3e6cf');
  T(VER,W-4,173,7,'#c9b49a','right');
 }
