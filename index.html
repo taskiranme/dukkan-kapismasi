@@ -547,7 +547,17 @@ function unlockedForSide(i,p){
  }
  return isU(i);
 }const CAMP=()=>CH.filter(c=>!START.includes(c.id));
-const STO={asci:1,heval:1,ilayda:1,selma:1,emre:1,yildiz:3,yunus:3,barista:3,nazli:2,rifat:2,kadir:2,furkan:2,sina:2,eren:2,mert:2,irmak:2,kenan:2};
+const STO={asci:1,heval:1,ilayda:1,selma:1,emre:1,yildiz:5,yunus:3,barista:3,nazli:2,rifat:2,kadir:6,furkan:2,sina:6,eren:4,mert:7,irmak:2,kenan:5,ozlem:4,ozan:7};
+const STAGE_STORY={
+ eren:'Ankuva’nın koridoru boşalınca Eren, tuvalet aynasının kenarında kapanış listesinin eksik parçasını buldu. Listeyi kim değiştirdiğini öğrenene kadar kimseye vermeyecek.',
+ ozlem:'Ankuva Tuvalet’te açık kalan son ışığı Özlem fark etti. Kapanış kontrol kâğıdı cebinde, imza eksik. İşin kime kaldığı burada belli olacak.',
+ yildiz:'Rollhouse’un skor ekranında Federal ekibinin isimleri yanıp sönüyor. Yıldız puan tablosunun başında bekliyor. Birincilik kapanış nöbetinden muafiyet demek.',
+ kenan:'Rollhouse’ta son tur. Kenan çizgiyi işaret edip kuralları koydu. Bir tur kazanan ekibin kapanış anahtarını devralacak.',
+ kadir:'Üst Depo’da kasaların arkasına bir yedek anahtar düşmüş. Kadir sevkiyat bitene kadar depo defterini bırakmıyor. Anahtarın kimde kalacağına bu karşılaşma karar verecek.',
+ sina:'Sina Üst Depo’da rafların yerini değiştirmiş. Tam en üst kutuyu indirirken arasından kapanış listesinin aslı çıktı. İkiniz de aynı anda kâğıda uzandınız.',
+ mert:'Vestiyerde son montun fişi kaldı. Mert, fişin arkasına yazılmış kapanış sırasını gördü. Montun sahibi belli olana kadar vestiyerden ayrılmaya niyeti yok.',
+ ozan:'Ozan vestiyer defterini kapatıp son numarayı ayırdı. Federal’in kayıp kapanış anahtarı o askıda. Ozan anahtarı teslim etmeden önce defteri kimin kapatacağını bilmek istiyor.'
+};
 function storyScene(a,b){const B=CH[b],L=CAMP(),k=L.indexOf(B);const stg=B.boss?0:(STO[B.id]??0);const oc=B.boss?(B.id==='tugser'?1:0):(k%2);const pid=CH[a].id;const pc=oc&&hasAlt(pid)?1:0;return{stg,oc,pc}}
 function restoreWins(){
  const cleared=new Set(Array.isArray(PRO.cleared)?PRO.cleared:[]);
@@ -738,7 +748,6 @@ function rosterHTML(){const RN=['Runner','Staff','Captain','Chief','Manager','Bo
 restoreWins();rosterHTML();
 
 /* ---------- arka plan ---------- */
-const BGS=[0,1,2,3].map(()=>{const c=document.createElement('canvas');c.width=W*SC;c.height=H*SC;return c});let bg=BGS[0];
 function buildBg(){buildFed(BGS[0]);STG.forEach((st,i)=>{if(i){const b=BGS[i].getContext('2d');ctx=b;b.setTransform(SC,0,0,SC,0,0);b.imageSmoothingEnabled=false;let seed=7+i*13;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;b.clearRect(0,0,W,H);R(0,0,W,H,'#141018');st.f(b,rnd);ctx=X}})}
 function buildFed(cv0){
  const b=cv0.getContext('2d');ctx=b;b.setTransform(SC,0,0,SC,0,0);b.imageSmoothingEnabled=false;
@@ -800,8 +809,94 @@ function buildFed(cv0){
  R(0,FL,W,1,'#00000066');
  ctx=X;
 }
-const STG=[{n:'FEDERAL BAR'},{n:'MUTFAK',f:stKitchen},{n:'ANKUVA MERDİVENLER',f:stAnkuva},{n:'SEVİLMEYEN KAHVECİ',f:stRival}];
+const STG=[{n:'FEDERAL BAR'},{n:'MUTFAK',f:stKitchen},{n:'ANKUVA MERDİVENLER',f:stAnkuva},{n:'SEVİLMEYEN KAHVECİ',f:stRival},
+ {n:'ANKUVA TUVALET',f:stRestroom},{n:'ROLLHOUSE',f:stRollhouse},{n:'ÜST DEPO',f:stStorage},{n:'VESTİYER',f:stCoatroom}];
+const BGS=STG.map(()=>{
+ const c=document.createElement('canvas');
+ c.width=W*SC;c.height=H*SC;
+ return c;
+});
+let bg=BGS[0];
 function floorTiles(rnd,c1,c2,c3,ln){R(0,FL,W,H-FL,c1);for(let y=FL,r=0;y<H;r++){const h=5+r*2;for(let x=-(r%2)*20;x<W;x+=40){const v=rnd();R(x,y,39,h-1,v<.33?c1:v<.66?c2:c3)}R(0,y+h-1,W,1,ln);y+=h}R(0,FL,W,1,'#00000066')}
+function stRestroom(b,rnd){
+ R(0,0,W,FL,'#343941');
+ for(let y=38;y<FL;y+=11)for(let x=0;x<W;x+=16){
+  const palette=y>103?['#57686c','#606f72','#495e65']:['#8a9a98','#a2ada8','#92a29f'];
+  R(x+1,y+1,15,10,palette[Math.floor(rnd()*3)]);
+ }
+ R(0,0,W,35,'#20262d');R(0,33,W,4,'#37625f');
+ R(112,14,96,16,'#203735');frame(112,14,96,16,'#659088',1);T('ANKUVA • WC',160,22,7,'#b6e7d4','center',null);
+ for(const x of [24,76,128]){
+  R(x,51,43,44,'#25393e');R(x+2,53,39,40,'#719aa3');
+  R(x+4,55,35,1,'#b9dedf');R(x+37,55,2,33,'#9fc5c8');
+  R(x+5,81,12,2,'#92bac0');R(x+14,78,9,2,'#92bac0');
+  R(x+5,45,33,3,'#d9efe9');R(x+7,48,29,2,'#82c4bb');
+  R(x+20,101,2,7,'#b5c7c9');R(x+20,101,6,2,'#e5f2e9');
+ }
+ R(14,107,167,6,'#c4cec7');R(14,113,167,27,'#313941');
+ for(const x of [29,81,133]){R(x,108,32,7,'#eef3e8');R(x+5,109,22,3,'#819aa0');R(x+3,118,26,19,'#3c484e')}
+ for(const x of [199,237,275]){R(x-2,47,37,100,'#2a3537');R(x,50,32,92,'#426564');R(x+2,52,28,2,'#6b8984');R(x+23,94,5,2,'#c8dfd4');R(x+7,142,2,6,'#313c3d');R(x+25,142,2,6,'#313c3d')}
+ floorTiles(rnd,'#36454a','#48575a','#526162','#29363b');
+}
+function stRollhouse(b,rnd){
+ R(0,0,W,FL,'#171330');
+ for(let x=0;x<W;x+=16)R(x,12,1,111,'#292345');
+ R(0,35,W,2,'#7145ba');R(0,38,W,1,'#df6fc4');
+ R(111,6,98,22,'#211641');frame(111,6,98,22,'#704dc0',1);
+ T('ROLLHOUSE',160,17,10,'#ff85d7','center','#281c59');
+ for(let lane=0;lane<4;lane++){
+  const cx=40+lane*80;
+  R(cx-27,43,54,17,'#0d1228');frame(cx-27,43,54,17,'#49358d',1);
+  T('0'+(lane+1)+'   '+[128,96,114,82][lane],cx,51,6,'#8ce9ff','center',null);
+  R(cx-23,65,46,23,'#352d4f');
+  for(let i=0;i<5;i++){const x=cx-16+i*7,y=72+(i%2)*3;R(x+1,y,2,3,'#f8eddf');R(x,y+3,4,1,'#ec626f');R(x,y+4,4,5,'#e8e7e9')}
+  b.fillStyle=lane%2?'#a87965':'#b68b68';b.beginPath();b.moveTo(cx-17,86);b.lineTo(cx+17,86);b.lineTo(cx+36,FL);b.lineTo(cx-36,FL);b.closePath();b.fill();
+  for(let y=93;y<FL;y+=7){const half=17+(y-86)*.27;R(cx-half,y,half*2,1,'#d8ac83')}
+  R(cx-1,127,2,3,'#5f4052');
+ }
+ R(0,139,23,9,'#43304f');R(2,132,18,8,'#34253f');
+ for(let i=0;i<3;i++){const x=3+i*6;R(x,130,5,5,['#ba4c9f','#3dadd1','#dd7d48'][i]);R(x+1,131,1,1,'#ecd4e6')}
+ floorTiles(rnd,'#292040','#37284a','#453053','#211730');
+}
+function stStorage(b,rnd){
+ R(0,0,W,FL,'#392c27');
+ for(let y=17;y<FL;y+=11)for(let x=-(y%2)*12;x<W;x+=24)R(x+1,y+1,23,10,rnd()<.46?'#4b382e':'#41332e');
+ R(0,0,W,12,'#211914');R(0,139,W,10,'#2f241d');
+ for(const x of [37,143,247]){R(x,12,39,4,'#211719');R(x+3,16,33,3,'#ffdc94');b.fillStyle='#f9b95116';b.beginPath();b.moveTo(x,19);b.lineTo(x+39,19);b.lineTo(x+66,FL);b.lineTo(x-27,FL);b.closePath();b.fill()}
+ for(const x of [11,113,215]){
+  R(x,34,93,105,'#2a2120');
+  for(const y of [43,75,107]){
+   R(x,y+23,93,3,'#6a5a52');R(x,y+23,93,1,'#8c786d');
+   for(let col=0;col<3;col++){
+    const bx=x+5+27*col,by=y+3+Math.floor(rnd()*5),color=['#966541','#a47549','#6d5145'][Math.floor(rnd()*3)];
+    R(bx,by,23,y+23-by,color);R(bx,by,23,2,'#c29362');R(bx+10,by,3,7,'#c9a16f');
+    R(bx+3,by+9,10,5,'#ddc496');R(bx+4,by+10,6,1,'#984f48');
+   }
+  }
+  R(x,35,3,109,'#74655a');R(x+90,35,3,109,'#74655a');
+ }
+ R(131,24,58,11,'#614433');T('ÜST DEPO',160,29.5,7,'#ffe1a8','center',null);
+ floorTiles(rnd,'#40302a','#514138','#5a463b','#30231e');
+}
+function stCoatroom(b,rnd){
+ R(0,0,W,FL,'#251922');R(0,73,W,66,'#36252b');R(0,71,W,3,'#784e43');
+ for(let x=0;x<W;x+=23)R(x,77,2,62,'#24191e');
+ R(111,14,98,18,'#432a28');frame(111,14,98,18,'#92654f',1);T('VESTİYER',160,23,9,'#ffd393','center',null);
+ for(const x of [46,160,274]){R(x-9,9,18,3,'#77505a');R(x-5,12,10,2,'#ffd5a1')}
+ for(const start of [12,189]){
+  R(start,47,119,41,'#1a141e');R(start,50,119,3,'#795b55');
+  for(let i=0;i<6;i++){
+   const x=start+5+i*19,y=57+Math.floor(rnd()*3),c=['#84424c','#4e6279','#6b513e','#585267','#736453','#834752'][i];
+   T(String(i+1+(start===189?6:0)),x+6,55,3.5,'#ffe4ba','center',null);
+   R(x+4,y,8,2,'#b28564');R(x+1,y+2,14,32,c);R(x-1,y+4,3,25,c);R(x+14,y+4,3,25,c);
+   R(x+7,y+3,2,30,'#231c2655');R(x+4,y+5,5,1,'#c49c8b');R(x+10,y+7,5,1,'#e1c09b');
+  }
+  R(start,91,119,3,'#785344');R(start,94,119,2,'#2a1c20');
+ }
+ R(113,103,94,7,'#a37353');R(116,110,88,32,'#584034');R(120,114,80,23,'#664739');
+ R(143,96,22,7,'#e0c4a1');R(146,94,20,2,'#bb855c');R(147,98,14,1,'#a17452');
+ floorTiles(rnd,'#382832','#493139','#553742','#271b24');
+}
 function stKitchen(b,rnd){
  // beyaz fayans duvar
  R(0,0,W,FL,'#d8d4cc');for(let y=0;y<FL;y+=8)for(let x=(y/8%2)*6;x<W;x+=12){R(x,y,11,7,rnd()<.5?'#e6e2da':'#dedad2');R(x,y+7,12,1,'#b8b2a8');R(x+11,y,1,8,'#b8b2a8')}
@@ -1860,7 +1955,7 @@ function storyLines(a,b,vs){const A=CH[a],B=CH[b],L=[];
  if(vs){}else if(!G.stIntro){G.stIntro=1;L.push([-1,'Yılbaşı gecesi, Federal kapanmak üzere. Kapanmayacak.'],[-1,'Patron bir duyuru astı: "Ayın Çalışanı panosuna fotoğrafı asılan yaşar. Diğerleri bu gece kapanışı yapar. Tek başına. Bütün bulaşıklarla." Geçen yıl kapanışa kalanlardan hâlâ haber yok.'],[-1,A.full+' önlüğünü bağladı. Kendi kefenini bağlar gibi.'])}
  if(vs){}else if(B.boss&&!G.stBoss){G.stBoss=1;L.push([-1,'Bütün ekibi devirdin. Bar sessiz. Sadece buz makinesinin hıçkırığı duyuluyor.'],[-1,'Işıklar söndü. Kapı açıldı. İçeri patronlar girdi. Birinin elinde kürek var.'])}
  else L.push([-1,DARK[(G.stN=(G.stN||0)+1)%DARK.length]]);
- if(!vs&&G.camp){const v=COSV[b][G.cos[1]]||{};L.push([-1,'📍 '+STG[G.stg||0].n+(G.cos[1]?' · '+B.full+' bu gece '+(v.cn||'farklı').toLocaleLowerCase('tr')+' kılığında':'')])}
+ if(!vs&&G.camp){const v=COSV[b][G.cos[1]]||{};L.push([-1,'📍 '+STG[G.stg||0].n+(G.cos[1]?' · '+B.full+' bu gece '+(v.cn||'farklı').toLocaleLowerCase('tr')+' kılığında':'')]);if(STAGE_STORY[B.id])L.push([-1,STAGE_STORY[B.id]])}
  L.push([-1,'RAKİP: '+B.full+' · '+B.tag]);
  if(a===b)return L;
  const P=PAIR[B.id+'|'+A.id];if(P){L.push([1,P[0]],[0,P[1]]);return L}
@@ -1941,7 +2036,7 @@ function selStep(){
 function stgStep(){G.demo.forEach(d=>d.t++);
  if(G.wait){if(--G.wait===0)goMatch();return}
  if(prs.has('Backspace')){G.scr='select';G.ok=[false,false];return}
- const n=STG.length;if(any(['KeyA','ArrowLeft'])){G.sc=(G.sc+n-1)%n;sfx('sel')}if(any(['KeyD','ArrowRight'])){G.sc=(G.sc+1)%n;sfx('sel')}if(any(['KeyW','ArrowUp','KeyS','ArrowDown'])){G.sc=(G.sc+2)%n;sfx('sel')}
+ const n=STG.length;if(any(['KeyA','ArrowLeft'])){G.sc=(G.sc+n-1)%n;sfx('sel')}if(any(['KeyD','ArrowRight'])){G.sc=(G.sc+1)%n;sfx('sel')}if(any(['KeyW','ArrowUp','KeyS','ArrowDown'])){G.sc=(G.sc+STAGE_COLUMNS)%n;sfx('sel')}
  if(any(OK.concat(['KeyJ']))){G.stg=G.sc;bg=BGS[G.stg];G.wait=30;sfx('round')}}
 function fightStep(){
  if(prs.has('KeyP'))G.pause=!G.pause;
@@ -2309,7 +2404,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.30';
+const VER='v1.31';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -2325,13 +2420,27 @@ function drawTitle(){
  if(G.tk%60<40)T('ENTER veya dokun',W/2,172,7,'#f3e6cf');
  T(VER,W-4,173,7,'#c9b49a','right');
 }
-const TM=[4,1,3,5,6];const SX=i=>W/2-128+(i%2)*132,SY=i=>24+(i>>1)*68;
+const TM=[4,1,3,5,6];
+const STAGE_COLUMNS=4,STAGE_W=74,STAGE_H=63;
+const SX=i=>6+(i%STAGE_COLUMNS)*78,SY=i=>23+Math.floor(i/STAGE_COLUMNS)*69;
+function stageAt(x,y){
+ return STG.findIndex((_,i)=>x>=SX(i)&&x<SX(i)+STAGE_W&&y>=SY(i)&&y<SY(i)+STAGE_H);
+}
 function drawStage(){
  X.drawImage(BGS[G.sc],0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.86)');
  T('SAHNE SEÇ',W/2,12,11,'#ffd23f');
- STG.forEach((st,i)=>{const x=SX(i),y=SY(i),on=G.sc===i;X.drawImage(BGS[i],x,y,124,62);R(x,y+52,124,10,'rgba(10,5,4,.8)');T(st.n,x+62,y+57,7,on?'#ffd23f':'#f3e6cf');
-  if(!on){ctx.globalAlpha=.4;R(x,y,124,62,'#120a08');ctx.globalAlpha=1}frame(x,y,124,62,on?'#ff5a36':'#3a241c',on?2:1);if(on&&G.wait)T('HAZIR!',x+62,y+30,10,'#5fd38a')});
- T('A/D veya ←/→ seç · ENTER onayla · ⌫ geri  ·  ya da dokun',W/2,174,6,'#c9b49a')}
+ STG.forEach((stage,i)=>{
+  const x=SX(i),y=SY(i),selected=G.sc===i;
+  X.drawImage(BGS[i],x,y,STAGE_W,STAGE_H-13);
+  if(!selected)R(x,y,STAGE_W,STAGE_H-13,'#120a0866');
+  R(x,y+STAGE_H-13,STAGE_W,13,'#170e0c');
+  ctx.font='700 6.4px '+FONT;
+  const size=Math.min(6.4,6.4*(STAGE_W-5)/ctx.measureText(stage.n).width);
+  T(stage.n,x+STAGE_W/2,y+STAGE_H-6.5,size,selected?'#ffd23f':'#f3e6cf','center',null);
+  frame(x,y,STAGE_W,STAGE_H,selected?'#ff5a36':'#3a241c',selected?2:1);
+  if(selected&&G.wait)T('HAZIR!',x+STAGE_W/2,y+27,8,'#5fd38a');
+ });
+ T('Yön tuşlarıyla seç · ENTER onayla · Dokunarak da seçebilirsin',W/2,174,6,'#c9b49a')}
 function drawSelect(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.8)');
  T('KARAKTERİNİ SEÇ',W/2,12,11,'#ffd23f');
@@ -2780,11 +2889,11 @@ cv.addEventListener('pointerdown',e=>{
  }
  const gearSide=x>=160?1:0,gearX=gearSide?209:53;
  if(canPickGear(gearSide)&&x>=gearX&&x<=gearX+102&&y>=154&&y<=168){pickFightGear(gearSide);return}
- if(NET&&NET.live&&NET.role==='guest'){if(G.scr==='stage'){const i=STG.findIndex((_,k)=>x>=SX(k)&&x<=SX(k)+124&&y>=SY(k)&&y<=SY(k)+62);if(i>=0)try{NET.conn.send({t:'stg',i})}catch(_){}return}if(G.scr==='result'){try{NET.conn.send({t:'next'})}catch(_){}return}if(G.scr==='select'&&((x>=165&&x<=205)||(x>=9&&x<=49))&&y>=99&&y<=164){try{NET.conn.send({t:'cos'})}catch(_){}return}if(G.scr==='select'){const i=CH.findIndex((_,k)=>x>=CX(k)&&x<=CX(k)+CW&&y>=CY(k)&&y<=CY(k)+CHH);if(i>=0)try{NET.conn.send({t:'pick',i})}catch(_){}}return}
+ if(NET&&NET.live&&NET.role==='guest'){if(G.scr==='stage'){const i=stageAt(x,y);if(i>=0)try{NET.conn.send({t:'stg',i})}catch(_){}return}if(G.scr==='result'){try{NET.conn.send({t:'next'})}catch(_){}return}if(G.scr==='select'&&((x>=165&&x<=205)||(x>=9&&x<=49))&&y>=99&&y<=164){try{NET.conn.send({t:'cos'})}catch(_){}return}if(G.scr==='select'){const i=CH.findIndex((_,k)=>x>=CX(k)&&x<=CX(k)+CW&&y>=CY(k)&&y<=CY(k)+CHH);if(i>=0)try{NET.conn.send({t:'pick',i})}catch(_){}}return}
  if(tmSpect())return;
  if(G.scr==='title'){const k=Math.floor((y-88)/13);if(k>=0&&k<5){G.mode=TM[k];titleGo()}}
  else if(G.scr==='talk'){prs.add('Enter')}
- else if(G.scr==='stage'){if(G.wait)return;const i=STG.findIndex((_,k)=>x>=SX(k)&&x<=SX(k)+124&&y>=SY(k)&&y<=SY(k)+62);if(i<0)return;if(G.sc===i)prs.add(NET&&NET.live&&mySide()?'KeyJ':'KeyF');else{G.sc=i;sfx('sel')}}
+ else if(G.scr==='stage'){if(G.wait)return;const i=stageAt(x,y);if(i<0)return;if(G.sc===i)prs.add(NET&&NET.live&&mySide()?'KeyJ':'KeyF');else{G.sc=i;sfx('sel')}}
  else if(G.scr==='select'){
   if(G.wait)return;
   if(y>=99&&y<=164&&((x>=9&&x<=49)||(x>=165&&x<=205))){let p=x>100?1:0;if(NET&&NET.live){if(p!==mySide())return}if(G.mode===1)p=G.ok[0]?1:0;if(!G.ok[p]){if(G.cph)G.cph[p]=true;G.cos[p]=(G.cos[p]+1)%COSV[G.cur[p]].length;sfx('sel')}return}const i=CH.findIndex((_,k)=>x>=CX(k)&&x<=CX(k)+CW&&y>=CY(k)&&y<=CY(k)+CHH);
