@@ -721,10 +721,14 @@ function startCards(){
   const j=Math.floor(Math.random()*(i+1));
   [deck[i],deck[j]]=[deck[j],deck[i]];
  }
- G.cards={deck,level:rival.lvl,id:rival.c.id,opened:[],focus:2};
+ const id=rival.c.id,rollAccessory=Math.random(),rareChance=legendary(id)?.05:.10;
+ const accessory=rollAccessory<rareChance?id:rollAccessory<rareChance+.24?id+'_extra':null;
+ const items=['f1','t1',...CH.filter(c=>!c.boss).map(c=>'a_'+c.id)].filter(k=>!PRO.own.includes(k));
+ const item=items[Math.floor(Math.random()*items.length)];
+ G.cards={deck,level:rival.lvl,id,accessory,item,opened:[],focus:2};
  G.scr='cards';
 }
-function giveCard(kind,id,level){
+function giveCard(kind,id,level,card){
  const name=CH.find(c=>c.id===id).name;
  const hero=G.f[0].c.id;
  const bonus=()=>{PRO.pt+=15;return ' +15 COİN'};
@@ -764,8 +768,7 @@ function giveCard(kind,id,level){
   return ['KOSTÜM',name,duplicate?bonus():'2. KOSTÜM'];
  }
  if(kind==='accessory'){
-  const roll=Math.random(),rareChance=legendary(id)?.05:.10;
-  const reward=roll<rareChance?id:roll<rareChance+.24?id+'_extra':null;
+  const reward=card.accessory;
   if(!reward||!REL[reward])return ['AKSESUAR',name,bonus()];
   const owned=ownedAccessories().includes(reward);
   if(owned)PRO.pt+=reward===id?50:25;
@@ -773,19 +776,42 @@ function giveCard(kind,id,level){
   const label=reward===id?(legendary(id)?'EFSANEVİ':'NADİR'):'AKSESUAR';
   return [label,REL[reward][1],owned?(reward===id?'+50 COİN':'+25 COİN'):'ENVANTERDE'];
  }
- const items=['f1','t1',...CH.filter(c=>!c.boss).map(c=>'a_'+c.id)].filter(k=>!PRO.own.includes(k));
- if(!items.length)return ['HEDİYE','COİN',bonus()];
- const key=items[Math.floor(Math.random()*items.length)];
+ const key=card.item;
+ if(!key||PRO.own.includes(key))return ['HEDİYE','COİN',bonus()];
  PRO.own.push(key);
+ return cardGiftLines(key);
+}
+function cardGiftLines(key){
+ if(!key)return ['HEDİYE','COİN','+15 COİN'];
  if(key==='f1')return ['HEDİYE','Bronz','Çerçeve'];
  if(key==='t1')return ['HEDİYE','Kapanış','Ustası'];
  return ['HEDİYE',CH.find(c=>'a_'+c.id===key).name,'Avatar'];
+}
+function missedCardLines(d,i){
+ const kind=d.deck[i];
+ if(d.quest)return SIDE_QUEST_REWARDS[d.quest][kind];
+ const name=CH.find(c=>c.id===d.id).name;
+ if(kind==='coins'||kind==='purse')return ['COİN',kind==='coins'?'+20':'+30','COİN'];
+ if(kind==='fighter')return ['NADİR',name,'LV '+d.level];
+ if(kind==='xp'){
+  let xp=0;
+  for(let level=G.f[0].lvl;level<d.level;level++)xp+=xpNeed(level);
+  return LV(G.f[0].c.id)>=LVMAX?['DENEYİM','Ek ödül','+15 COİN']:['NADİR','+'+xp+' XP','DENEYİM'];
+ }
+ if(kind==='costume')return isBossId(d.id)?['BONUS',name,'+50 COİN']:['KOSTÜM',name,hasAlt(d.id)?'+15 COİN':'2. KOSTÜM'];
+ if(kind==='accessory'){
+  const key=d.accessory;
+  if(!key||!REL[key])return ['AKSESUAR',name,'+15 COİN'];
+  const type=key===d.id?(legendary(d.id)?'EFSANEVİ':'NADİR'):'AKSESUAR';
+  return [type,REL[key][1],ownedAccessories().includes(key)?(key===d.id?'+50 COİN':'+25 COİN'):'AKSESUAR'];
+ }
+ return cardGiftLines(d.item&&!PRO.own.includes(d.item)?d.item:null);
 }
 function pickCard(i){
  const d=G.cards;
  if(d.quest){questCard(i);return}
  if(d.opened.length>=2||d.opened.some(o=>o.i===i))return;
- const lines=d.deck[i]==='xp'?['NADİR','Seviye XP','+'+(d.level-G.f[0].lvl)+' LV']:giveCard(d.deck[i],d.id,d.level);
+ const lines=d.deck[i]==='xp'?['NADİR','Seviye XP','+'+(d.level-G.f[0].lvl)+' LV']:giveCard(d.deck[i],d.id,d.level,d);
  d.opened.push({i,lines,t:G.tk});
  if(d.opened.length===2){
   const gotFighter=d.opened.some(o=>d.deck[o.i]==='fighter');
@@ -804,7 +830,7 @@ function pickCard(i){
 }
 function cardsReady(){
  const picks=G.cards.opened;
- return picks.length===2&&G.tk-picks[1].t>=18;
+ return picks.length===2&&G.tk-picks[1].t>=58;
 }
 function cardKeys(){
  const d=G.cards;
@@ -831,28 +857,31 @@ function drawCards(){
  R(0,0,W,H,'#130b09dc');
  T(d.quest?'GÖREV ÖDÜLLERİ':'GALİBİYET ÖDÜLÜ',160,13,11,'#ffd23f');
  const got=d.opened.some(o=>d.deck[o.i]==='fighter');
- T(d.quest?'Beş kapalı karttan ikisini aç':got?'Nadir karakter · Bu maçtan XP yok':G.unl?G.unl+' Lv '+LV(d.id)+' açıldı · Karakter kartı çıkarsa maç XP’si yok':'Karakter kartı çıkarsa maç XP’si yok',160,24,5.5,'#ffd23f');
+ const complete=d.opened.length===2,revealAge=complete?G.tk-d.opened[1].t:0;
+ T(complete?'Kazandığın ve kaçırdığın ödüller':d.quest?'Beş kapalı karttan ikisini aç':got?'Nadir karakter · Bu maçtan XP yok':G.unl?G.unl+' Lv '+LV(d.id)+' açıldı · Karakter kartı çıkarsa maç XP’si yok':'Karakter kartı çıkarsa maç XP’si yok',160,24,5.5,'#ffd23f');
  T((d.quest?SIDE_QUEST_NAMES[d.quest]:G.f[1].c.name+'  ·  LV '+d.level)+'     /     '+d.opened.length+' / 2 KART',160,33,7,'#ffebce');
  for(let i=0;i<5;i++){
   const pick=d.opened.find(o=>o.i===i);
-  const age=pick?G.tk-pick.t:0;
-  const face=pick&&age>=7;
-  const edge=face?(pick.lines[0]==='NADİR'?'#d995ff':'#ffd23f'):i===d.focus&&d.opened.length<2?'#ffefd6':'#e85c38';
+  const age=pick?G.tk-pick.t:Math.max(0,revealAge-18-i*4);
+  const face=age>=7,missed=face&&!pick;
+  const lines=face?(pick?pick.lines:missedCardLines(d,i)):null;
+  const edge=face?(missed?'#a88f87':lines[0]==='NADİR'?'#d995ff':'#ffd23f'):i===d.focus&&!complete?'#ffefd6':'#e85c38';
   ctx.save();
   ctx.translate(cardLeft(i)+27,48);
   ctx.scale(Math.abs(Math.cos(Math.min(age,14)*Math.PI/14)),1);
-  if(!pick&&d.opened.length===2)ctx.globalAlpha=.42;
   R(-27,3,54,83,'#090505');
-  R(-27,0,54,83,face?(pick.lines[0]==='NADİR'?'#442260':'#143a32'):'#481e1c');
+  R(-27,0,54,83,face?(missed?'#342a2c':lines[0]==='NADİR'?'#442260':'#143a32'):'#481e1c');
   frame(-27,0,54,83,edge,1.5);
   if(face){
-   const [type,label,detail]=pick.lines;
+   const [type,label,detail]=lines;
    T(type,0,10,6,'#ffd23f');
    const c=CH.find(c=>c.id===d.id);
    if(!d.quest&&['fighter','costume','accessory'].includes(d.deck[i]))drawP(c,'n',-12,17,.75,1);
    else T(d.deck[i]==='xp'?'XP':'★',0,33,17,'#ffd23f');
    ctx.font='700 6.5px '+FONT;T(label,0,58,Math.min(6.5,312/Math.max(1,ctx.measureText(label).width)),'#fff3db');
-   T(detail,0,71,6,'#9bf3c8');
+   ctx.font='700 6px '+FONT;
+   T(detail,0,69,Math.min(6,286/Math.max(1,ctx.measureText(detail).width)),missed?'#e1cdc1':'#9bf3c8');
+   if(complete)T(missed?'KAÇTI':'KAZANILDI',0,78,4.5,missed?'#f1b5a3':'#9bf3c8');
   }else{
    frame(-23,4,46,75,'#a3452b',1);
    for(let k=-4;k<=4;k++)R(-20,40+k*7,40,2,'#612620');
@@ -864,7 +893,7 @@ function drawCards(){
  if(cardsReady()){
   R(100,143,120,24,'#ff5a36');
   T('DEVAM ET',160,155,8,'#210e08','center',null);
- }else T('İki kart seç  ·  Dokun veya ← → ve ENTER',160,155,7,'#f3e6cf');
+ }else T(complete?'Kalan kartlar açılıyor…':'İki kart seç  ·  Dokun veya ← → ve ENTER',160,155,7,'#f3e6cf');
 }
 
 function rosterHTML(){const RN=['Runner','Staff','Captain','Chief','Manager','Boss'];let last=-1,h='';CH.forEach(c=>{const r=Math.floor(RANK[c.id]??1);if(r!==last){h+=`<h4 class="rk">${RN[r]}</h4>`;last=r}const u=UNL.has(c.id),st=c.st||[3,3,3],pip=v=>'■'.repeat(v)+'<s>'+'■'.repeat(5-v)+'</s>';
@@ -3339,7 +3368,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.45';
+const VER='v1.46';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -3873,7 +3902,7 @@ function navigateBack(){
   askToLeave('Karşılaşmadan çıkılsın mı?','Bu karşılaşmanın ilerlemesi kaydedilmez.',returnFromGame);return;
  }
  if(G.scr==='cards'){
-  if(G.cards.opened.length===2){G.scr='result';return}
+  if(G.cards.opened.length===2){if(cardsReady())G.scr='result';return}
   askToLeave('Ödül ekranından çıkılsın mı?','Açılmamış kartları seçme hakkı sona erer.',returnFromGame);return;
  }
  if(G.scr==='stage'){goSelect();return}
