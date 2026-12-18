@@ -92,6 +92,7 @@ html.fs .pad .sys button{height:40px;width:52px;background:rgba(0,0,0,.5)}
 html.fs .pad{display:flex}
 .pad .tagb{display:none!important}html.tagon .pad .tagb{display:block!important;grid-column:1/3;height:40px;background:#3a6ad8;color:#fff}
 html.nopad .pad .joy,html.nopad .pad .ac{visibility:hidden!important;pointer-events:none!important}
+html[data-quest="deadlift"] .pad .joy,html[data-quest="deadlift"] .pad .ac{display:none!important}
 @media (orientation:portrait){html.fs canvas{width:100vw;height:auto}}
 html.fs .fsb{background:rgba(255,90,54,.8)!important}
 #scenery{display:none}
@@ -1690,7 +1691,8 @@ function drawF0(f,ox,oy,st,t,sc=1){
  const KA=(col,fr,m)=>{const o=fr?0:-2;B(o,-16,2,4,col);if(m===0){B(o+1,-13,4,2,col);B(o+4.5,-16.5,3,4,'#2a1810');B(o+5,-16,2,3,sk);B(o+5.5,-17,1,1,sk)}else if(m===1){B(o+1,-17,2,5,col);B(o+1.5,-19.5,3,3,'#2a1810');B(o+2,-19,2,2,sk)}else{B(o+1,-19,2,7,col);B(o+.5,-21.5,4,3,'#2a1810');B(o+1,-21,3,2,sk);B(o+3,-21,1,1,'#f4c8a8')}};
  const HK=(x,y)=>{if(Math.floor(f.t/6)%2){B(x,y,1.5,1,'#e8446a');B(x,y+1,1.5,1,'#c8305a')}else{B(x+1,y-1.5,1,1,'#ff7aa8');B(x+2,y-2.5,1,1,'#ff7aa8')}};
  const ac=c.sleeve||sh;
- switch(arm){
+ if(c.djStyle)drawDJFighterArms(B,c,!!f.djPlaying);
+ else switch(arm){
   case'id':B(0,-16,2,4,ac);B(1,-13,3,2,c.fore?sk:ac);B(4,-14,2,2,sk);break;
   case'pu':B(1,-16,8,2,ac);B(9,-16,2,2,sk);break;
   case'gd':B(2,-21,2,7,ac);B(2,-22,2,2,sk);break;
@@ -2655,7 +2657,7 @@ function storyLines(a,b,vs){const A=CH[a],B=CH[b],L=[];
  if(sa)L.push([0,sa]);else L.push([0,'...'],[-1,'Selma sustu. Susuşunda şu vardı: "'+rb+'"']);
  const t=(DL[B.id]||[''])[0];if(t&&B.id!=='selma')L.push([1,t]);
  return L}
-function startTalk(L,done){G.tl=L;G.ti=0;G.tt=0;G.tdone=done;G.scr='talk'}
+function startTalk(L,done){G.tl=L;G.ti=0;G.tt=G.quest?.key==='deadlift'?L[0][1].length:0;G.tdone=done;G.scr='talk'}
 function goMatch(){
  if(mainStory()){
   const player=CH[G.cur[0]],rival=CH[G.cur[1]];
@@ -2670,7 +2672,7 @@ function goMatch(){
 function endLines(){const A=CH[G.cur[0]];return[[-1,'Son rakip de yere düştü. Federal\'de mezar sessizliği. Kelimenin tam anlamıyla.'],[-1,'Sabah olduğunda "Ayın Çalışanı" panosunda yeni bir fotoğraf vardı: '+A.full+'. Siyah kurdeleli değildi. Bu bir başarıydı.'],[0,(DL[A.id]||['',''])[1]],[-1,'Ödül: yarın yine shift var. Hem de açılış.'],[-1,'STORY MODE TAMAMLANDI · Tüm rakipleri yendin. Tebrikler, hayatta kaldın.']]}
 function talkStep(){const l=G.tl[G.ti];if(!l){G.tdone();return}const n=l[1].length,wasTyping=G.tt<n;if(wasTyping)G.tt+=1.2;
  if(prs.has('Backspace')){G.tdone();return}
- if(any(OK)){if(G.tt<n)G.tt=n;else if(!wasTyping){G.ti++;G.tt=0;sfx('sel');if(G.ti>=G.tl.length)G.tdone();return}}
+ if(any(OK)){if(G.tt<n)G.tt=n;else if(!wasTyping){G.ti++;G.tt=G.quest?.key==='deadlift'?(G.tl[G.ti]?.[1].length||0):0;sfx('sel');if(G.ti>=G.tl.length)G.tdone();return}}
  if(wasTyping&&G.tt>=n&&G.quest?.key==='kitchen'){
   if(l[0]===0)playTolgaLaugh();
   else if(l[2]==='whisper')sfx('whisper');
@@ -2678,7 +2680,7 @@ function talkStep(){const l=G.tl[G.ti];if(!l){G.tdone();return}const n=l[1].leng
 }
 function drawTalk(){X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.72)');const l=G.tl[G.ti];if(!l)return;
  const who=l[0],whisper=l[2]==='whisper',cast=G.quest?.cast||(G.quest?.key==='kitchen'?[G.quest.tolga,G.quest.aybuke]:G.cur.map(i=>CH[i]));
- [0,1].forEach(p=>{const c=cast[p];const P=getP(c,who===p?'n':'n');const w=64,h=80,x=p?W-w-14:14,y=20;
+ [0,G.quest?.key==='deadlift'&&who===2?2:1].forEach(p=>{const c=cast[p];if(!c)return;const P=getP(c,'n');const w=64,h=80,x=p?W-w-14:14,y=20;
   R(x,y,w,h,c.bgc||'#2a1a14');ctx.save();if(p){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(P,0,0,w,h)}else ctx.drawImage(P,x,y,w,h);ctx.restore();if(who!==p)R(x,y,w,h,'rgba(10,5,4,.6)');frame(x,y,w,h,who===p?'#ffd23f':'#3a241c',who===p?2:1);T(c.full.toLocaleUpperCase('tr'),x+w/2,y+h+7,7,who===p?'#ffd23f':'#8a7a6a')});
  T(G.quest?SIDE_QUEST_NAMES[G.quest.key]:G.camp?'STORY MODE':'VS',W/2,12,9,'#ffd23f');
  const bx=10,by=116,bw=W-20,bh=50;R(bx,by,bw,bh,'rgba(10,5,4,.92)');frame(bx,by,bw,bh,who<0?'#5fd38a':'#ff5a36',1);
@@ -3726,6 +3728,16 @@ function drawInspectionQuest(){
 }
 const DEADLIFT_REPS=6,DEADLIFT_MAX_DROPS=3,DEADLIFT_LIMIT=55*60;
 const DEADLIFT_ZONE=.54,DEADLIFT_HOLD=150;
+const DEADLIFT_BUTTONS=[
+ {x:26,y:119,w:49,h:33,dir:-1,label:'←'},
+ {x:245,y:119,w:49,h:33,dir:1,label:'→'}
+];
+const DEADLIFT_DJS=[
+ {id:'dj_ates',full:'Ateş',skin:'#d7a183',hair:'#28181a',hs:'short',quiff:1,stub:1,thick:1,eye:'#472a21',ear:'#efdbbb',
+  shirt:'#f3e9dc',apron:'#efe4d8',style:'tee',pants:'#25242e',shoe:'#171921',bgc:'#54262a',djStyle:'ates'},
+ {id:'dj_hazar',full:'Hazar',skin:'#bc8464',hair:'#251819',hs:'short',eye:'#3a261f',stub:1,thick:1,
+  shirt:'#252329',apron:'#26242a',style:'tee',pants:'#24242c',shoe:'#191a1d',bgc:'#33222b',djStyle:'hazar'}
+];
 const DJ_BEATS=[-1,1,1,-1,-1,1,-1,1,1,-1,1,1,-1,-1];
 function startDeadliftQuest(){
  resetQuestMatch('deadlift',DEADLIFT_STAGE);
@@ -3733,12 +3745,13 @@ function startDeadliftQuest(){
  const hero=missionFighter(CH[Math.floor(Math.random()*CH.length)].id);
  const opponent=missionFighter(hero.c.id==='kenan'?'mert':'kenan');
  const q=G.quest;
- Object.assign(q,{hero,cast:[hero.c],time:0,reps:0,drops:0,phase:'rest',rest:80,
+ Object.assign(q,{hero,cast:[hero.c,...DEADLIFT_DJS],time:0,reps:0,drops:0,phase:'rest',rest:80,
   tilt:0,velocity:0,progress:0,unstable:0,beat:0,nextBeat:24,hitSide:0,flash:0,touch:new Map()});
  startTalk([
   [-1,'Ateş ve Hazar kırmızı desk başında B2B. Setin ortasında bir de deadlift yarışması açıyorlar.'],
-  [0,'Altı tekrar mı? Bası biraz kısarsınız herhâlde.'],
-  [-1,'Bar otomatik kalkar. Beat barı yatırınca ters yöne bas. Çizgiyi yeşil alanda tutunca tekrar tamamlanır. Joystick, sol ve sağ oklar ya da ekrandaki düğmelerle dengele.']
+  [1,'Altı tekrar. Barı yeşil alanda tut, gerisi sende.'],
+  [2,'Bas gelince bar eğilir. Ters yöne bas, toparlanınca bırak.'],
+  [-1,'Sol ve sağ okları kullan ya da ekrandaki büyük okları basılı tut. Bar üç kez düşerse görev biter.']
  ],()=>{
   G.f=[hero,opponent];G.round=1;startRound();
   G.rs='fight';G.scr='fight';G.clock=DEADLIFT_LIMIT;
@@ -3826,29 +3839,40 @@ function drawDeadliftDesk(pulse){
   R(x+22,80,2,2,'#f7b951');R(x+28,80,2,2,'#6de2d6');R(x+34,80,2,2,pulse?'#fff2bb':'#765de2');
  }
 }
-function drawDeadliftDJ(x,frame,white,playing){
- const bob=playing?Math.round(Math.sin(frame*.38)*2):0,y=58+bob;
- const shirt=white?'#f0e4d5':'#2b272b',shade=white?'#bfb2a8':'#19171c',skin=white?'#d39a78':'#b98160';
- R(x-9,y-15,18,19,skin);R(x-10,y-17,18,5,white?'#25181b':'#332221');
- R(x-10,y-15,3,7,'#3b2626');R(x+6,y-15,3,5,'#3b2626');
- R(x-6,y-7,3,2,'#201820');R(x+2,y-7,3,2,'#201820');
- R(x-3,y-1,8,2,white?'#f3d4b3':'#39251f');
- R(x-16,y+4,32,21,shirt);R(x-19,y+7,7,12,shirt);R(x+12,y+7,7,12,shirt);
- R(x-20,y+14,8,13,skin);R(x+12,y+14,8,13,skin);
- R(x-17,y+25,12,4,skin);R(x+8,y+24-(playing?3:0),12,4,skin);
- R(x-15,y+11,3,11,shade);R(x+11,y+11,2,8,shade);
- for(let n=0;n<5;n++){
-  R(x-19+(n%3),y+15+n*2,5,1,'#5d4947');
-  R(x+14+(n%2),y+16+n*2,4,1,'#625052');
+function drawDJFighterArms(B,profile,playing){
+ const white=profile.djStyle==='ates';
+ const shirt=profile.shirt,shirtShade=white?'#c8b8ab':'#14141b',shirtLight=white?'#fff4e5':'#44414a';
+ const skin=profile.skin,skinShade=white?'#9d6658':'#815043',skinLight=white?'#edb89b':'#d39a75';
+ B(-6,-17,12,10,'#21141b');
+ B(-5,-18,10,10,shirt);B(-7,-17,4,4,shirt);B(3,-17,4,4,shirt);
+ B(-6,-17,3,.7,shirtLight);B(3,-17,2.8,.7,shirtLight);
+ B(-5,-14,2,5,shirtShade);B(3,-13,2,4,shirtShade);
+ B(-3,-15,5,.5,shirtLight);B(-2,-10,4,.5,shirtShade);
+ if(white){B(-2.6,-14.3,4,2.4,'#7c7c8f');B(-1,-13.7,2.6,1,'#b65e65')}
+ for(const side of [-1,1]){
+  const x=side<0?-8.5:5;
+  const shift=side===1&&playing?1.4:0,forearmX=side<0?x+.6:x-.8;
+  B(x+.3,-14.5,3.6,5.7,skinShade);B(x,-13.7,3.7,3.5,skin);
+  B(x+.4,-13.5,2.1,1.4,skinLight);B(x+.4,-10.4,3.3,2,skin);
+  B(forearmX,-9.7-shift,4.3,2.8,skinShade);B(forearmX+.3,-9.7-shift,4.2,1.9,skin);
+  const tattoo=white?'#5c4650':'#393743';
+  for(let k=0;k<4;k++)B(x+.3+(k%2)*.5,-12.8+k*.85,2.6-(k%2)*.4,.48,tattoo);
+  B(forearmX+.5,-9.6-shift,1.2,1.2,tattoo);B(forearmX+1.1,-8.9-shift,1.9,.45,tattoo);
+  B(forearmX+3,-9.8-shift,.7,1.8,'#20232a');B(forearmX+4,-9.6-shift,1.5,1.55,skinLight);
  }
- R(x-10,y+2,20,3,'#494d5a');R(x-13,y,6,8,'#181a22');R(x+7,y,6,8,'#181a22');
- R(x-12,y+1,3,5,'#72778a');R(x+9,y+1,3,5,'#72778a');
+ B(-4.7,-18.8,9.4,1.1,'#515262');
+ B(-5.1,-19.1,2.4,3.4,'#181923');B(2.7,-19.1,2.4,3.4,'#181923');
+ B(-4.7,-18.7,1.35,2.4,'#838594');B(3.05,-18.7,1.35,2.4,'#838594');
+}
+function drawDeadliftDJ(x,profile,playing){
+ const nod=playing?Math.round(Math.sin(G.tk*.36)):0;
+ drawFb({c:profile,face:1,y:0,djPlaying:playing},x,97+nod,'idle',0,1);
 }
 function drawDeadliftQuest(){
  const q=G.quest;
  X.drawImage(bg,0,0,W,H);
- drawDeadliftDJ(125,G.tk,false,q.hitSide<0&&q.flash>0);
- drawDeadliftDJ(195,G.tk,true,q.hitSide>0&&q.flash>0);
+ drawDeadliftDJ(123,DEADLIFT_DJS[0],q.hitSide<0&&q.flash>0);
+ drawDeadliftDJ(197,DEADLIFT_DJS[1],q.hitSide>0&&q.flash>0);
  drawDeadliftDesk(q.flash>0);
  T('ATEŞ',103,72,5,'#ffe5cb','right');T('HAZAR',217,72,5,'#ffe5cb','left');
  if(q.flash){
@@ -3878,9 +3902,12 @@ function drawDeadliftQuest(){
  R(104,34,112,2,'#35212c');R(104,34,112*fraction,2,'#ffae8a');
  const nextSide=DJ_BEATS[q.beat%DJ_BEATS.length];
  if(q.nextBeat-q.time<=11)T(nextSide<0?'BAS SOLDA':'BAS SAĞDA',nextSide<0?64:256,46,7,'#ffbc95');
- R(44,120,43,28,'#18141bbb');R(233,120,43,28,'#18141bbb');
- frame(44,120,43,28,'#966264',1);frame(233,120,43,28,'#966264',1);
- T('←',65,133,13,'#ffddc0');T('→',254,133,13,'#ffddc0');
+ for(const {x,y,w,h,dir,label} of DEADLIFT_BUTTONS){
+  const held=[...q.touch.values()].includes(dir);
+  R(x,y,w,h,held?'#85463e':'#201720ed');
+  frame(x,y,w,h,held?'#ffe0aa':'#c78880',1);
+  T(label,x+w/2,y+h/2,16,'#ffddc0');
+ }
  const tip=q.phase==='done'?'Tekrar tamam!':q.phase==='drop'?'Bar düştü! Hazırlan.':q.phase==='rest'?'Hazırlan…':'Bar eğilince ters yöne bas · Yeşilde tut';
  questFooter(tip);
  if(G.pause){R(0,0,W,H,'#130c0bcf');big('DURAKLATILDI');T('P: devam · Q: ana menü',W/2,102,8,'#f3e6cf')}
@@ -4334,7 +4361,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.71';
+const VER='v1.72';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -4458,12 +4485,14 @@ function updateScenery(){
  const root=document.documentElement;
  const wide=mobileLandscape.matches||(root.classList.contains('fs')&&innerWidth>innerHeight);
  const stage=G.scr==='stage'?BGS[G.sc]:bg;
- const key=[wide,innerWidth,innerHeight,G.scr,BGS.indexOf(stage),!!G.pause].join('|');
+ const quest=G.quest?.key||'';
+ const key=[wide,innerWidth,innerHeight,G.scr,quest,BGS.indexOf(stage),!!G.pause].join('|');
  if(key===sceneryKey)return;
  sceneryKey=key;
  root.classList.toggle('wide',wide);
  root.classList.toggle('paused',!!G.pause);
  root.dataset.screen=G.scr;
+ root.dataset.quest=quest;
  gameBack.hidden=G.scr==='title';
  pauseButton.setAttribute('aria-label',G.pause?'Devam et':'Duraklat');
  if(!wide||!stage)return;
@@ -5122,9 +5151,10 @@ cv.addEventListener('pointerdown',e=>{
   if(y>=148&&y<=162){quickSelect=false;G.mode=3;G.scr='title';openNet();return}
  }
  if(G.scr==='fight'&&G.quest?.key==='deadlift'&&!G.pause){
-  if(y>=109&&y<=158&&(x<104||x>216)){
+  const button=DEADLIFT_BUTTONS.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+  if(button){
    e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
-   G.quest.touch.set(e.pointerId,x<104?-1:1);
+   G.quest.touch.set(e.pointerId,button.dir);
   }
   return;
  }
