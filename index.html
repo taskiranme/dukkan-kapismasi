@@ -2298,11 +2298,14 @@ const outmatched=(a,b)=>levelGap(a,b)>(mainStory()?STORY_GAP_LIMIT:GAP_LIMIT);
 function teamLevel(s){const f=G.f[s],r=G.res?.[s];return Math.max(f.lvl||1,r?.hp>0?r.lvl||1:0)}
 function hasUltimate(f){return (f.lvl||1)>=ULTIMATE_LEVEL}
 function hasFinisher(f){return (f.lvl||1)>=FINISHER_LEVEL}
-function canUlt(f,o){return !f.c.questNpc&&hasFinisher(f)&&!outmatched(f,o)&&!f.c.autoFin&&f.en>=100&&!G.ult&&G.rs==='fight'&&o.hp>0&&o.hp<o.max*.2&&o.st!=='ko'}
+function isCampaignBoss(f){
+ return mainStory()&&f===G.f[1]&&f.c.bossU>0;
+}
+function canUlt(f,o){return !f.c.questNpc&&hasFinisher(f)&&!outmatched(f,o)&&(!f.c.autoFin||isCampaignBoss(o))&&f.en>=100&&!G.ult&&G.rs==='fight'&&o.hp>0&&o.hp<o.max*.2&&o.st!=='ko'}
 function doUlt(f,o){if(!hasFinisher(f))return;f.en=0;f.atk=null;f.vx=0;f.st='idle';o.atk=null;o.vx=0;G.ult={a:G.f.indexOf(f),t:0};if(f.c.id==='yigit')G.ult.jokeStart=Math.floor(Math.random()*YIGIT_JOKES.length);G.pr=[];sfx('ko');G.shake=8}
 function finisherEnd(f){return f.c.id==='yigit'?60+6*96:200}
 function ultStep(){const U=G.ult,f=G.f[U.a],o=G.f[1-U.a],end=finisherEnd(f);U.t++;f.t++;o.t++;if(U.t>60&&U.t<end&&(U.t-60)%(f.c.id==='yigit'?96:35)===(f.c.id==='yigit'?51:20)){G.shake=5;sfx(f.c.id==='yigit'?'yigit_laugh':'hit')}if(U.t===60)sfx('sp');
- if(U.t>=end+10){G.ult=null;Object.assign(o,{hide:0,frz:0,charm:0,sleep:0,mind:0,stun:0,blind:0,guard:false,atk:null,st:'idle',y:0});o.face=f.x>=o.x?1:-1;if(f.c.boss&&o.c.boss){hurt(f.x,f,o,Math.min(o.hp-1,Math.ceil(o.hp/2)),6,30,true,24);o.bub={s:'Boss ölmez!',t:40};G.shake=8}else{hurt(f.x,f,o,o.hp+50,6,30,true,24,false,true);G.shake=12;sfx('ko')}}}
+ if(U.t>=end+10){G.ult=null;Object.assign(o,{hide:0,frz:0,charm:0,sleep:0,mind:0,stun:0,blind:0,guard:false,atk:null,st:'idle',y:0});o.face=f.x>=o.x?1:-1;if(f.c.boss&&o.c.boss&&!isCampaignBoss(o)){hurt(f.x,f,o,Math.min(o.hp-1,Math.ceil(o.hp/2)),6,30,true,24);o.bub={s:'Boss ölmez!',t:40};G.shake=8}else{hurt(f.x,f,o,o.hp+50,6,30,true,24,false,true);G.shake=12;sfx('ko')}}}
 function trySp2(f){const move=SP2[f.c.s2k||f.c.id]||SP2[f.c.id];if(!move||!hasUltimate(f))return false;const c2=f.pk&&f.pk.u2?60:70;if(f.en<c2)return false;f.en-=c2;startAtk(f,move);f.call={s:f.c.sp2,t:55};sfx('sp');G.shake=4;return true}
 function hurt(sx,at,df,dmg,kb,hs,kd,hy,projectile=false,finisher=false){
  if(df.st==='down'||df.st==='ko'||df.hide>G.tk){G.u2h=0;return 0}const h0=df.hp;
@@ -2331,6 +2334,19 @@ function hurt(sx,at,df,dmg,kb,hs,kd,hy,projectile=false,finisher=false){
  if(!mainStory()&&at!==df&&df.hp<=0&&outmatched(at,df)){
   df.hp=1;
   df.bub={s:'K.O. için en az Lv '+(df.lvl-GAP_LIMIT),t:50};
+ }
+ if(isCampaignBoss(df)){
+  if(finisher&&at!==df){
+   df.bossFinishers=(df.bossFinishers||0)+1;
+   if(df.bossFinishers>=df.c.bossU){
+    df.hp=0;
+   }else{
+    df.hp=Math.ceil(df.max*.28);
+    at.en=Math.max(at.en,45);
+   }
+  }else if(df.hp<1){
+   df.hp=1;
+  }
  }
  if(!mainStory()&&df.c.boss&&df.hp<1&&at!==df&&!(G.practice&&df===G.f[1]&&!hasFinisher(df))){const need=df.c.bossU||3,u=G.u2h||(at&&at.atk&&at.atk.d&&at.atk.d.n==='s2'?(at.atk.uid||(at.atk.uid=(G.uidc=(G.uidc||0)+1))):0);df.ucS=df.ucS||[];if(h0<=1&&u&&!df.ucS.includes(u)){df.ucS.push(u);df.uc=(df.uc||0)+1}if((df.uc||0)<need){df.hp=1;df.bub={s:(df.uc?'ULTIMATE '+df.uc+'/'+need+'! ':'')+['Ben ölmem!','Boss ölmez!','Daha bitmedi!'][G.tk%3],t:34}}}
  G.u2h=0;
@@ -2367,7 +2383,7 @@ function upd(f,o,i){
  f.t++;if(f.call&&--f.call.t<=0)f.call=null;if(f.bub&&--f.bub.t<=0)f.bub=null;
  if(f.lag>f.hp)f.lag=Math.max(f.hp,f.lag-.6);else f.lag=f.hp;
  if(G.rs==='fight'){f.en=Math.min(100,f.en+(f.pk&&f.pk.en?.0345:.03));if(f.pk&&f.pk.regen&&G.tk%(storyCPU(f)?360:180)===0&&f.hp>0&&f.hp<f.max&&f.st!=='ko')f.hp++}
- if(G.rs==='fight'&&f.c.autoFin&&hasFinisher(f)&&!outmatched(f,o)&&!f.finU&&!G.ult&&o.hp>0&&o.hp<o.max*(storyCPU(f)?.15:.4)&&o.st!=='ko'){f.finU=1;doUlt(f,o);return}
+ if(G.rs==='fight'&&f.c.autoFin&&!isCampaignBoss(o)&&hasFinisher(f)&&!outmatched(f,o)&&!f.finU&&!G.ult&&o.hp>0&&o.hp<o.max*(storyCPU(f)?.15:.4)&&o.st!=='ko'){f.finU=1;doUlt(f,o);return}
  const gr=f.y<=0;
  if(f.st==='ko'||f.st==='win'){}
  else if(f.charm>G.tk||f.sleep>G.tk){f.vx=0;f.guard=false;f.atk=null;f.st='hit';if(f.charm>G.tk&&G.tk%20===0)fx(f.x,FL-f.y-50,'#ff7aa8')}
@@ -3702,12 +3718,14 @@ function drawInspectionQuest(){
  if(G.pause){R(0,0,W,H,'#130c0bcf');big('DURAKLATILDI');T('P: devam · Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
 function startRound(){
- G.f.forEach((f,i)=>Object.assign(f,{uc:0,ucS:[],x:i?220:100,y:0,vx:0,vy:0,face:i?-1:1,hp:f.max,lag:f.max,en:f.pk&&f.pk.start?36:30,finU:0,sw:0,pendingSpecial:null,st:'idle',atk:null,mind:0,frz:0,charm:0,sleep:0,hide:0,blind:0,bub:null,stun:0,guard:false,call:null,ai:{t:0,hold:{}}}));
+ G.f.forEach((f,i)=>Object.assign(f,{uc:0,ucS:[],bossFinishers:0,x:i?220:100,y:0,vx:0,vy:0,face:i?-1:1,hp:f.max,lag:f.max,en:f.pk&&f.pk.start?36:30,finU:0,sw:0,pendingSpecial:null,st:'idle',atk:null,mind:0,frz:0,charm:0,sleep:0,hide:0,blind:0,bub:null,stun:0,guard:false,call:null,ai:{t:0,hold:{}}}));
  if(G.res)G.res.forEach(f=>f&&Object.assign(f,{hp:f.max,lag:f.max,en:30,st:'idle',atk:null,stun:0,bub:null}));G.pr=[];G.fx=[];G.rs='intro';G.rt=110;G.clock=3600;G.final=G.f[0].wins===1&&G.f[1].wins===1;
 }
 function endRound(w,ko){
  const diff=teamLevel(1)-teamLevel(0),locked=!mainStory()&&Math.abs(diff)>GAP_LIMIT&&(!ko||!G.res?.some(Boolean));
  if(locked)w=diff>0?1:0;
+ const rival=G.f[1];
+ if(isCampaignBoss(rival)&&(rival.bossFinishers||0)<rival.c.bossU)w=1;
  G.rs='end';G.rt=170;G.rw=w;G.msg=locked&&!ko?'SEVİYE FARKI':ko?'K.O.':'SÜRE BİTTİ';if(w>=0){G.f[w].wins++;if(G.res&&G.res[w])G.res[w].wins=G.f[w].wins}sfx(ko?'ko':'round')}
 
 /* ---------- adım ---------- */
@@ -4146,7 +4164,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.69';
+const VER='v1.70';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
