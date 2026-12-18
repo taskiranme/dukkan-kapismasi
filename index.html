@@ -328,7 +328,7 @@ const CH=[
   {id:'tugser',bossU:2,ult:'ASALET DAVETİ',ultd:'Kırmızı halı serilir, kristal avize iner, rakip reverans yapıp yere kapanır (rakip %40 altına inince kendiliğinden)',autoFin:1,boss:1,cm:176,by:0.962,bx:0.82,fem:1,name:'TUĞSER',full:'Tuğser',tag:'BOSS · patron',skin:'#f2d2bc',hair:'#2a1610',hs:'wavy',eye:'#3a2014',lip:'#c25a68',lash:1,wing:1,blush:1,glam:1,gold:1,ear:'#e8c860',style:'jacket',shirt:'#c89a68',apron:'#c89a68',inner:'#f8f2e8',pants:'#18181c',shoe:'#1a1a1a',heel:1,bgc:'#6a1a3a',st:[5,5,5],alt:{n:"GECE ELBİSESİ",o:{spk:'tugser_2',sp:'APEROL SPRITZ',spd:'Portakal dilimli Aperol Spritz kadehini rakibe yollar',style:'gown',ear:'#e8f6ff',slit:1,shirt:'#141416',apron:'#141416',skirt:'#141416',skirtL:8,pants:'#f2d2bc',shoe:'#1a1a1a',heel:1,bgc:'#3a0a1a'}},sp:'BORDRO GÖNDERMEK',spd:'Bordroları zamanında gönderir, zarflar art arda rakibe isabet eder',sp2:'TÜRK KAHVESİ FALI',spd2:'Fincanı kapatır, falına bakar; gördükleri tek tek rakibin başına yağar'},
   {id:'argun',bossU:3,ult:'SİBER SALDIRI',ultd:'Matrix gibi kod yazar, rakibi rakamlara çevirip kül eder (rakip %40 altına inince kendiliğinden)',autoFin:1,boss:1,cm:180,by:0.984,bx:1.05,name:'ARGUN',full:'Argun',tag:'BOSS · aile babası',skin:'#ecc4a4',hair:'#1a1210',hs:'short',eye:'#2a1810',beard:1,beardc:'#3a302a',smile:1,thick:1,style:'polo',shirt:'#f4f4f0',apron:'#f4f4f0',croc:1,watch:1,pants:'#8a5a34',shoe:'#e8e8e8',bgc:'#1a4a2a',st:[5,5,5],spk:'argun_dad',sp:'ACCESS POINT SALDIRISI',spd:'Tavandan sökülen access point fırlatır, Wi-Fi dalgaları rakibin bağlantısını koparır',
    alts:[{n:'BOKSÖR',o:{style:'tee',shirt:'#f4f4f0',apron:'#f4f4f0',sleeve:'#ecc4a4',croc:0,watch:0,shorts:'#141416',trim:'#f2f2f2',pants:'#ecc4a4',shoe:'#141416',bigshoe:1,sole:'#f2f2f2',glove:'#d0202c',gsz:4,spk:'argun_box',sp:'MIKE TYSON KOMBOSU',spd:'Bir anda kırmızı boks eldivenleri çıkar, seri yumruk yağdırır',bgc:'#4a1a1a'}},
-    {n:'BUZ HOKEYCİ',o:{style:'hockey',shirt:'#c41e2a',apron:'#c41e2a',croc:0,watch:0,pants:'#c41e2a',shoe:'#141418',hat:'helmet',hatc:'#c41e2a',stick:1,glove:'#1e2a6a',spk:'argun_hockey',sp:'BUZ HOKEYİ SALDIRISI',spd:'Sopayı savurur, pak rakibe füze gibi gider',bgc:'#1a3a6a'}}],
+    {n:'BUZ HOKEYCİ',o:{style:'hockey',shirt:'#c41e2a',apron:'#c41e2a',croc:0,watch:0,pants:'#c41e2a',shoe:'#141418',hat:'helmet',hatc:'#c41e2a',stick:1,glove:'#1e2a6a',spk:'argun_hikmet',sp:'HİKMET GELSİN',spd:'Hikmet bir anda belirir ve rakibe tava darbesi indirir',bgc:'#1a3a6a'}}],
    sp2:'BEYAZ TESLA',spd2:'Telefondan uzaktan çağırdığı beyaz Tesla gelir, rakibi kaçırıp götürür'}];
 const PHT={zayif:['Zayıf · uzun',.9],model:['İnce · uzun',.86],minyon:['Minyon',.92],ortalama:['Ortalama',1],atletik:['Atletik',1.05],iri:['İri · güçlü',1.12],dolgun:['Dolgun',1.1]};
 const PHM={barmen:'iri',yigit:'iri',firat:'iri',asci:'iri',burak:'iri',kadir:'iri',sina:'iri',emre:'iri',ozan:'zayif',deniz:'zayif',eren:'zayif',furkan:'zayif',kenan:'ortalama',yagiz:'ortalama',rifat:'ortalama',yunus:'ortalama',mert:'atletik',argun:'atletik',irmak:'minyon',nazli:'minyon',miray:'minyon',tugser:'model',eylul:'model',yildiz:'model',barista:'ortalama',garson:'ortalama',duru:'ortalama',gulin:'ortalama',selma:'ortalama',ozlem:'dolgun',heval:'dolgun',ilayda:'dolgun',elis:'dolgun'};
@@ -1806,7 +1806,7 @@ addEventListener('blur',()=>dn.clear());
   joy.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();jid=e.pointerId;try{joy.setPointerCapture(jid)}catch(_){}mvj(e)});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)mvj(e)});
   const jup=e=>{if(e.pointerId!==jid)return;jid=null;knob.style.transform='';jset({})};joy.addEventListener('pointerup',jup);joy.addEventListener('pointercancel',jup);joy.addEventListener('lostpointercapture',jup);
-  const u1=document.getElementById('bU1'),u2=document.getElementById('bU2');setInterval(()=>{const ms=mySide(),f=G.scr==='fight'&&G.f&&G.f[ms];u1.classList.toggle('rdy',!!f&&f.en>=35);document.getElementById('bU3').hidden=!(f&&G.f[1]&&canUlt(f,G.f[1-ms]));const locked=!!f&&!hasUltimate(f);u2.textContent=locked?'ULTIMATE · LV '+ULTIMATE_LEVEL:'ULTIMATE';u2.setAttribute('aria-disabled',String(locked));u2.classList.toggle('rdy',!!f&&!locked&&f.en>=(f.pk&&f.pk.u2?60:70));if(G.scr!=='fight'){u1.classList.add('rdy');u2.classList.add('rdy')}},120)}
+  const u1=document.getElementById('bU1'),u2=document.getElementById('bU2');setInterval(()=>{const ms=mySide(),f=G.scr==='fight'&&G.f&&G.f[ms];const label=f?.c?.spk==='argun_hikmet'?'HİKMET GELSİN':'SIGNATURE';if(u1.textContent!==label)u1.textContent=label;u1.classList.toggle('rdy',!!f&&f.en>=(f.pk&&f.pk.sig?28:35));document.getElementById('bU3').hidden=!(f&&G.f[1]&&canUlt(f,G.f[1-ms]));const locked=!!f&&!hasUltimate(f);u2.textContent=locked?'ULTIMATE · LV '+ULTIMATE_LEVEL:'ULTIMATE';u2.setAttribute('aria-disabled',String(locked));u2.classList.toggle('rdy',!!f&&!locked&&f.en>=(f.pk&&f.pk.u2?60:70));if(G.scr!=='fight'){u1.classList.add('rdy');u2.classList.add('rdy')}},120)}
  const de=document.documentElement,fsb=document.getElementById('fsb');
  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=navigator.standalone||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches;
  let framed=false;try{framed=window.top!==window}catch(_){framed=true}
@@ -1878,7 +1878,10 @@ const SP={
  mert:{n:'sp',su:13,ac:4,re:18,rifle:1,tick:(f,o,a)=>{if(a.t===2)f.bub={s:'Nişan aldım.',t:24}},spawn:f=>{PJ(f,{k:'n_bullet',vx:9*f.face,y:30,w:8,h:6,dmg:18,kd:1,nocol:1,hb:['Tam isabet!']});G.fx.push({x:f.x+f.face*22,y:FL-f.y-30,c:'#ffd23f',t:0});G.shake=4;sfx('ko')}},
  argun_dad:{n:'sp',su:12,ac:4,re:14,tick:(f,o,a)=>{if(a.t===2)f.bub={s:'Şifre: 12345678',t:26}},spawn:f=>{PJ(f,{k:'ap',vx:4.2*f.face,y:30,w:14,h:12,dmg:15,kd:1,nocol:1,wifi:1});sfx('sel')}},
  argun_box:{n:'sp',su:6,ac:28,re:12,dash:3.4,dmg:3.6,rx:2,rw:24,ry:14,rh:30,kb:1,hs:10,multi:6,gloves:1,tick:(f,o,a)=>{if(a.t===2)f.bub={s:'Ding ding!',t:20}}},
- argun_hockey:{n:'sp',su:12,ac:4,re:14,stick:1,tick:(f,o,a)=>{if(a.t===2)f.bub={s:'Slap shot!',t:22}},spawn:f=>{PJ(f,{k:'puck',vx:7.5*f.face,y:3,w:10,h:6,dmg:17,kd:1,nocol:1});sfx('hit')}},
+ argun_hikmet:{n:'sp',su:8,ac:4,re:18,spawn:f=>{
+  PJ(f,{k:'n_hikmet',x:f.x+9*f.face,vx:4.8*f.face,y:0,w:20,h:38,dmg:16,kd:1,nocol:1,thru:1,life:52,hb:['Tava servisi!']});
+  BUB(f,'Hikmet gelsin!');sfx('sp');
+ }},
  tugser:{n:'sp',su:10,ac:18,re:12,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)f.bub={s:'Bordrolar hazır!',t:24};if(k>=0&&k%6===0&&k<18){PJ(f,{k:'bordro',vx:(3.6+k/12)*f.face,y:30-k/2,w:12,h:8,dmg:6,nocol:1,shock:1});sfx('whiff')}}},
  barista:{n:'sp',su:14,ac:22,re:12,psy:1,tick:(f,o,a)=>{if(a.t===a.d.su+6&&Math.abs(o.x-f.x)<100&&o.y<20&&o.st!=='down'&&o.st!=='ko'){o.mind=70;o.mline=(G.tk>>2)%PS.length;o.atk=null;o.guard=false;o.stun=0;o.st='idle';fx(o.x,FL-50,'#c89aff');sfx('sp')}}},
  barmen:{n:'sp',su:10,ac:40,re:14,armor:1,dmg:3,rx:8,rw:36,ry:20,rh:16,kb:.7,hs:9,multi:7,weld:1},
@@ -1909,6 +1912,13 @@ const PD={
  n_hello:(x,y,p)=>{const s=1+Math.min(.6,p.t*.04);ctx.globalAlpha=.35;ctx.strokeStyle='#ffd23f';ctx.lineWidth=1.5;for(let q=0;q<3;q++){ctx.beginPath();ctx.arc(x-p.dir*6,y-20,6+q*5+(p.t%5),-1.2,1.2);ctx.stroke()}ctx.globalAlpha=1;T('MERHABA!',x,y-34,7*s,'#ffd23f','center','#000')},
  n_moto:(x,y,p)=>{const d=p.dir,c=['#141416','#5a1a1a','#2a2a5a'][p.v||0];ctx.save();ctx.translate(x,y);ctx.scale(d,1);[[-9,-4],[10,-4]].forEach(([wx,wy])=>{ctx.fillStyle='#0a0a0a';ctx.beginPath();ctx.arc(wx,wy,4.5,0,7);ctx.fill();ctx.fillStyle='#8a8a90';ctx.beginPath();ctx.arc(wx,wy,1.6,0,7);ctx.fill()});R(-8,-10,16,5,c);R(4,-13,6,3,c);R(10,-16,1,6,'#b0b0b8');R(-6,-12,7,2,'#2a2a2a');R(-4,-24,7,12,'#2a2a2a');R(-3,-24,5,2,'#a82020');R(-3,-30,6,6,'#141416');R(1,-28,3,2,'#6a8aa0');R(2,-20,8,2,'#2a2a2a');ctx.restore();if(p.t%6<3)R(x-d*16,y-6,3,2,'#9a9a9a')},
  n_mixer:(x,y,p)=>{const d=p.dir;ctx.save();ctx.translate(x,y);ctx.scale(d,1);R(-20,-8,40,4,'#3a3a40');R(10,-20,10,13,'#f0c020');R(13,-18,6,5,'#9ad0f0');ctx.save();ctx.translate(-4,-15);ctx.rotate(-.15);R(-13,-7,26,14,'#d8d8dc');for(let q=0;q<4;q++)R(-11+((q*7+p.t)%24),-7,2,14,'#f08a20');ctx.restore();[-14,-6,14].forEach(wx=>{ctx.fillStyle='#0a0a0a';ctx.beginPath();ctx.arc(wx,-3,3.5,0,7);ctx.fill()});ctx.restore();if(p.hit)R(x-d*22,y-5,8,5,'#9a9a96')},
+ n_hikmet:(x,y,p)=>{
+  const hikmet=CH.find(c=>c.id==='asci');
+  const actor={c:hikmet,face:p.dir,y:0,atk:p.hit?{d:AD.p,t:AD.p.su+1}:null,t:p.t};
+  drawF(actor,x,y,p.hit?'atk':'walk',p.t,.82);
+  R(x+p.dir*9-5,y-22,10,4,'#28252a');R(x+p.dir*9-4,y-22,8,1,'#aaa1a0');
+  if(p.t<=10)for(let j=0;j<5;j++)R(x+(j-2)*4-p.dir*p.t,y-4-(j%3)*4,3,3,'#e9ddc899');
+ },
  n_bro:(x,y,p)=>{const d=p.dir,j=(p.t>>2)%2,sh=['#2a6a8a','#8a4a2a'][p.v||0];ctx.save();ctx.translate(x,y);ctx.scale(d,1);R(-3,-12,2,12-j*2,'#3a3a44');R(1,-12,2,10+j*2,'#3a3a44');R(-4,-26,8,14,sh);R(4,-24,6,2,sh);R(-3,-33,7,7,'#c8946a');R(-3,-34,7,2,'#1a1210');R(2,-31,1,1,'#000');ctx.restore()},
  n_wave:(x,y,p)=>{ctx.strokeStyle=p.t%4<2?'#ff8ac8':'#ffd23f';ctx.lineWidth=1.5;const a0=p.dir>0?-1:Math.PI-1;for(let q=0;q<2;q++){ctx.beginPath();ctx.arc(x-p.dir*8,y-18,8+q*5,a0,a0+2);ctx.stroke()}T('♪',x,y-34,7,'#ffd23f','center',null)},
  n_mafia:(x,y,p)=>{const d=p.dir;ctx.save();ctx.translate(x,y);ctx.scale(d,1);R(-18,-11,36,8,'#111114');R(-10,-18,18,7,'#111114');R(-8,-17,7,5,'#2a3a4a');R(1,-17,6,5,'#2a3a4a');R(-18,-6,36,1,'#3a3a40');R(16,-10,2,2,'#f8f0c0');[-11,11].forEach(wx=>{ctx.fillStyle='#050505';ctx.beginPath();ctx.arc(wx,-3,3.6,0,7);ctx.fill();ctx.fillStyle='#8a8a90';ctx.beginPath();ctx.arc(wx,-3,1.4,0,7);ctx.fill()});if(p.t%4<2){R(8,-16,6,1,'#2a2a2a');R(14,-17,3,3,'#ffd23f');R(-4,-16,6,1,'#2a2a2a')}ctx.restore();if(p.t%4<2)T('TA-TA!',x,y-26,5,'#ffd23f','center',null)},
@@ -2315,9 +2325,11 @@ function pickFightGear(p){
  showGearChoices(fighter.name+' · Aksesuar',rows+'<button type="button" data-choice="">Aksesuar kullanma</button>',id=>equipRelic(fighter.id,id));
 }
 function trySp(f){
- const r=REL[f.relic],key=r?.[3]?r[2]:f.c.spk||f.c.id;
+ const callsHikmet=f.c.spk==='argun_hikmet';
+ const r=callsHikmet?null:REL[f.relic],key=r?.[3]?r[2]:f.c.spk||f.c.id;
  const sc=f.pk&&f.pk.sig?28:35;if(f.en<sc||!SP[key])return false;
- if(['garson','yigit','duru','rTray'].includes(key)&&G.pr.some(p=>p.own===f))return;
+ if(key==='argun_hikmet'&&G.pr.some(p=>p.own===f&&p.k==='n_hikmet'))return false;
+ if(['garson','yigit','duru','rTray'].includes(key)&&G.pr.some(p=>p.own===f))return false;
  f.en-=sc;startAtk(f,SP[key]);if(legendary(f.relic))for(let j=0;j<12;j++)G.fx.push({x:f.x+18*Math.cos(j*.524),y:FL-26+18*Math.sin(j*.524),c:j%2?"#ffd23f":"#fff",t:0});f.call={s:r?.[3]||f.c.sp,t:55};sfx('sp');return true;
 }
 const GAP_LIMIT=2;
@@ -4440,7 +4452,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.77';
+const VER='v1.78';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
