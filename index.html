@@ -185,6 +185,9 @@ html.paused .sys .resume{display:block}
 #gearChoices details .gearRows{max-height:none}
 .gearRows{display:grid;gap:4px;max-height:42dvh;overflow:auto;margin:8px 0}
 .ios .gearRows button,.gearLocked{display:block;text-align:left;width:100%;margin:0;padding:6px 10px;min-height:40px;background:#30221c;color:#f3e6cf;border-radius:5px}
+.gearChoiceItem{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:8px}
+.gearChoiceIcon{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}
+.gearChoiceItem>span{min-width:0;overflow-wrap:anywhere}
 .gearLocked{color:#c9b49a}.gearRows small{display:block;color:#c9b49a;font-weight:400}.ios .gearRows [aria-pressed=true]{outline:1px solid #ffd23f;outline-offset:-1px}
 </style>
 <div class="ios" id="storyHub" hidden role="dialog" aria-label="Story Mode"><div class="storyPanel">
@@ -2103,13 +2106,13 @@ Object.assign(SP,{
    fx(o.x,FL-o.y-50,'#c89aff');
   }
  }},
- barmen:{n:'sp',su:12,ac:36,re:16,phone:1,tick:(f,o,a)=>{
+ barmen:{n:'sp',su:15,ac:45,re:19,phone:1,tick:(f,o,a)=>{
   const messages=['Gruba yazdın mı?','Neden yazılmadı?','Haber verin!','Hemen gruba yazın!'];
   const frame=a.t-a.d.su;
-  if(frame>=0&&frame%9===0&&frame<36){
-   const message=messages[frame/9];
+  if(frame>=0&&frame%12===0&&frame<48){
+   const message=messages[frame/12];
    BUB(f,message);
-   PJ(f,{k:'group_msg',s:message,vx:(3.1+frame*.035)*f.face,y:31-(frame/9)%2*9,w:23,h:9,dmg:4.3,nocol:1,life:65});
+   PJ(f,{k:'group_msg',s:message,vx:(3.0+frame*.02)*f.face,y:31-(frame/12)%2*9,w:22,h:9,dmg:3.4,nocol:0,life:44});
    sfx('sel');
   }
  }},
@@ -2169,7 +2172,7 @@ Object.assign(SP,{
 const DK=['Duydun mu?','Aaa yok artık!','Kimseye söyleme ama...'];
 const SP2={
  tugser:{n:'s2',su:14,ac:30,re:16,armor:1,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2){f.bub={s:'Otur bakalım, falına bakayım.',t:34};sfx('round')}if(k>=0&&k%10===0&&k<30){const F=['Yolun kapanmış.','Bir kuş görüyorum, uçup gidiyorsun.','Kısmetin bitmiş canım.'][k/10];PJ(f,{k:'word',s:F,vx:3.2*f.face,y:34-k/2,w:34,h:8,dmg:8,nocol:1,daze:k===20?40:0});sfx('sp')}}},
- barmen:{n:'s2',su:16,ac:4,re:20,dmg:21,rx:3,rw:82,ry:7,rh:41,kb:2.2,hs:20,flash:1,aiVideo:1,tick:(f,o,a)=>{
+ barmen:{n:'s2',su:20,ac:4,re:26,dmg:18,rx:3,rw:64,ry:7,rh:41,kb:2.2,hs:16,flash:1,aiVideo:1,tick:(f,o,a)=>{
   if(a.t===3)BUB(f,'Videoyu yapay zekâya atıyorum…');
   if(a.t===a.d.su)sfx('phone');
  }},
@@ -2416,7 +2419,7 @@ for(const [fighter,variant,slot,name,icon,legacyId] of costumePieceSpecs){
  const old=REL[id];
  REL[id]=[icon,label,old?.[2],old?.[3],old?.[4]];
  accessorySource[id]=costume.name;
- COSTUME_PIECES.set(id,{fighter,costume,attrs});
+ COSTUME_PIECES.set(id,{fighter,costume,slot,attrs});
 }
 const MARKET_MOVES={};
 const movementGearSpecs=[
@@ -2511,9 +2514,55 @@ function fighterGear(f,s){
 }
 for(const [key,k] of [['rBall','c_ball'],['rTray','tray'],['rRose','rose']])SP[key]={n:'sp',su:12,ac:4,re:16,spawn:f=>PJ(f,{k,vx:4*f.face,y:26,w:12,h:12,dmg:k==='tray'?12:18,kd:1,nocol:1,boom:k==='tray'?1:0})};
 const gearPicker=document.getElementById('gearPicker'),gearChoices=document.getElementById('gearChoices');
+const costumeGearIcons=new Map();
+function costumeGearIcon(id,piece){
+ if(costumeGearIcons.has(id))return costumeGearIcons.get(id);
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=24;
+ const art=canvas.getContext('2d'),{slot,attrs}=piece;
+ const fill=(color,...rects)=>{art.fillStyle=color;for(const rect of rects)art.fillRect(...rect)};
+ const color=attrs.hatc||attrs.shoe||attrs.wrist||attrs.watch||attrs.shirt||attrs.scarf||attrs.tie||attrs.glasses||attrs.ear||'#55515c';
+ const dark=shade(color),edge='#1c181d',light='#e5c7a4';
+ if(slot==='hat'){
+  if(attrs.hat==='beanie'){
+   fill(edge,[5,7,14,11],[4,15,16,5],[8,5,8,3]);
+   fill(color,[6,8,12,10],[9,6,6,3]);fill(dark,[5,15,14,4]);fill(color,[7,16,2,2],[11,16,2,2],[15,16,2,2]);
+  }else if(attrs.hat==='bandana'||attrs.hat==='yemeni'||attrs.hat==='band'||attrs.hat==='hband'){
+   fill(edge,[3,8,17,7],[16,13,5,7]);fill(color,[4,9,15,5],[17,14,3,5]);fill(dark,[5,13,13,1]);fill(light,[6,10,1,1],[11,11,1,1],[15,10,1,1]);
+  }else if(attrs.hat==='helmet'){
+   fill(edge,[5,6,14,14],[8,4,9,3]);fill(color,[6,7,12,12],[9,5,7,4]);fill('#9ba8b4',[9,9,9,4]);fill(dark,[13,14,5,4]);
+  }else{
+   fill(edge,[4,8,15,9],[7,6,10,4],[13,14,9,5]);fill(color,[5,9,13,7],[8,7,8,4]);fill(dark,[13,15,8,3]);fill('#77737c',[8,10,4,2]);
+  }
+ }else if(slot==='shoe'){
+  fill(edge,[5,5,10,10],[6,12,15,7],[4,17,17,4]);
+  fill(color,[6,6,8,10],[7,13,13,5]);fill(dark,[7,15,13,3],[5,18,15,2]);
+  fill(light,[9,8,5,1],[9,10,5,1],[9,12,5,1]);fill('#68503d',[6,20,2,1],[11,20,2,1],[16,20,2,1]);
+ }else if(slot==='body'){
+  fill(edge,[6,4,12,17],[3,6,5,11],[16,6,5,11]);
+  fill(color,[7,5,10,15],[4,7,4,9],[16,7,4,9]);fill(dark,[8,5,3,6],[13,5,3,6],[11,8,2,12]);
+  fill(light,[13,10,1,1],[13,13,1,1],[13,16,1,1]);
+ }else if(slot==='wrist'||slot==='watch'){
+  fill(edge,[6,5,12,3],[3,8,5,9],[16,8,5,9],[6,17,12,3]);fill(color,[7,6,10,2],[4,9,3,7],[17,9,3,7],[7,17,10,2]);
+  if(attrs.watch)fill(light,[9,9,6,6]);else fill('#dbc5ef',[6,7,2,2],[16,16,2,2]);
+ }else if(slot==='glasses'||slot==='shades'){
+  fill(color,[2,8,9,7],[13,8,9,7],[9,9,6,2]);fill(attrs.shades?'#282731':'#af9c90',[4,10,5,3],[15,10,5,3]);
+ }else if(slot==='ear'){
+  fill(color,[6,5,2,13],[8,15,4,4],[14,5,2,13],[16,15,4,4]);fill(light,[9,16,2,2],[17,16,2,2]);
+ }else{
+  fill(edge,[7,4,10,4],[9,8,6,13]);fill(color,[8,5,8,2],[10,8,4,11]);fill(dark,[12,8,2,11]);
+ }
+ const url=canvas.toDataURL();
+ costumeGearIcons.set(id,url);
+ return url;
+}
 function gearLabel(id){
- const [icon,name,effect,skill]=REL[id];
- return icon+' '+name+'<small>'+(skill?gearMoveLabel(id)+' · '+skill:({speed:'Hız +%5',hp:'Can +5',power:'Güç +%5'})[effect]||'Kozmetik')+'</small>';
+ const [,name,effect,skill]=REL[id],piece=COSTUME_PIECES.get(id);
+ const description=skill?gearMoveLabel(id)+' · '+skill:({speed:'Hız +%5',hp:'Can +5',power:'Güç +%5'})[effect]||'Kozmetik';
+ const art=piece?'<img class="gearChoiceIcon" src="'+costumeGearIcon(id,piece)+'" alt="">'
+  :skill?accessoryPreview(id).replace('costumePiecePreview','gearChoiceIcon'):'';
+ const label='<span>'+esc(name)+'<small>'+esc(description)+'</small></span>';
+ return art?'<span class="gearChoiceItem">'+art+label+'</span>':label;
 }
 const accessoryPreviews=new Map();
 function accessoryPreview(id){
@@ -4849,7 +4898,10 @@ function drawFight(){
  for(const f of G.f){
   const a=f.atk;
   if(!a?.d.aiVideo||a.t>=a.d.su+a.d.ac)continue;
-  const o=G.f.find(q=>q!==f),x=Math.max(16,Math.min(W-16,o.x)),y=FL-o.y-47;
+  const o=G.f.find(q=>q!==f);
+  const distance=(o.x-f.x)*f.face;
+  if(distance<a.d.rx-8||distance>a.d.rx+a.d.rw+8)continue;
+  const x=Math.max(16,Math.min(W-16,o.x)),y=FL-o.y-47;
   frame(x-14,y-8,28,21,'#93dfd3',1);
   R(x-11,y-5,3,3,'#fc4b51');T('REC',x-6,y-3.5,4.5,'#fff1de','left');
  }
@@ -4899,7 +4951,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.91';
+const VER='v1.92';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
