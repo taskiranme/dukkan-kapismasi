@@ -664,11 +664,22 @@ function mergeProgress(local,remote,base){
 function proData(){const lv={};for(const k in PRO.xp){const l=LV(k);if(l>1)lv[k]=l}return{lv,fn:PRO.fn||'',bio:PRO.bio||'',ig:PRO.ig||'',tt:PRO.tt||'',av:PRO.av,fr:PRO.fr,ti:PRO.ti,m:PRO.m,w:PRO.w,xp:Object.values(PRO.xp).reduce((a,b)=>a+b,0),pro:PRO,cw:CWN,unl:[...UNL]}}
 function lvMap(){const o={};for(const k in PRO.xp){const l=LV(k);if(l>1)o[k]=l}return o}
 let AW=null;
-function award(id,win,kind,rw,noXP=false){
- const l0=LV(id);let xp=win?60:25,pt=win?30:10;if(kind==='online'){xp=Math.round(xp*1.5);pt*=2}if(kind==='story'&&win){xp+=20;pt+=10}xp+=(rw||0)*10;if(kind==='story'&&mainStory()&&l0<LVMAX){
-  const gap=G.f[1].lvl-l0;
-  if(gap>0)xp=Math.max(xp,Math.ceil(xpNeed(l0)*(win?.65:gap>GAP_LIMIT?.5:.25)));
- }if(noXP)xp=0;
+const WEAKER_RIVAL_XP=[1,.85,.65,.45,.25,.15];
+function matchXp(f,rival,win,kind){
+ const level=f.lvl||1,gap=(rival?.lvl||level)-level;
+ const modeRate=kind==='online'?1.5:1;
+ const rounds=(f.wins||0)*10;
+ const base=Math.round((win?60:25)*modeRate)+rounds+(win&&kind==='story'?20:0);
+ const weakerRate=WEAKER_RIVAL_XP[Math.min(WEAKER_RIVAL_XP.length-1,Math.max(0,-gap))];
+ if(!win)return Math.round(base*weakerRate);
+ const reward=Math.max(base,Math.ceil(xpNeed(level)*.25));
+ const strongerRate=1+Math.min(4,Math.max(0,gap))*.5;
+ return Math.round(reward*weakerRate*strongerRate);
+}
+function award(f,win,kind,noXP=false){
+ const id=f.c.id,l0=LV(id);
+ let xp=noXP?0:matchXp(f,G.f.find(rival=>rival!==f),win,kind);
+ const pt=kind==='online'?(win?60:20):win?(kind==='story'?40:30):10;
  if(xp>0&&UNL.has(id)&&PRO.missionXp?.[id]){xp+=PRO.missionXp[id];delete PRO.missionXp[id]}
  PRO.xp[id]=(PRO.xp[id]||0)+xp;PRO.pt+=pt;PRO.m++;if(win)PRO.w++;const l1=LV(id);const ups=[];for(let l=l0+1;l<=l1;l++){ups.push(l);if(l===8&&!PRO.own.includes('a_'+id))PRO.own.push('a_'+id)}
  AW={id,xp,pt,l:l1,ups,t:0};proSave();if(NET&&NET.live&&NET.role==='guest')sendName()}
@@ -871,10 +882,10 @@ function rollFighterRewardLevel(maxLevel,currentLevel,random=Math.random){
  return 0;
 }
 function startCards(){
- const rival=G.f[1];
+ const [hero,rival]=G.f;
  unlockStoryWin(rival.c);proSave();
  const fighterLevel=rival.c.id===G.f[0].c.id?0:rollFighterRewardLevel(rival.lvl,LV(rival.c.id));
- const deck=[fighterLevel?'fighter':'coins',Math.random()<.10&&rival.lvl>G.f[0].lvl?'xp':'purse','accessory','costume','item'];
+ const deck=[fighterLevel?'fighter':'coins',Math.random()<.10&&rival.lvl>hero.lvl&&LV(hero.c.id)<rival.lvl?'xp':'purse','accessory','costume','item'];
  for(let i=deck.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));
   [deck[i],deck[j]]=[deck[j],deck[i]];
@@ -888,7 +899,12 @@ function startCards(){
   pool.length&&rollAccessory<.36?pool[Math.floor(Math.random()*pool.length)]:null;
  const items=['f1','t1',...CH.filter(c=>!c.boss).map(c=>'a_'+c.id)].filter(k=>!PRO.own.includes(k));
  const item=items[Math.floor(Math.random()*items.length)];
- G.cards={deck,level:rival.lvl,fighterLevel,id,accessory,item,opened:[],focus:2};
+ let xpGoal=0;
+ if(deck.includes('xp')){
+  for(let level=1;level<rival.lvl;level++)xpGoal+=xpNeed(level);
+  if(rival.lvl<LVMAX)xpGoal+=Math.min(lvInfo(PRO.xp[hero.c.id]).x,xpNeed(rival.lvl)-1);
+ }
+ G.cards={deck,level:rival.lvl,fighterLevel,id,accessory,item,xpGoal,opened:[],focus:2};
  G.scr='cards';
 }
 function giveCard(kind,id,level,card){
@@ -910,11 +926,8 @@ function giveCard(kind,id,level,card){
   return ['KARAKTER',name,duplicate?bonus():'LV '+LV(id)];
  }
  if(kind==='xp'){
-  const start=G.f[0].lvl;
-  const gap=Math.max(0,level-start);
-  if(!gap||LV(hero)>=LVMAX)return ['DENEYİM','Ek ödül',bonus()];
-  let xp=0;
-  for(let l=start;l<level;l++)xp+=xpNeed(l);
+  const xp=card.xpBonus;
+  if(!xp)return ['DENEYİM','Ek ödül',bonus()];
   const before=LV(hero);
   PRO.xp[hero]=(PRO.xp[hero]||0)+xp;
   const after=LV(hero);
@@ -958,9 +971,7 @@ function missedCardLines(d,i){
  if(kind==='coins'||kind==='purse')return ['COİN',kind==='coins'?'+20':'+30','COİN'];
  if(kind==='fighter')return ['KARAKTER',name,'LV '+d.fighterLevel];
  if(kind==='xp'){
-  let xp=0;
-  for(let level=G.f[0].lvl;level<d.level;level++)xp+=xpNeed(level);
-  return LV(G.f[0].c.id)>=LVMAX?['DENEYİM','Ek ödül','+15 COİN']:['NADİR','+'+xp+' XP','DENEYİM'];
+  return d.xpBonus?['NADİR','+'+d.xpBonus+' XP','DENEYİM']:['DENEYİM','Ek ödül','+15 COİN'];
  }
  if(kind==='costume')return isBossId(d.id)?['BONUS',name,'+50 COİN']:['KOSTÜM',name,hasAlt(d.id)?'+15 COİN':'2. KOSTÜM'];
  if(kind==='accessory'){
@@ -975,13 +986,14 @@ function pickCard(i){
  const d=G.cards;
  if(d.quest){questCard(i);return}
  if(d.opened.length>=2||d.opened.some(o=>o.i===i))return;
- const lines=d.deck[i]==='xp'?['NADİR','Seviye XP','+'+(d.level-G.f[0].lvl)+' LV']:giveCard(d.deck[i],d.id,d.deck[i]==='fighter'?d.fighterLevel:d.level,d);
+ const lines=d.deck[i]==='xp'?['NADİR','Seviye XP','HEDEF LV '+d.level]:giveCard(d.deck[i],d.id,d.deck[i]==='fighter'?d.fighterLevel:d.level,d);
  d.opened.push({i,lines,t:G.tk});
  if(d.opened.length===2){
   const gotFighter=d.opened.some(o=>d.deck[o.i]==='fighter');
-  award(G.f[0].c.id,true,'story',G.f[0].wins,gotFighter);
+  award(G.f[0],true,'story',gotFighter);
+  if(d.xpGoal)d.xpBonus=Math.max(0,d.xpGoal-(PRO.xp[G.f[0].c.id]||0));
   const xpCard=d.opened.find(o=>d.deck[o.i]==='xp');
-  if(xpCard)xpCard.lines=gotFighter?['DENEYİM','0 XP','Karakter']:giveCard('xp',d.id,d.level);
+  if(xpCard)xpCard.lines=gotFighter?['DENEYİM','0 XP','Karakter']:giveCard('xp',d.id,d.level,d);
   G.finishedStory=CAMP().every(storyCleared)&&!PRO.storyDone;
   if(G.finishedStory)PRO.storyDone=true;
  }
@@ -4126,7 +4138,7 @@ function fightStep(){
   G.rt--;
   if(G.rt===100&&G.rw>=0){const w=G.f[G.rw];if(w.st!=='ko')Object.assign(w,{atk:null,stun:0,st:'win',vx:0})}
   if(G.rt<=0){if(G.quest&&G.quest.key!=='kitchen'){advanceQuestWave();return}const w=G.f.findIndex(f=>f.wins>=2);
-   if(w>=0){G.scr='result';G.win={c:G.f[w].c,face:1,y:0,atk:null,t:0,p:w,lc:G.f[1-w].c};{const wi=G.f[w].c.id,li=G.f[1-w].c.id,ro=RO[li]||[''];const q=wi==='selma'?'...':(say(wi,ro[(G.tk>>3)%ro.length])||'');G.win.q=q}G.unl='';G.win.deathSong=matchDeathSong(1-w);playResultSong(G.win);AW=null;if(!(NET&&NET.live)){if(!(G.camp&&w===0&&!G.storyReplay))award(G.f[0].c.id,w===0,G.camp?'story':'cpu',G.f[0].wins)}else if(NET.role==='host'&&!tmSpect()){const ms=mySide();award(G.f[ms].c.id,w===ms,'online',G.f[ms].wins)}if(G.tm&&NET&&NET.live&&NET.role==='host'){lbResult(w);tmEnd(w)}if(!(NET&&NET.live)&&(G.mode===1?w===0:true))cwAdd(G.f[w].c.id);else if(NET&&NET.live&&w===mySide())cwAdd(G.f[w].c.id);
+   if(w>=0){G.scr='result';G.win={c:G.f[w].c,face:1,y:0,atk:null,t:0,p:w,lc:G.f[1-w].c};{const wi=G.f[w].c.id,li=G.f[1-w].c.id,ro=RO[li]||[''];const q=wi==='selma'?'...':(say(wi,ro[(G.tk>>3)%ro.length])||'');G.win.q=q}G.unl='';G.win.deathSong=matchDeathSong(1-w);playResultSong(G.win);AW=null;if(!(NET&&NET.live)){if(!(G.camp&&w===0&&!G.storyReplay))award(G.f[0],w===0,G.camp?'story':'cpu')}else if(NET.role==='host'&&!tmSpect()){const ms=mySide();award(G.f[ms],w===ms,'online')}if(G.tm&&NET&&NET.live&&NET.role==='host'){lbResult(w);tmEnd(w)}if(!(NET&&NET.live)&&(G.mode===1?w===0:true))cwAdd(G.f[w].c.id);else if(NET&&NET.live&&w===mySide())cwAdd(G.f[w].c.id);
     if(G.camp&&w===0&&!G.storyReplay){G.campWin=1;startCards()}else G.campWin=0}else{G.round++;startRound()}}
  }
 }
@@ -4513,7 +4525,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.85';
+const VER='v1.86';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -5107,7 +5119,7 @@ const T_=(s,x,y,z,c)=>T(s,x,y,z,c,'center','#000');
 function hostSend(){const cs=NET.conns||[];if(!cs.length)return;if(NET.peer instanceof GameRoomPeer){const now=performance.now();if(now-(NET.lastSnapshot||0)<49)return;NET.lastSnapshot=now}const m=netEnc();for(const c of cs)if(c.open)try{c.send(m)}catch(_){}G.snd=[]}
 function guestFrame(){if(G.scr==='result'&&(any(OK)||prs.has('Backspace'))){resGo();return}if(NET.queuePick&&G.scr!=='fight'&&performance.now()>(NET.nextPickSend||0)){NET.nextPickSend=performance.now()+500;sendName()}if(prs.has('KeyM'))toggleMute();const d=[];dn.forEach(c=>{const m=GMAP[c];if(m&&!d.includes(m))d.push(m)});prs.forEach(c=>{const m=GMAP[c];if(m)NET.qp.push([++NET.pid,m])});prs.clear();if(NET.qp.length>16)NET.qp.splice(0,NET.qp.length-16);const c=NET.conn;if(c&&c.open){const now=performance.now();if(!(NET.peer instanceof GameRoomPeer)||now-(NET.lastInput||0)>=48){NET.lastInput=now;try{c.send({t:'in',d,p:NET.qp})}catch(_){}}}}
 function guestData(m){if(m&&typeof m==='object'){if(m.t==='rep'){if(m.id!==NET.rid){NET.rid=m.id;lbReport(m)}return}if(m.t==='hi'){NET.slot=m.slot;sendName();netStatus('Bağlandı! Sen P'+(m.slot+1)+'\'sin · '+(KN[m.kind]||'')+' · Oda sahibinin başlatması bekleniyor...')}else if(m.t==='lob'&&!NET.got)netStatus('Bağlandı! Sen P'+((NET.slot||1)+1)+'\'sin · Odada '+m.k+'/'+m.cap+' kişi · Oda sahibinin başlatması bekleniyor...');return}if(typeof m!=='string')return;let o;try{o=JSON.parse(m)}catch(_){return}if(!o||!(o.tk>NET.ltk))return;if(!NET.got){NET.got=1;clearTimeout(NET.connectTimer);cancelSearch();netEl.hidden=true;toast('Oyun başladı! Sen P'+((NET.slot||1)+1)+'\'sin')}NET.ltk=o.tk;netFix(o,o.f);const was=G.scr,demo=G.demo;Object.assign(G,o);G.demo=demo;if(G.scr==='fight')NET.queuePick=null;bg=BGS[G.scr==='stage'?0:(G.stg||0)];
- for(const k of(o.snd||[]))sfx(k);if(G.scr==='result'&&was!=='result'&&G.win&&G.win.lc){playResultSong(G.win);if(G.win.p===mySide())cwAdd(G.win.c.id);if(!tmSpect()){const ms=mySide(),f=G.f[ms];if(f)award(f.c.id,G.win.p===ms,'online',f.wins)}}else if(G.scr!=='result'&&was==='result')stopSong()}
+ for(const k of(o.snd||[]))sfx(k);if(G.scr==='result'&&was!=='result'&&G.win&&G.win.lc){playResultSong(G.win);if(G.win.p===mySide())cwAdd(G.win.c.id);if(!tmSpect()){const ms=mySide(),f=G.f[ms];if(f)award(f,G.win.p===ms,'online')}}else if(G.scr!=='result'&&was==='result')stopSong()}
 
 /* ---------- ortak rank listesi (Supabase) ---------- */
 const SBU='https://vaxoulkyszhgxvihaedx.supabase.co',SBK='sb_publishable_-jpqMYVMbRzWiu3WY38vLQ_f8CXQeLJ';
