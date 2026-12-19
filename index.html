@@ -1661,7 +1661,7 @@ function drawF0(f,ox,oy,st,t,sc=1,showGear=PRO.acc!==0){
    if(c.id==='kenan'&&a.d.disco&&p===1){const k=a.t-a.d.su;arm=['up','pu','moR','up'][(k>>3)%4];leg='dn';ph=(k>>3)%2;yb=(k>>2)%2;ln=(k>>4)%2?1:-1}}
   if(n==='s2'&&a.d.aiVideo)arm=p<2?'ph':'id';
   if(n==='sp'){
-   const spOwner=signatureAccessory(c,f.relic)?(MARKET_MOVES[f.relic]?.source||f.relic):c.id;
+   const spOwner=signatureAccessory(f.relic)?(MARKET_MOVES[f.relic]?.source||f.relic):c.id;
    if(a.d.aiVideo||a.d.phone){arm=p<2?'ph':'id'}
    else if(a.d.weld){arm=p<2?'wd':'id';if(p<2)face='m'}
    else if(spOwner==='deniz'&&a.d.dshake){const k=a.t-a.d.su;arm=p===0?'sh1':p===1?((k>>2)%2?'sh2':'sh3'):'id';ln=p===1?1:0}
@@ -2166,7 +2166,7 @@ addEventListener('blur',()=>dn.clear());
   joy.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();jid=e.pointerId;try{joy.setPointerCapture(jid)}catch(_){}mvj(e)});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)mvj(e)});
   const jup=e=>{if(e.pointerId!==jid)return;jid=null;knob.style.transform='';jset({})};joy.addEventListener('pointerup',jup);joy.addEventListener('pointercancel',jup);joy.addEventListener('lostpointercapture',jup);
-  const u1=document.getElementById('bU1'),u2=document.getElementById('bU2');setInterval(()=>{const ms=mySide(),f=G.scr==='fight'&&G.f&&G.f[ms];u1.classList.toggle('rdy',!!f&&G.rs==='fight'&&f.en>=signatureCost(f));document.getElementById('bU3').hidden=!(f&&G.f[1]&&canUlt(f,G.f[1-ms]));const locked=!!f&&!hasUltimate(f);const ultimateName=f&&(ultimateAccessory(f.c,f.relic)?.[3]||f.c.sp2)==='HİKMET GELSİN'?'HİKMET GELSİN':'ULTIMATE';u2.textContent=locked?ultimateName+' · LV '+ULTIMATE_LEVEL:ultimateName;u2.setAttribute('aria-disabled',String(locked));u2.classList.toggle('rdy',!!f&&!locked&&f.en>=(f.pk&&f.pk.u2?60:70));if(G.scr!=='fight')u2.classList.add('rdy');},120)}
+  const u1=document.getElementById('bU1'),u2=document.getElementById('bU2');setInterval(()=>{const ms=mySide(),f=G.scr==='fight'&&G.f&&G.f[ms];u1.classList.toggle('rdy',!!f&&G.rs==='fight'&&f.en>=signatureCost(f));document.getElementById('bU3').hidden=!(f&&G.f[1]&&canUlt(f,G.f[1-ms]));const locked=!!f&&!hasUltimate(f);const ultimateName=f&&(ultimateAccessory(f.relic)?.[3]||f.c.sp2)==='HİKMET GELSİN'?'HİKMET GELSİN':'ULTIMATE';u2.textContent=locked?ultimateName+' · LV '+ULTIMATE_LEVEL:ultimateName;u2.setAttribute('aria-disabled',String(locked));u2.classList.toggle('rdy',!!f&&!locked&&f.en>=(f.pk&&f.pk.u2?60:70));if(G.scr!=='fight')u2.classList.add('rdy');},120)}
  const de=document.documentElement,fsb=document.getElementById('fsb');
  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=navigator.standalone||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches;
  let framed=false;try{framed=window.top!==window}catch(_){framed=true}
@@ -2843,17 +2843,16 @@ function pickFightGear(p){
   +details('Önceden kazanılan eşyalar',owned.filter(id=>!COSTUME_PIECES.has(id)&&!REL[id][3]));
  showGearChoices(fighter.name+' · Aksesuar',rows+'<button type="button" data-choice="">Aksesuar kullanma</button>',id=>equipRelic(fighter.id,id));
 }
-function skillAccessory(c,id,type){
- // Erdem's equipped gear is visual so his two costume moves stay consistent.
+function skillAccessory(id,type){
  const accessory=REL[id];
- return c.id!=='barmen'&&accessory?.[3]&&(MARKET_MOVES[id]?.type||'s')===type?accessory:null;
+ return accessory?.[3]&&(MARKET_MOVES[id]?.type||'s')===type?accessory:null;
 }
-const signatureAccessory=(c,id)=>skillAccessory(c,id,'s');
-const ultimateAccessory=(c,id)=>skillAccessory(c,id,'u');
+const signatureAccessory=id=>skillAccessory(id,'s');
+const ultimateAccessory=id=>skillAccessory(id,'u');
 const signatureCost=f=>f.pk?.sig?28:35;
 const roundStartEnergy=f=>f.pk?.start?signatureCost(f)-6:Math.min(25,signatureCost(f)-8);
 function trySp(f){
- const r=signatureAccessory(f.c,f.relic),key=r?r[2]:f.c.spk||f.c.id;
+ const r=signatureAccessory(f.relic),key=r?r[2]:f.c.spk||f.c.id;
  const sc=signatureCost(f);if(f.en<sc||!SP[key])return false;
  if(['garson','yigit','duru','rTray'].includes(key)&&G.pr.some(p=>p.own===f))return false;
  f.en-=sc;startAtk(f,SP[key]);if(legendary(f.relic))for(let j=0;j<12;j++)G.fx.push({x:f.x+18*Math.cos(j*.524),y:FL-26+18*Math.sin(j*.524),c:j%2?"#ffd23f":"#fff",t:0});f.call={s:r?.[3]||f.c.sp,t:55};sfx('sp');return true;
@@ -2879,7 +2878,7 @@ function ultStep(){const U=G.ult,f=G.f[U.a],o=G.f[1-U.a],end=finisherEnd(f);U.t+
  if(U.t>=end+10){G.ult=null;Object.assign(o,{hide:0,frz:0,charm:0,sleep:0,confusedUntil:0,stun:0,blind:0,guard:false,atk:null,st:'idle',y:0});o.face=f.x>=o.x?1:-1;hurt(f.x,f,o,o.hp+50,6,30,true,24,false,true);G.shake=12;sfx('ko')}}
 function trySp2(f){
  if(!hasUltimate(f))return false;
- const accessory=ultimateAccessory(f.c,f.relic);
+ const accessory=ultimateAccessory(f.relic);
  const move=accessory?SP2[accessory[2]]:SP2[f.c.s2k||f.c.id]||SP2[f.c.id];
  if(!move||move===SP2.argun&&G.pr.some(p=>p.own===f&&p.k==='n_hikmet'))return false;
  const cost=f.pk&&f.pk.u2?60:70;
@@ -5104,7 +5103,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.96';
+const VER='v1.97';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -5189,11 +5188,11 @@ function drawSelect(){
   if(G.ok[p])T('HAZIR!',x+PWd-4,y+7,7,'#5fd38a','right');else if(cp)T('KOSTÜM ◀▶',x+PWd-4,y+7,6,G.tk%30<20?'#ffd23f':'#ff5a36','right');
   if(p===mySide()||G.mode===1&&p===1){const lv=p===1&&G.mode===1?cpuLv(c.id):G.camp&&!UNL.has(c.id)?storyBase(c.id):LV(c.id);R(x+3,y+4,16,7,'rgba(10,5,4,.85)');T('LV'+lv,x+11,y+7.5,5,lv>=10?'#ffd23f':'#5fd38a')}
   FT(c.tag,y+14.5,5.5,'#c9b49a');
-  const item=REL[equipped],signatureItem=signatureAccessory(c,equipped);FT('SIGNATURE · '+(signatureItem?.[3]||c.sp),y+22,6,'#ffd23f');WR(signatureItem?signatureItem[1]+' takılı':c.spd,tx,y+28,5,'#f3e6cf',tw,5,2);
+  const item=REL[equipped],signatureItem=signatureAccessory(equipped);FT('SIGNATURE · '+(signatureItem?.[3]||c.sp),y+22,6,'#ffd23f');WR(signatureItem?signatureItem[1]+' takılı':c.spd,tx,y+28,5,'#f3e6cf',tw,5,2);
   const moveLv=p===1&&G.mode===1?cpuLv(c.id):p===mySide()||!NET?.live?LV(c.id):null;
   const ultUnlocked=moveLv!==null&&moveLv>=ULTIMATE_LEVEL;
   const finUnlocked=moveLv!==null&&moveLv>=FINISHER_LEVEL;
-  const ultimateItem=ultimateAccessory(c,equipped);
+  const ultimateItem=ultimateAccessory(equipped);
   FT('ULTIMATE'+(ultUnlocked?'':' Lv '+ULTIMATE_LEVEL)+' · '+(ultimateItem?.[3]||c.sp2),y+39,6,ultUnlocked?'#ff8a3d':'#c9b49a');
   FT('FINISHER'+(finUnlocked?'':' Lv '+FINISHER_LEVEL)+' · '+c.ult,y+48,6,finUnlocked?'#ff5a36':'#c9b49a');
   if(canPickGear(p)){
