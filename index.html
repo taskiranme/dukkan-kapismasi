@@ -295,7 +295,7 @@ function frame(x,y,w,h,c,t){R(x,y,w,t,c);R(x,y+h-t,w,t,c);R(x,y,t,h,c);R(x+w-t,y
 
 const CH=[
  {id:'barmen',alt:{n:"TADİLAT MODU",o:{spk:'barmen_2',sp:'KAYNAK MAKİNESİ',spd:'Maskeyi indirir, kıvılcım saçarak rakibe seri vurur',shirt:'#f07818',apron:'#f07818',style:'hivis',pants:'#3a3a34',shoe:'#4a3220'}},ult:'MÜDÜR ODASI',ultd:'Rakibi odasına çağırır, yazıcıdan metrelerce tutanak çıkar, dev ONAYLANDI mühürüyle damgalar',cm:186,by:1.016,bx:1.127,name:'ERDEM',full:'Erdem',tag:'Operasyon Müdürü · güçlü vurucu',skin:'#dca883',hair:'#2a1c16',beardc:'#4a3022',eye:'#6a7040',hs:'short',quiff:1,beard:1,thick:1,ear:'#d8d8e0',style:'blazer',shirt:'#18181c',apron:'#101014',pants:'#141418',shoe:'#0a0a0a',bgc:'#5a1e2a',st:[2,5,2],speed:1.25,power:1.05,hp:105,sp:'YAPAY ZEKÂ VİDEOSU',spd:'Rakibi telefonla çeker. Video onu uzaylıya, köpeğe veya dansöze dönüştürür',sp2:'TUTANAK!',spd2:'Tutanak tutar, rakip cezalı kalıp donar'},
- {id:'barista',alt:{n:"KLİNİK STAJI",o:{spk:'barista_2',sp:'REÇETE YAZMA',spd:'Arka arkaya reçeteler fırlatır',style:'jacket',shirt:'#e86aa0',apron:'#e86aa0',inner:'#f6f4f0',glasses:'#2a2a30',scarf:0,pants:'#2a2a34',shoe:'#141414',heel:1}},ult:'TAM ZİHİN KONTROLÜ',ultd:'Rakip kendi kendini yumruklar, "ben kimim?" diye yere yığılır',cm:173,by:0.945,bx:0.978,fem:1,name:'YAĞMUR',full:'Yağmur',tag:'Bar Şefi · sağlam ve dayanıklı',skin:'#f2d3c0',hair:'#3a2620',hs:'longc',eye:'#5e6e62',lip:'#c98a86',blush:1,scarf:'#7d877c',style:'tee',shirt:'#26262c',apron:'#26262c',pants:'#2b2b33',shoe:'#1a1a1a',bgc:'#2f6b57',st:[1,3,5],speed:1.55,power:0.95,hp:95,sp:'PSİŞİK',spd:'İsabet edince rakibin sağ ve sol yönleri 2 saniye tersine döner',sp2:'ŞOK TERAPİ',spd2:'Rakibi yere seren bir psişik dalga gönderir',long:1},
+ {id:'barista',alt:{n:"KLİNİK STAJI",o:{spk:'barista_2',sp:'REÇETE YAZMA',spd:'Arka arkaya reçeteler fırlatır',style:'jacket',shirt:'#e86aa0',apron:'#e86aa0',inner:'#f6f4f0',glasses:'#2a2a30',scarf:0,pants:'#2a2a34',shoe:'#141414',heel:1}},ult:'TAM ZİHİN KONTROLÜ',ultd:'Rakip kendi kendini yumruklar, "ben kimim?" diye yere yığılır',cm:173,by:0.945,bx:0.978,fem:1,name:'YAĞMUR',full:'Yağmur',tag:'Bar Şefi · sağlam ve dayanıklı',skin:'#f2d3c0',hair:'#3a2620',hs:'longc',eye:'#5e6e62',lip:'#c98a86',blush:1,scarf:'#7d877c',style:'tee',shirt:'#26262c',apron:'#26262c',pants:'#2b2b33',shoe:'#1a1a1a',bgc:'#2f6b57',st:[1,3,5],speed:1.55,power:0.95,hp:95,sp:'PSİŞİK',spd:'İsabet edince rakibin sağ ve sol yönleri 4 saniye tersine döner',sp2:'ŞOK TERAPİ',spd2:'Rakibi yere seren bir psişik dalga gönderir',long:1},
  {id:'ozan',alt:{n:"DÜĞÜN AFTERI",o:{spk:'ozan_2',sp:'PASTA KESME',spd:'Düğün pastasını rakibin suratına fırlatır',style:'jacket',shirt:'#f2f0ea',apron:'#f2f0ea',inner:'#ffffff',bowt:'#141418',flower:'#c8202c',pants:'#ecebe6',shoe:'#1a1a1a',fore:0}},ult:'KAPIDA BEKLETME',ultd:'"Masanız hazırlanıyor" der, rakip saatlerce bekleyip iskelete döner',cm:192,by:1.049,bx:0.897,name:'OZAN',full:'Ozan',tag:'Salon Şefi · hızlı ve sert',skin:'#c99470',hair:'#1a1210',hs:'short',beard:1,thick:1,fore:1,style:'tee',shirt:'#ecebe6',apron:'#ecebe6',pants:'#2a2e38',shoe:'#1c1c1c',bgc:'#6a4a2a',st:[4,4,1],speed:1.1,power:1.15,hp:105,sp:'REZERVASYON YOK!',spd:'Omuz atıp rakibini kapıya kadar savurur',sp2:'RUSH HOUR',spd2:'Rock n roll işareti yapar, alev alıp rakibe dalar'},
  {id:'garson',alt:{n:"KARADENİZ KIZI",o:{spk:'garson_2',sp:'HORON',spd:'Horon tepe tepe rakibin üstüne çullanır',style:'horon',shirt:'#f4f0e8',apron:'#8a1a2a',vest:'#141418',skirt:'#8a1a2a',skirt2:'#e0b84a',skirtL:6,pants:'#1a1a1e',shoe:'#1a1a1a',hat:'yemeni'}},ult:'KIRMIZI KALEM',ultd:'Bütün hataları dev kırmızı kalemle yazar, kâğıt buruşup çöpe gider',cm:168,by:0.918,bx:0.967,fem:1,name:'GÖKÇE',full:'Gökçe',tag:'Salon Şefi · uzun menzil',skin:'#efc3a4',hair:'#6e2e22',hs:'wavy',lash:1,wing:1,lip:'#c4687a',nose:'#d8d8e0',style:'aviator',collar:'#e6d3b8',shirt:'#1c1a1e',apron:'#1c1a1e',pants:'#1a1a1e',shoe:'#0a0a0a',bgc:'#7a2a3a',st:[2,4,3],speed:1.4,power:0.95,hp:105,sp:'KURAL KİTABI',spd:'Kitaptan madde okur, rakibin tepesine kitap iner',sp2:'SHİFTTEN ÇIKAR',spd2:'Sinirlenir, rakibi vardiyadan çıkarıp kapıya yollar',long:1},
  {id:'yigit',alt:{n:"BAR CATERİNG",o:{spk:'yigit_2',sp:'CATERİNG TEPSİSİ',spd:'Dolu servis tepsisini fırlatır, rakip devrilir',style:'jacket',shirt:'#1c1c22',apron:'#1c1c22',inner:'#f4f4f0',tie:'#141418',sun:0,fore:0,pants:'#1c1c22',shoe:'#0a0a0a'}},ult:'FIKRA FELAKETİ',ultd:'Peş peşe bayat fıkralar anlatır, rakip dayanamayarak yere yığılır',cm:185,by:1.011,bx:1.125,name:'YİĞİT',full:'Yiğit',tag:'Bar Kaptanı · alıngan ama tehlikeli',skin:'#eec29c',hair:'#4a2e1e',hs:'curly',beard:1,beardc:'#8a6040',mus:1,eye:'#7a8a70',pout:1,fore:1,style:'tee',sun:1,shirt:'#4e3226',apron:'#4e3226',pants:'#2b2b33',shoe:'#1a1a1a',bgc:'#6a4a20',st:[3,3,3],speed:1.25,power:1.15,hp:95,sp:'KÜSME',spd:'Arkasını döner, tepene kara bulut çöker',sp2:'İTİRAZ ETME',spd2:'Söylenir, itirazları rakibin kafasına yağar'},
@@ -1544,6 +1544,17 @@ const ACCESSORY_HANDS={
  sh3:[9,-19],rk:[4,-27],ph2:[3,-24],rc:[4,-27],tw:[3,-20],ph:[3,-24],wd:[8,-16],
  sa:[8,-16],sb:[-8,-16],muR:[5,-16],mkR:[1,-21],moR:[5,-16],muL:[5,-16],mkL:[5,-16],moL:[5,-16]
 };
+const HELD_SKILL_PROPS={
+ duru:[[0,-2,7,1,'#d0dadf'],[1,-1,5,.65,'#77848f'],[4,-4,1.5,2,'#c4e6ef']],
+ firat:[[1,-5,.7,6,'#3f8d53'],[1,-2,2,.8,'#5ab065'],[0,-6,2.7,2,'#c8203a'],[.5,-6.4,1.5,.7,'#f47784']],
+ nazli:[[1,-4,2.6,4.6,'#212633'],[1.3,-3.6,2,3.3,'#839bb5'],[1.55,-3.45,.6,.6,'#eff2f7']],
+ garson:[[0,-3,4,4,'#762631'],[.5,-3,3.3,3.3,'#e9d6b7'],[2,-3,.6,3.2,'#9b8166']],
+ asci:[[0,0,3,.7,'#747983'],[2,-1,3.8,2.5,'#262630'],[2.4,-1,3,.55,'#797e84']],
+ deniz:[[1,-4,2.8,4.4,'#87919d'],[1.35,-4.5,2.05,1,'#e4eaf0'],[1.45,-3,.55,2.6,'#d8e4ef']],
+ yagiz:[[.4,-3,2.5,3.7,'#d6c6ad'],[1,-3.5,2.45,3.6,'#f7ebd9'],[1.75,-2.3,.9,.9,'#9f3542']],
+ tugser:[[.6,-4,3.8,4.8,'#dcbe72'],[1,-3.6,3,4,'#f6dc99'],[1.35,-2.3,2,.4,'#8e652b'],[1.35,-1.2,2,.4,'#8e652b']],
+ argun:[[0,-1.3,5,2.2,'#c99b38'],[.3,-1,4.4,1.55,'#ebc66d'],[.5,-3.5,.65,2.4,'#a47732'],[3.9,-3.5,.65,2.4,'#a47732'],[2.7,.1,.75,.4,'#ecf7d4']]
+};
 const accessoryLooks=new WeakMap();
 function accessoryLook(c,id){
  const piece=id&&COSTUME_PIECES.get(id);
@@ -1561,9 +1572,10 @@ function accessoryLook(c,id){
  if(!variants.has(id))variants.set(id,{...c,...attrs,ck:(c.ck||c.id)+'_accessory_'+id});
  return variants.get(id);
 }
-function drawF0(f,ox,oy,st,t,sc=1){
- const relic=PRO.acc!==0?f.relic:null;
- const [wear,ink]=relic&&COSTUME_PIECES.has(relic)?[]:WORN_ACCESSORIES[relic]||[];
+function drawF0(f,ox,oy,st,t,sc=1,showGear=PRO.acc!==0){
+ const relic=showGear?f.relic:null;
+ const piece=relic&&COSTUME_PIECES.get(relic);
+ const [wear,ink]=piece?[]:WORN_ACCESSORIES[relic]||[];
  const base=f.acc&&PRO.acc!==0?accC(f.c,f.acc):f.c;
  const c=accessoryLook(base,relic),U=Math.round(2*sc),fl=f.atk&&f.atk.d.flip&&f.atk.t>=f.atk.d.su?-1:1,d=f.face*fl;
  const sk=c.skin,sh=c.shirt,sd=shade(c.shirt),hr=c.hair,pa=c.pants,so=c.boots?'#00000000':c.shoe,HS={longc:'long',wavy:'long',curtain:'long'}[c.hs]||c.hs,bh=c.beardc||c.hair;
@@ -1589,7 +1601,7 @@ function drawF0(f,ox,oy,st,t,sc=1){
   if(n==='s2'&&!a.d.flair&&!['burak','ozan','garson','yigit','deniz'].includes(c.id)){arm=p===0?'up':p===1?'pu':'id';if(c.id==='gulin')arm=p===2?'id':'gs';if(c.id==='asci'&&p<2)arm='sm';if(c.id==='barmen')arm=p===2?'id':'bk';if(c.id==='garson')arm=p===0?'id':p===1?'rc':'id';
    if(c.id==='kenan'&&a.d.disco&&p===1){const k=a.t-a.d.su;arm=['up','pu','moR','up'][(k>>3)%4];leg='dn';ph=(k>>3)%2;yb=(k>>2)%2;ln=(k>>4)%2?1:-1}}
   if(n==='sp'){
-   const spOwner=signatureAccessory(c,relic)?relic:c.id;
+   const spOwner=signatureAccessory(c,f.relic)?f.relic:c.id;
    if(spOwner==='deniz'){const k=a.t-a.d.su;arm=p===0?'sh1':p===1?((k>>2)%2?'sh2':'sh3'):'id';ln=p===1?1:0}
    else if(spOwner==='yagiz'){arm=p<2?'tw':'id'}
    else if(spOwner==='burak'){arm=p===0?'tw':'pu';face=p<2?'w':'n'}
@@ -1699,6 +1711,7 @@ function drawF0(f,ox,oy,st,t,sc=1){
  if(c.shorts&&st!=='ko'&&st!=='down'){B(-3.5,-8.5,7,3.5,c.shorts);if(c.trim)B(-3.5,-5.5,7,.5,c.trim)}
  if(c.refl&&st!=='ko'&&st!=='down'){P(-3+ph,-4,2,.75,'#e4e8ec');P(1-ph,-4,2,.75,'#e4e8ec')}
  if(c.style==='captain'){B(1,-17,2,2,'#f4f4f0');B(1,-14,1,1,'#e0b84a');B(-3,-9,6,1,'#111111')}
+ if(hasGuitar&&!gtrOut)for(let k=0;k<5;k++)B(2-k,-17+k*1.25,1,1.5,'#81624f');
  // kafa: portreyle aynı çizim
  {const k=U/2,hs=.75*k,hw=PW*hs,hh=PH*hs,qx=(-11.5+ln*2)*k,qy=(-58+yb*2)*k,img=getP(c,face==='h'?'h':'n',1);
   ctx.save();ctx.imageSmoothingEnabled=false;
@@ -1764,11 +1777,11 @@ function drawF0(f,ox,oy,st,t,sc=1){
   else if(wear==='armband')B(hx-1.25,hy+.05,1,1.8,ink);
   else if(relic==='kenan'){
    if(!a||a.d.n!=='sp'||a.t<a.d.su){B(hx+1,hy-2,3.8,3.8,'#452517');B(hx+1.4,hy-1.6,3,3,'#eb8737');B(hx+2.6,hy-1.6,.55,3,'#673922');B(hx+1.4,hy-.35,3,.5,'#673922')}
-  }else if(!wear&&relic!=='gulin'&&REL[relic]&&!(a&&['ph','sh1','sh2','sh3','bk','sa','sb'].includes(arm))){
-   const x=ox+d*(hx+2.15+ln)*U,y=oy+(hy+.4+yb)*U;
-   ctx.save();ctx.font=Math.max(6,4.1*U)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.fillText(REL[relic][0],x,y);
-   ctx.restore();
+  }else if(!piece&&!wear&&(arm==='id'||arm==='hip')&&(!a||a.d.n==='sp'&&a.t<a.d.su)){
+   const prop=HELD_SKILL_PROPS[relic];
+   if(prop&&!(relic==='duru'&&G.pr.some(p=>p.own===f&&p.k==='tray'))){
+    for(const [dx,dy,w,h,color] of prop)B(hx+dx,hy+dy,w,h,color);
+   }
   }
  }
  if(c.watch||c.wrist){
@@ -1874,7 +1887,7 @@ const AD={
 const BZ=['bak şimdi...','dinle beni!','yani şöyle','bi saniye','aynen ya','dur bitmedi','ama haklıyım','bla bla bla'];
 const PS=['ben kimim?','neden buradayım?','çocukken de böyleydi...','hayat bu mu yani?','kimse beni anlamıyor','annem haklıydı...','ne için yaşıyorum?','her şey anlamsız','ben aslında kötü biri miyim?'];
 const KR=['Madde 4: Koşmak yasak!','Madde 7: Telefon yok!','Madde 2: Önlük şart!','Madde 9: Geç kalma!','Madde 1: Kural kuraldır!'];
-const CONFUSION_TICKS=120;
+const CONFUSION_TICKS=4*60;
 const isConfused=f=>f.confusedUntil>G.tk;
 const SP={
  quest_keg:{n:'sp',su:21,ac:4,re:22,spawn:f=>{PJ(f,{k:'quest_keg',vx:3.5*f.face,y:12,w:16,h:13,dmg:13,life:64});sfx('sp')}},
@@ -2260,18 +2273,44 @@ function gearLabel(id){
  const [icon,name,effect,skill]=REL[id];
  return icon+' '+name+'<small>'+(skill||({speed:'Hız +%5',hp:'Can +5',power:'Güç +%5'})[effect]||'Kozmetik')+'</small>';
 }
-const costumePiecePreviews=new Map();
-function costumePiecePreview(piece){
- const costume=piece.costume;
- if(!costumePiecePreviews.has(costume)){
+const accessoryPreviews=new Map();
+function accessoryPreview(id){
+ if(!accessoryPreviews.has(id)){
+  const piece=COSTUME_PIECES.get(id);
+  const costume=piece?.costume||COSV[CH.findIndex(c=>c.id===id)][id==='barmen'?1:0];
   const canvas=document.createElement('canvas');
-  canvas.width=76;canvas.height=130;
+  canvas.width=90;canvas.height=130;
   const previous=ctx;ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
-  try{drawF0({c:costume,face:1,y:0,acc:0},38,125,'idle',0)}
+  try{drawF0({c:costume,relic:id,face:1,y:0,acc:0},42,125,'idle',0,1,true)}
   finally{ctx=previous}
-  costumePiecePreviews.set(costume,canvas.toDataURL());
+  accessoryPreviews.set(id,canvas.toDataURL());
  }
- return costumePiecePreviews.get(costume);
+ return '<img class="costumePiecePreview" src="'+accessoryPreviews.get(id)+'" alt="">';
+}
+const MARKET_GEAR_PRICES={
+ [DENIZ_BOOTS]:DENIZ_BOOTS_PRICE,
+ nazli:420,yagiz:420,firat:420,deniz:460,duru:480,garson:480,
+ kenan:520,gulin:550,asci:550,barmen:550,tugser:750,argun:800
+};
+function marketGear(){
+ const owned=new Set(ownedAccessories());
+ return Object.entries(MARKET_GEAR_PRICES).map(([id,price])=>{
+  const [,name,,skill]=REL[id],hasItem=owned.has(id);
+  const action=hasItem
+   ?'<button type="button" class="sec" data-rel="'+id+'">Karaktere tak</button>'
+   :'<button type="button" data-buy-relic="'+id+'" aria-label="'+esc(name)+' satın al · '+price+' coin"'+(PRO.pt<price?' disabled':'')+'>🪙 '+price+'</button>';
+  return '<div class="accessoryTile">'+accessoryPreview(id)+'<strong class="accessoryName">'+esc(name)+'</strong>'
+   +(skill?'<small>Signature · '+esc(skill)+'</small>':'')+action+'</div>';
+ }).join('');
+}
+function buyMarketGear(id){
+ if(!Object.hasOwn(MARKET_GEAR_PRICES,id))return false;
+ const price=MARKET_GEAR_PRICES[id];
+ if(PRO.pt<price||ownedAccessories().includes(id))return false;
+ PRO.pt-=price;
+ (PRO.relics||=[]).push(id);
+ proSave();
+ return true;
 }
 function relicPanel(){
  const owned=new Set(ownedAccessories());
@@ -2284,13 +2323,14 @@ function relicPanel(){
   const hasItem=owned.has(id);
   const who=wearers.get(id);
   const detail=skill||({speed:'Hız +%5',hp:'Can +5',power:'Güç +%5'})[effect]||'';
-  const art=piece?'<img class="costumePiecePreview" src="'+costumePiecePreview(piece)+'" alt="">':'<span class="accessoryIcon" aria-hidden="true">'+icon+'</span>';
+  const art=piece||skill?accessoryPreview(id):'<span class="accessoryIcon" aria-hidden="true">'+icon+'</span>';
   const content=art+'<strong class="accessoryName">'+esc(name)+'</strong>'
     +(piece?'<small>'+esc(piece.costume.cn)+'</small>':'')
     +(hasItem?(who?'<small class="accessoryWearer">'+esc(who)+' takıyor</small>':'<small>'+esc(accessorySource[id])+'</small>')+(detail?'<small>'+esc(detail)+'</small>':'')
     :'<small>🔒 '+esc(accessorySource[id])+'</small>');
   const tile=hasItem?'<button type="button" class="accessoryTile" data-rel="'+id+'">'+content+'</button>':'<div class="accessoryTile locked">'+content+'</div>';
-  if(piece)(hasItem?unlocked:locked).push(tile);
+  if(hasItem&&(piece||skill))unlocked.push(tile);
+  else if(piece)locked.push(tile);
   else (skill?equipment:legacy).push(tile);
  }
  return '<div class="accessoryGallery"><h3>Kazanılanlar <span>'+unlocked.length+'</span></h3>'
@@ -4534,7 +4574,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.87';
+const VER='v1.88';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -5432,12 +5472,7 @@ function pfRender(d,own){pfBox.classList.toggle('accessoryProfile',own&&pfTab===
    return'<div style="display:flex;gap:8px;align-items:center;border-top:1px solid #3a2a24;padding:5px 0"><i style="width:30px;height:38px;flex:none;background:url('+getP(r.c).toDataURL()+') center/cover;image-rendering:pixelated;border-radius:4px"></i><div style="flex:1;min-width:0"><div><b style="color:'+(r.l>=10?'#ffd23f':'#f3e6cf')+'">'+r.c.full+'</b> <span style="color:#5fd38a">Lv '+r.l+'</span></div>'+(own?'<div style="height:5px;background:#3a241c;border-radius:3px;margin:3px 0"><div style="height:5px;width:'+(I.n?Math.round(100*I.x/I.n):100)+'%;background:#ffd23f;border-radius:3px"></div></div><div style="font-size:11px;color:#c9b49a">'+(I.n?I.x+'/'+I.n+' XP · ':'')+nx+'</div><div style="font-size:12px;color:#ffd23f">2. kostüm · '+(hasAlt(r.c.id)?'Açık':altHint(r.c.id))+(r.c.id==='argun'?' · 3. kostüm '+(canWear('argun',2)?'Açık':(CWN.argun||0)+'/10 zafer'):'')+'</div>':'')+'</div></div>'}).join('')+'</div>'}
  else{const item=(id,label,price,owned,eq,img)=>'<div style="border:1px solid #3a2a24;border-radius:8px;padding:6px;text-align:center;font-size:12px">'+img+'<div style="margin:4px 0">'+label+'</div>'+(eq?'<span style="color:#5fd38a">✓ Kullanılıyor</span>':owned?'<button type="button" class="pfEq sec" data-i="'+id+'" style="margin:0;padding:4px 8px;font-size:12px">Kullan</button>':'<button type="button" class="pfBuy" data-i="'+id+'" data-p="'+price+'" style="margin:0;padding:4px 8px;font-size:12px"'+(PRO.pt<price?' disabled':'')+'>🪙 '+price+'</button>')+'</div>';
   const grid=a=>'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px">'+a.join('')+'</div>';
-  const bootsOwned=ownedAccessories().includes(DENIZ_BOOTS);
-  const bootsAction=bootsOwned?'<button type="button" class="sec" data-rel="'+DENIZ_BOOTS+'">Karaktere tak</button>':
-   '<button type="button" class="pfBuyRelic"'+(PRO.pt<DENIZ_BOOTS_PRICE?' disabled':'')+'>🪙 '+DENIZ_BOOTS_PRICE+'</button>';
-  h+='<div style="max-height:52vh;overflow:auto"><p style="margin:4px 0"><b>Ekipman</b></p>'+grid([
-   '<div style="border:1px solid #3a2a24;border-radius:8px;padding:6px;text-align:center;font-size:12px"><div style="font-size:26px">'+REL[DENIZ_BOOTS][0]+'</div><div>'+esc(REL[DENIZ_BOOTS][1])+'</div>'+bootsAction+'</div>'
-  ])+'<p style="margin:10px 0 4px"><b>Çerçeveler</b></p>'+grid(Object.entries(FRM).filter(([k])=>!['f_shipment','f_kitchen','f_shift','f_glass','f_jokes','f_move','f_restroom','f_inspection','f_deadlift'].includes(k)||PRO.own.includes(k)).map(([k,f])=>item(k,f.n,f.p,PRO.own.includes(k)||!f.p,PRO.fr===k,'<div style="width:40px;height:50px;margin:auto;border-radius:6px;background:#120a08;'+f.c+'"></div>')));
+  h+='<div style="max-height:52vh;overflow:auto"><p style="margin:4px 0"><b>Ekipman</b></p><div class="accessoryGrid">'+marketGear()+'</div>'+'<p style="margin:10px 0 4px"><b>Çerçeveler</b></p>'+grid(Object.entries(FRM).filter(([k])=>!['f_shipment','f_kitchen','f_shift','f_glass','f_jokes','f_move','f_restroom','f_inspection','f_deadlift'].includes(k)||PRO.own.includes(k)).map(([k,f])=>item(k,f.n,f.p,PRO.own.includes(k)||!f.p,PRO.fr===k,'<div style="width:40px;height:50px;margin:auto;border-radius:6px;background:#120a08;'+f.c+'"></div>')));
   h+='<p style="margin:10px 0 4px"><b>Kaybedince çalan şarkı</b> <span style="font-size:12px;color:#c9b49a">(Sen kaybedince karakterin şarkısı yerine bu çalar)</span></p>'+grid([item('s0','Karakterin kendi şarkısı',0,true,!PRO.sg||PRO.sg==='s0','')].concat(Object.entries(SGS).map(([k,g])=>item(k,'♪ '+g.n+' <a href="#" class="sgPrev" data-f="'+g.f+'" style="color:#4fd1ff">dinle</a>',g.p,PRO.own.includes(k),PRO.sg===k,''))));
   h+='<p style="margin:10px 0 4px"><b>Unvanlar</b></p>'+grid(Object.entries(TIT).filter(([k])=>!['t_shipment','t_kitchen','t_shift','t_glass','t_jokes','t_move','t_restroom','t_inspection','t_deadlift'].includes(k)||PRO.own.includes(k)).map(([k,t])=>item(k,t.n,t.p,PRO.own.includes(k)||!t.p,PRO.ti===k,'')));
   h+='<p style="margin:10px 0 4px"><b>Avatarlar</b> <span style="font-size:12px;color:#c9b49a">(Bir karakter Lv 8 olunca avatarı hediye)</span></p>'+grid(CH.map(c=>{const k='a_'+c.id;return item(k,c.full,avP(c.id),PRO.own.includes(k),PRO.av===k,'<i style="display:block;width:40px;height:50px;margin:auto;background:url('+getP(c).toDataURL()+') center/cover;image-rendering:pixelated;border-radius:4px"></i>')}))+'</div>'}
@@ -5447,13 +5482,14 @@ function pfRender(d,own){pfBox.classList.toggle('accessoryProfile',own&&pfTab===
  pfBox.querySelectorAll('.pfT').forEach(b=>b.addEventListener('click',()=>{pfTab=b.dataset.t;pfRender(null,true)}));
  const sv=pfBox.querySelector('.pfSave');if(sv)sv.addEventListener('click',()=>{const g=k=>{const e=pfBox.querySelector('.pfF[data-k="'+k+'"]');return e?e.value:''};const ig0=g('ig').trim(),tt0=g('tt').trim();PRO.fn=g('fn').trim().slice(0,40);PRO.bio=g('bio').trim().slice(0,160);PRO.ig=hndl(ig0);PRO.tt=hndl(tt0);proSave();const m=pfBox.querySelector('.pfMsg');const bad=(ig0&&!PRO.ig)||(tt0&&!PRO.tt);if(m){m.style.color=bad?'#ff9a6a':'#5fd38a';m.textContent=bad?'Kaydedildi, ama bir sosyal medya adı geçersiz olduğu için boş bırakıldı (sadece harf, rakam, nokta ve alt çizgi).':(ME?'Kaydedildi! Profilin herkese görünüyor.':'Bu cihaza kaydedildi.')}});
  const ac=pfBox.querySelector('.pfAcc');if(ac)ac.addEventListener('change',()=>{PRO.acc=ac.checked?1:0;proSave()});
- const buyBoots=pfBox.querySelector('.pfBuyRelic');
- if(buyBoots)buyBoots.onclick=()=>{
-  if(PRO.pt<DENIZ_BOOTS_PRICE||ownedAccessories().includes(DENIZ_BOOTS))return;
-  PRO.pt-=DENIZ_BOOTS_PRICE;
-  (PRO.relics||=[]).push(DENIZ_BOOTS);
-  proSave();toast('Timberland botları alındı!');pfRender(null,true);
- };
+ pfBox.querySelectorAll('[data-buy-relic]').forEach(button=>button.onclick=()=>{
+  const id=button.dataset.buyRelic;
+  if(!buyMarketGear(id))return;
+  const scroll=pfBox.scrollTop;
+  pfRender(null,true);
+  pfBox.scrollTop=scroll;
+  toast(REL[id][1]+' alındı!');
+ });
  pfBox.querySelectorAll('.pfBuy').forEach(b=>b.addEventListener('click',()=>{const i=b.dataset.i,pr=+b.dataset.p;if(PRO.pt<pr||PRO.own.includes(i))return;PRO.pt-=pr;PRO.own.push(i);pfEquip(i);toast('Satın alındı!');pfRender(null,true)}));
  pfBox.querySelectorAll('.sgPrev').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();audioInit();if(song&&!song.paused&&song.src.includes(a.dataset.f))stopSong();else playSong(a.dataset.f)}));
  pfBox.querySelectorAll('.pfEq').forEach(b=>b.addEventListener('click',()=>{pfEquip(b.dataset.i);pfRender(null,true)}))}
