@@ -143,7 +143,7 @@ html.paused .sys .resume{display:block}
 <div id="netA"><div id="nMe" style="margin:6px 0 10px"></div><button type="button" id="nFind">Karşılaşma ara</button><p style="font-size:13px;color:#c9b49a">Oyuncu bulunamazsa yapay zekâ rakibi seçilir.</p><p>Arkadaşınla oynamak için oda aç veya oda kodunu gir.</p><p style="margin:8px 0 4px">Oda türü:</p><select id="nKind" style="font-size:16px;padding:6px;border-radius:8px;max-width:100%"><option value="elim1">Tekli Maç</option><option value="elim">Takım Maçı</option><option value="tag">Çiftler Maçı</option><option value="cup">Turnuva</option><option value="tcup">Takım Turnuvası</option></select> <span id="nSzW" hidden><select id="nSize" style="font-size:16px;padding:6px;border-radius:8px"><option value="2">Takımlar 2 kişi</option><option value="3">Takımlar 3 kişi</option><option value="4">Takımlar 4 kişi</option><option value="5">Takımlar 5 kişi</option></select></span><p id="nHint" style="margin:6px 0 0;font-size:14px;color:#cfd6e6">2 kişi, bire bir tek maç.</p><button type="button" id="nHost" style="margin-top:10px">Oda aç</button>
 <p style="margin:14px 0 6px">Arkadaşının kodu:</p><input id="nCode" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"><button type="button" id="nJoin">Odaya katıl</button></div>
 <p id="netS" style="margin:12px 0;color:#ffd23f;font-size:17px"></p><button type="button" id="nGo" hidden>Başlat</button> <button type="button" id="nX" class="sec">Kapat</button></div></div>
-<div class="ios" id="rank" hidden><div style="min-width:min(420px,92vw)"><b style="font-size:18px">👥 KULLANICILAR</b><p style="margin:4px 0 8px;font-size:13px;color:#c9b49a">En yüksek hesap seviyesi en üstte. Aynı seviyede toplam XP sıralamayı belirler. Profilini görmek için oyuncunun adına dokun.</p><p hidden>Online maçlarda kazananlar burada sıralanır. Sonucun işlenmesi için iki oyuncunun da kullanıcı adı olmalı.</p><div id="rMe" style="margin-bottom:10px"></div><div id="rList">Yükleniyor...</div><p style="margin:12px 0 4px"><b>Son maçlar</b></p><div id="rRec" style="font-size:13px"></div><button type="button" id="rX" class="sec" style="margin-top:12px">Kapat</button></div></div>
+<div class="ios" id="rank" hidden><div style="min-width:min(420px,92vw)"><b style="font-size:18px">👥 KULLANICILAR</b><p style="margin:4px 0 8px;font-size:13px;color:#c9b49a">En yüksek hesap seviyesi en üstte. Aynı seviyede toplam XP sıralamayı belirler. Profilini görmek için oyuncunun adına dokun.</p><p hidden>Online maçlarda kazananlar burada sıralanır. Sonucun işlenmesi için iki oyuncunun da kullanıcı adı olmalı.</p><div id="rMe" style="margin-bottom:10px"></div><details id="rMissions" style="margin:0 0 10px"></details><div id="rList">Yükleniyor...</div><p style="margin:12px 0 4px"><b>Son maçlar</b></p><div id="rRec" style="font-size:13px"></div><button type="button" id="rX" class="sec" style="margin-top:12px">Kapat</button></div></div>
 <div class="ios" id="prof" hidden><div id="pfBox"></div></div>
 <style>
 #pfCodeForm label{display:block;margin:8px 0 6px}
@@ -665,9 +665,10 @@ function mergeProgress(local,remote,base){
  return {...local,pro,cw:maxima(local.cw,remote.cw),unl:union(local.unl,remote.unl)};
 }
 const QUEST_RANK_XP=150;
-function completedQuests(pro=PRO){
- return Object.keys(SIDE_QUEST_REWARDS).filter(key=>pro[key+'Completed']===true||pro[key+'Claimed']===true).length;
+function completedQuestKeys(pro=PRO){
+ return Object.keys(SIDE_QUEST_REWARDS).filter(key=>pro[key+'Completed']===true||pro[key+'Claimed']===true);
 }
+function completedQuests(pro=PRO){return completedQuestKeys(pro).length}
 function accountXP(pro=PRO){
  return Math.floor(Object.values(pro.xp||{}).reduce((total,xp)=>total+xp,0))+completedQuests(pro)*QUEST_RANK_XP;
 }
@@ -1840,6 +1841,145 @@ function songWA(id,k){if(!AC)return;const go=b=>{if(k!==playSong.k||muted)return
 function playSong(id){stopSong();if(!LS[id]||muted)return;const k=playSong.k;try{const a=SE||new Audio();a.src='ses/'+id+'.mp3';a.volume=.9;a.currentTime=0;song=a;const p=a.play();if(p&&p.then)p.then(()=>{if(a===SE)seOk=true}).catch(()=>{if(k===playSong.k){song=null;songWA(id,k)}})}catch(e){song=null;songWA(id,k)}}
 function toggleMute(){muted=!muted;if(muted){stopSong();if(KA){KA.pause();KA=null}}muBtn.textContent='Ses: '+(muted?'kapalı':'açık')}
 muBtn.addEventListener('click',()=>{audioInit();toggleMute()});
+
+/* Each arena has an original eight-bar score. The values are scale degrees. */
+const ARENA_SCORES=[
+ {bpm:126,root:50,mode:'minor',chords:[0,5,2,6],motif:[0,2,4,3,2,4,6,4],groove:'break',lead:'square'}, // Federal Bar
+ {bpm:156,root:48,mode:'dorian',chords:[0,3,4,3],motif:[4,4,2,5,3,1,3,0],groove:'rush',lead:'triangle'}, // Mutfak
+ {bpm:141,root:46,mode:'phrygian',chords:[0,1,5,1],motif:[0,1,3,4,5,4,3,1],groove:'march',lead:'triangle'}, // Ankuva Merdivenler
+ {bpm:119,root:51,mode:'minor',chords:[0,3,5,4],motif:[2,5,4,2,6,4,1,2],groove:'break',lead:'triangle'}, // Sevilmeyen Kahveci
+ {bpm:101,root:47,mode:'phrygian',chords:[0,1,6,0],motif:[0,4,1,3,4,6,1,0],groove:'sparse',lead:'sine'}, // Ankuva Tuvalet
+ {bpm:145,root:49,mode:'major',chords:[0,4,5,3],motif:[0,2,5,4,6,7,4,2],groove:'club',lead:'square'}, // Rollhouse
+ {bpm:110,root:43,mode:'minor',chords:[0,5,1,4],motif:[4,1,2,0,5,3,2,0],groove:'march',lead:'sawtooth'}, // Üst Depo
+ {bpm:115,root:54,mode:'dorian',chords:[0,2,3,4],motif:[2,4,0,5,4,2,0,1],groove:'sparse',lead:'triangle'}, // Vestiyer
+ {bpm:132,root:45,mode:'minor',chords:[0,2,5,6],motif:[0,4,7,6,4,2,5,4],groove:'club',lead:'sawtooth'}, // UMUMİ
+ {bpm:138,root:52,mode:'dorian',chords:[0,3,0,4],motif:[5,4,2,1,3,2,1,0],groove:'break',lead:'square'}, // Bar İçi
+ {bpm:124,root:48,mode:'major',chords:[0,5,1,4],motif:[2,4,7,5,2,1,4,2],groove:'rush',lead:'triangle'}, // Federal Salon
+ {bpm:151,root:42,mode:'minor',chords:[0,6,3,4],motif:[0,4,7,0,5,6,4,3],groove:'club',lead:'square'}, // B2B DJ Desk
+ {bpm:136,root:55,mode:'major',chords:[0,3,5,4],motif:[0,3,4,7,5,3,2,4],groove:'rush',lead:'square'} // Oyun Parkı
+];
+const MUSIC_SCALES={
+ major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],
+ dorian:[0,2,3,5,7,9,10],phrygian:[0,1,3,5,7,8,10]
+};
+const MUSIC_GROOVES={
+ break:{lead:[0,3,6,8,11,14],bass:[0,4,7,10,12],kick:[0,7,10],snare:[4,12],hat:[2,6,8,11,14]},
+ rush:{lead:[0,2,5,7,9,10,13,15],bass:[0,3,6,8,11,14],kick:[0,6,8,11],snare:[4,12],hat:[2,5,7,10,13,15]},
+ march:{lead:[0,4,6,8,12,15],bass:[0,4,8,12,14],kick:[0,4,8,11],snare:[6,12,14],hat:[2,6,10,14]},
+ sparse:{lead:[0,5,8,11,14],bass:[0,7,10,14],kick:[0,10],snare:[4,12],hat:[3,7,11,15]},
+ club:{lead:[0,2,6,8,10,14],bass:[2,6,10,14],kick:[0,4,8,12],snare:[4,12],hat:[2,6,10,14]}
+};
+const MUSIC_LOOP_STEPS=128;
+let arenaMusic=null;
+function arenaArrangement(stage,variant=0){
+ const score=ARENA_SCORES[stage]||ARENA_SCORES[0];
+ const shift=variant?[0,2,-2,3,-3][variant%5]:0;
+ const bpm=score.bpm+(variant?(variant%9-4)*2:0);
+ return {...score,root:score.root+shift,unit:60/bpm/4,variant,beat:MUSIC_GROOVES[score.groove],scale:MUSIC_SCALES[score.mode]};
+}
+function arenaPitch(track,degree,octave){
+ return track.root+octave*12+track.scale[(degree+70)%7]+12*Math.floor(degree/7);
+}
+function makeArenaBus(){
+ const bus=AC.createGain();
+ bus.gain.value=0;
+ bus.connect(AC.destination);
+ return bus;
+}
+function arenaTone(bus,type,pitch,at,duration,volume,destinationPitch=pitch){
+ const osc=AC.createOscillator(),env=AC.createGain();
+ const hz=n=>440*Math.pow(2,(n-69)/12);
+ osc.type=type;
+ osc.frequency.setValueAtTime(hz(pitch),at);
+ if(destinationPitch!==pitch)osc.frequency.exponentialRampToValueAtTime(hz(destinationPitch),at+duration*.82);
+ env.gain.setValueAtTime(.0001,at);
+ env.gain.linearRampToValueAtTime(volume,at+.009);
+ env.gain.exponentialRampToValueAtTime(.0001,at+duration);
+ osc.connect(env).connect(bus);
+ osc.start(at);osc.stop(at+duration+.015);
+}
+let arenaNoiseBuffer=null;
+function arenaNoise(bus,at,duration,volume,cutoff){
+ if(!arenaNoiseBuffer){
+  arenaNoiseBuffer=AC.createBuffer(1,Math.floor(AC.sampleRate*.18),AC.sampleRate);
+  const data=arenaNoiseBuffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+ }
+ const source=AC.createBufferSource(),filter=AC.createBiquadFilter(),env=AC.createGain();
+ source.buffer=arenaNoiseBuffer;
+ filter.type='highpass';filter.frequency.value=cutoff;
+ env.gain.setValueAtTime(volume,at);
+ env.gain.exponentialRampToValueAtTime(.0001,at+duration);
+ source.connect(filter).connect(env).connect(bus);
+ source.start(at);source.stop(at+duration);
+}
+function scheduleArenaBeat(track,position,at,bus){
+ const bar=position>>4,tick=position%16,section=bar>>2,beat=track.beat;
+ const chord=track.chords[bar%4],length=track.unit;
+ const bassPosition=beat.bass.indexOf(tick);
+ if(bassPosition>=0){
+  const bassDegree=chord+(bassPosition===0?0:bassPosition%3===0?4:bassPosition%2===0?7:0);
+  arenaTone(bus,'triangle',arenaPitch(track,bassDegree,-1),at,length*1.7,.29);
+ }
+ if(tick===0||tick===8){
+  const inversion=tick===8&&section?7:0;
+  for(const voice of [0,2,4])arenaTone(bus,'triangle',arenaPitch(track,chord+voice+(voice===0?inversion:0),0),at,length*6.7,.057);
+ }
+ const leadPosition=beat.lead.indexOf(tick);
+ if(leadPosition>=0){
+  const rotation=track.variant?(track.variant+bar)%track.motif.length:bar%2;
+  let degree=track.motif[(leadPosition+rotation+section*3)%track.motif.length];
+  if(section&&leadPosition%3===2)degree+=2;
+  if(bar===7&&leadPosition===beat.lead.length-1)degree=0;
+  arenaTone(bus,track.lead,arenaPitch(track,degree+(tick%4===0?chord%3:0),1),at,length*(leadPosition%3===0?1.65:.78),.13);
+ }
+ if(section&&tick%4===2)arenaTone(bus,'sine',arenaPitch(track,chord+(tick%8===2?4:2),1),at,length*.66,.082);
+ if(beat.kick.includes(tick))arenaTone(bus,'sine',43,at,.135,.23,24);
+ if(beat.snare.includes(tick))arenaNoise(bus,at,.092,.18,850);
+ if(beat.hat.includes(tick))arenaNoise(bus,at,.044,tick===14?.082:.05,4500);
+}
+function pauseArenaBus(track){
+ if(!track?.bus)return;
+ const bus=track.bus,now=AC.currentTime;
+ bus.gain.cancelScheduledValues(now);
+ bus.gain.setTargetAtTime(0,now,.019);
+ setTimeout(()=>bus.disconnect(),105);
+ track.bus=null;
+ track.volume=null;
+}
+function syncArenaMusic(){
+ if(!AC||AC.state!=='running')return;
+ if(G.scr!=='fight'||G.quest||!G.f[1]){
+  pauseArenaBus(arenaMusic);
+  arenaMusic=null;
+  return;
+ }
+ const stage=G.stg||0;
+ const variant=mainStory()?CH.findIndex(c=>c.id===G.f[1].c.id)+1:0;
+ const key=stage+'/'+variant;
+ if(arenaMusic?.key!==key){
+  pauseArenaBus(arenaMusic);
+  arenaMusic={key,track:arenaArrangement(stage,variant),bus:null,step:0,at:0,volume:null};
+ }
+ if(muted||G.pause||document.hidden){
+  pauseArenaBus(arenaMusic);
+  return;
+ }
+ const state=arenaMusic,now=AC.currentTime;
+ if(!state.bus){state.bus=makeArenaBus();state.at=now+.045}
+ const volume=G.ult ? .052 : G.rs==='end' ? .091 : G.rs==='intro' ? .14 : .20;
+ if(state.volume!==volume){
+  state.bus.gain.setTargetAtTime(volume,now,.055);
+  state.volume=volume;
+ }
+ if(state.at<now)state.at=now+.027;
+ while(state.at<now+.13){
+  scheduleArenaBeat(state.track,state.step,state.at,state.bus);
+  state.at+=state.track.unit;
+  state.step=(state.step+1)%MUSIC_LOOP_STEPS;
+ }
+}
+
 
 /* ---------- girdi ---------- */
 const dn=new Set(),prs=new Set();
@@ -4698,7 +4838,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.89';
+const VER='v1.90';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -5362,6 +5502,9 @@ function activityText(row,now=Date.now()){
  return 'Son görülme: '+new Date(seen).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
 }
 function refreshRankUsers(first=false){
+ const missions=document.getElementById('rMissions'),done=completedQuestKeys();
+ missions.innerHTML='<summary>Görevlerim · '+done.length+'/'+Object.keys(SIDE_QUEST_REWARDS).length+' · +'+done.length*QUEST_RANK_XP+' hesap XP</summary>'
+  +(done.length?'<ul>'+done.map(key=>'<li>'+esc(SIDE_QUEST_NAMES[key])+'</li>').join('')+'</ul>':'<p>Henüz tamamlanmış yan görev yok.</p>');
  const L=document.getElementById('rList'),request=++rankRequest;
  return rpc('dk_list_player_activity',{p_limit:300}).then(rows=>{
  if(rankEl.hidden||request!==rankRequest)return;
@@ -5673,7 +5816,17 @@ cv.addEventListener('pointerdown',e=>{
 });
 
 let last=performance.now(),acc=0;
-function loop(n){requestAnimationFrame(loop);acc+=Math.min(100,n-last);last=n;try{if(NET&&NET.live&&NET.role==='guest'){acc=0;guestFrame();draw();return}while(acc>=1000/60){step();acc-=1000/60}draw();if(NET&&NET.live&&NET.role==='host')hostSend()}catch(e){acc=0;console.error(e)}}
+function loop(n){
+ requestAnimationFrame(loop);
+ acc+=Math.min(100,n-last);last=n;
+ try{
+  if(NET?.live&&NET.role==='guest'){acc=0;guestFrame()}
+  else while(acc>=1000/60){step();acc-=1000/60}
+  syncArenaMusic();
+  draw();
+  if(NET?.live&&NET.role==='host')hostSend();
+ }catch(e){acc=0;console.error(e)}
+}
 requestAnimationFrame(loop);
 }
 </script>
