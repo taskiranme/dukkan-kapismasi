@@ -294,7 +294,7 @@ const shade=(h,k=.7)=>{const n=parseInt(h.slice(1),16),f=v=>Math.round(v*k);retu
 function frame(x,y,w,h,c,t){R(x,y,w,t,c);R(x,y+h-t,w,t,c);R(x,y,t,h,c);R(x+w-t,y,t,h,c)}
 
 const CH=[
- {id:'barmen',alt:{n:"TADİLAT MODU",o:{spk:'barmen_2',sp:'MATKAP',spd:'Tadilat matkabıyla dalar, kıvılcımlar saçarak defalarca vurur',shirt:'#f07818',apron:'#f07818',style:'hivis',pants:'#3a3a34',shoe:'#4a3220'}},ult:'MÜDÜR ODASI',ultd:'Rakibi odasına çağırır, yazıcıdan metrelerce tutanak çıkar, dev ONAYLANDI mühürüyle damgalar',cm:186,by:1.016,bx:1.127,name:'ERDEM',full:'Erdem',tag:'Operasyon Müdürü · güçlü vurucu',skin:'#dca883',hair:'#2a1c16',beardc:'#4a3022',eye:'#6a7040',hs:'short',quiff:1,beard:1,thick:1,ear:'#d8d8e0',style:'blazer',shirt:'#18181c',apron:'#101014',pants:'#141418',shoe:'#0a0a0a',bgc:'#5a1e2a',st:[2,5,2],speed:1.25,power:1.05,hp:105,sp:'KAYNAK MAKİNESİ',spd:'Maskeyi indirir, kıvılcım saçarak yakar',sp2:'TUTANAK!',spd2:'Tutanak tutar, rakip cezalı kalıp donar'},
+ {id:'barmen',alt:{n:"TADİLAT MODU",o:{spk:'barmen_2',sp:'KAYNAK MAKİNESİ',spd:'Maskeyi indirir, kıvılcım saçarak rakibe seri vurur',shirt:'#f07818',apron:'#f07818',style:'hivis',pants:'#3a3a34',shoe:'#4a3220'}},ult:'MÜDÜR ODASI',ultd:'Rakibi odasına çağırır, yazıcıdan metrelerce tutanak çıkar, dev ONAYLANDI mühürüyle damgalar',cm:186,by:1.016,bx:1.127,name:'ERDEM',full:'Erdem',tag:'Operasyon Müdürü · güçlü vurucu',skin:'#dca883',hair:'#2a1c16',beardc:'#4a3022',eye:'#6a7040',hs:'short',quiff:1,beard:1,thick:1,ear:'#d8d8e0',style:'blazer',shirt:'#18181c',apron:'#101014',pants:'#141418',shoe:'#0a0a0a',bgc:'#5a1e2a',st:[2,5,2],speed:1.25,power:1.05,hp:105,sp:'YAPAY ZEKÂ VİDEOSU',spd:'Rakibi telefonla çeker. Video onu uzaylıya, köpeğe veya dansöze dönüştürür',sp2:'TUTANAK!',spd2:'Tutanak tutar, rakip cezalı kalıp donar'},
  {id:'barista',alt:{n:"KLİNİK STAJI",o:{spk:'barista_2',sp:'REÇETE YAZMA',spd:'Arka arkaya reçeteler fırlatır',style:'jacket',shirt:'#e86aa0',apron:'#e86aa0',inner:'#f6f4f0',glasses:'#2a2a30',scarf:0,pants:'#2a2a34',shoe:'#141414',heel:1}},ult:'TAM ZİHİN KONTROLÜ',ultd:'Rakip kendi kendini yumruklar, "ben kimim?" diye yere yığılır',cm:173,by:0.945,bx:0.978,fem:1,name:'YAĞMUR',full:'Yağmur',tag:'Bar Şefi · sağlam ve dayanıklı',skin:'#f2d3c0',hair:'#3a2620',hs:'longc',eye:'#5e6e62',lip:'#c98a86',blush:1,scarf:'#7d877c',style:'tee',shirt:'#26262c',apron:'#26262c',pants:'#2b2b33',shoe:'#1a1a1a',bgc:'#2f6b57',st:[1,3,5],speed:1.55,power:0.95,hp:95,sp:'PSİŞİK',spd:'Rakibi ikna eder, istemediği şeyleri yaptırır',sp2:'ŞOK TERAPİ',spd2:'Rakibi yere seren bir psişik dalga gönderir',long:1},
  {id:'ozan',alt:{n:"DÜĞÜN AFTERI",o:{spk:'ozan_2',sp:'PASTA KESME',spd:'Düğün pastasını rakibin suratına fırlatır',style:'jacket',shirt:'#f2f0ea',apron:'#f2f0ea',inner:'#ffffff',bowt:'#141418',flower:'#c8202c',pants:'#ecebe6',shoe:'#1a1a1a',fore:0}},ult:'KAPIDA BEKLETME',ultd:'"Masanız hazırlanıyor" der, rakip saatlerce bekleyip iskelete döner',cm:192,by:1.049,bx:0.897,name:'OZAN',full:'Ozan',tag:'Salon Şefi · hızlı ve sert',skin:'#c99470',hair:'#1a1210',hs:'short',beard:1,thick:1,fore:1,style:'tee',shirt:'#ecebe6',apron:'#ecebe6',pants:'#2a2e38',shoe:'#1c1c1c',bgc:'#6a4a2a',st:[4,4,1],speed:1.1,power:1.15,hp:105,sp:'REZERVASYON YOK!',spd:'Omuz atıp rakibini kapıya kadar savurur',sp2:'RUSH HOUR',spd2:'Rock n roll işareti yapar, alev alıp rakibe dalar'},
  {id:'garson',alt:{n:"KARADENİZ KIZI",o:{spk:'garson_2',sp:'HORON',spd:'Horon tepe tepe rakibin üstüne çullanır',style:'horon',shirt:'#f4f0e8',apron:'#8a1a2a',vest:'#141418',skirt:'#8a1a2a',skirt2:'#e0b84a',skirtL:6,pants:'#1a1a1e',shoe:'#1a1a1a',hat:'yemeni'}},ult:'KIRMIZI KALEM',ultd:'Bütün hataları dev kırmızı kalemle yazar, kâğıt buruşup çöpe gider',cm:168,by:0.918,bx:0.967,fem:1,name:'GÖKÇE',full:'Gökçe',tag:'Salon Şefi · uzun menzil',skin:'#efc3a4',hair:'#6e2e22',hs:'wavy',lash:1,wing:1,lip:'#c4687a',nose:'#d8d8e0',style:'aviator',collar:'#e6d3b8',shirt:'#1c1a1e',apron:'#1c1a1e',pants:'#1a1a1e',shoe:'#0a0a0a',bgc:'#7a2a3a',st:[2,4,3],speed:1.4,power:0.95,hp:105,sp:'KURAL KİTABI',spd:'Kitaptan madde okur, rakibin tepesine kitap iner',sp2:'SHİFTTEN ÇIKAR',spd2:'Sinirlenir, rakibi vardiyadan çıkarıp kapıya yollar',long:1},
@@ -1500,7 +1500,9 @@ buildBg();if(document.fonts)document.fonts.load('700 10px "Pixelify Sans"').then
 /* ---------- karakter çizimi (kalın piksel) ---------- */
 const GLT={5:{col:'#bfe8ff',a:.55,w:1},10:{col:'#fff2a0',a:.75,w:1,sp:4},15:{col:'#ffd23f',a:.9,w:1,sp:8,halo:.18},20:{col:'#fff6d0',a:1,w:2,sp:14,halo:.32,rays:1}};
 const GLP=[0,1,2].map(()=>({c:document.createElement('canvas'),s:document.createElement('canvas'),o:document.createElement('canvas'),t:-9}));
-function drawF(f,ox,oy,st,t,sc=1){const L=f.lvl|0;if(L<5||st==='ko'||st==='down')return drawFb(f,ox,oy,st,t,sc);
+function drawF(f,ox,oy,st,t,sc=1){
+ if(f.videoUntil>G.tk&&st!=='ko'&&st!=='down')return drawVideoMorph(f,ox,oy,st,t,sc);
+ const L=f.lvl|0;if(L<5||st==='ko'||st==='down')return drawFb(f,ox,oy,st,t,sc);
  const T=GLT[L>=20?20:L>=15?15:L>=10?10:5],c=f.c,by=c.by||1,w=Math.ceil(110*sc),h=Math.ceil(130*sc),bx=Math.round(ox-w/2),bt=Math.round(oy-h+8*sc);
  const fi=G.f?G.f.indexOf(f):-1,P=GLP[fi>=0?fi:2],GLC=P.c,GLS=P.s;let fresh=fi<0||G.tk-P.t>=2||G.tk<P.t||P.k!==T.col+w;
  if(GLC.width!==w||GLC.height!==h){GLC.width=GLS.width=w;GLC.height=GLS.height=h;fresh=true}
@@ -1579,7 +1581,8 @@ function drawF0(f,ox,oy,st,t,sc=1){
    if(spOwner==='deniz'){const k=a.t-a.d.su;arm=p===0?'sh1':p===1?((k>>2)%2?'sh2':'sh3'):'id';ln=p===1?1:0}
    else if(spOwner==='yagiz'){arm=p<2?'tw':'id'}
    else if(spOwner==='burak'){arm=p===0?'tw':'pu';face=p<2?'w':'n'}
-   else if(spOwner==='barmen'){arm=p<2?'wd':'id';if(p<2)face='m'}
+   else if(a.d.aiVideo){arm=p<2?'ph':'id'}
+   else if(a.d.weld){arm=p<2?'wd':'id';if(p<2)face='m'}
    else if(spOwner==='asci'){arm=p===0?'ra':'sm';ln=p===0?-1:1}
    else if(spOwner==='yigit'){if(p>0){arm='cr';face='s'}}
    else if(spOwner==='duru'){if(p>0){arm='hip';face='w';ln=1}}
@@ -1932,7 +1935,7 @@ const PJ2=(f,o)=>PJ(f,Object.assign({y:26,w:14,h:12,nocol:1},o));
 const FALL=(f,o)=>{const t=G.f.find(q=>q!==f);G.pr.push(Object.assign({own:f,x:t.x,y:100,vx:0,dir:f.face,w:22,h:14,life:80,fall:4,kd:1,nocol:1,hit:0,t:0},o))};
 const BUB=(f,s)=>{f.bub={s,t:28}};
 Object.assign(SP,{
- barmen_2:{n:'sp',su:8,ac:30,re:14,dash:2.6,dmg:4.4,rx:2,rw:26,ry:16,rh:20,kb:.8,hs:8,multi:6,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)BUB(f,'Matkap geldi!');if(k>=0&&k%3===0&&k<a.d.ac)G.fx.push({x:f.x+f.face*18,y:FL-f.y-22,c:'#ffd23f',t:0})}},
+ barmen_2:{n:'sp',su:10,ac:40,re:14,armor:1,dmg:3,rx:8,rw:36,ry:20,rh:16,kb:.7,hs:9,multi:7,weld:1},
  barista_2:{n:'sp',su:10,ac:24,re:12,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)BUB(f,'Reçeteni yazdım.');if(k>=0&&k%8===0&&k<24){PJ2(f,{k:'c_note',vx:3.4*f.face,y:22+k/2,dmg:5.6,hb:['Yan etkisi var!','Günde 3 kere?!']});sfx('whiff')}}},
  ozan_2:{n:'sp',su:14,ac:4,re:16,spawn:f=>{PJ2(f,{k:'c_cake',vx:3.6*f.face,y:18,w:18,h:20,dmg:17,kd:1,hb:['Pasta suratımda!','Gelin nerede?!']});BUB(f,'Pastayı kesiyoruz!');sfx('sp')}},
  garson_2:{n:'sp',su:6,ac:30,re:12,dash:2.2,dmg:4.4,rx:0,rw:28,ry:0,rh:24,kb:1,hs:8,multi:6,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)BUB(f,'Horon başlasın!');if(k>=0&&k%6===0)f.vy=Math.max(f.vy||0,1.6)}},
@@ -1988,7 +1991,10 @@ const SP2={
  }},
  tugser:{n:'sp',su:10,ac:18,re:12,tick:(f,o,a)=>{const k=a.t-a.d.su;if(a.t===2)f.bub={s:'Bordrolar hazır!',t:24};if(k>=0&&k%6===0&&k<18){PJ(f,{k:'bordro',vx:(3.6+k/12)*f.face,y:30-k/2,w:12,h:8,dmg:6,nocol:1,shock:1});sfx('whiff')}}},
  barista:{n:'sp',su:14,ac:22,re:12,psy:1,tick:(f,o,a)=>{if(a.t===a.d.su+6&&Math.abs(o.x-f.x)<100&&o.y<20&&o.st!=='down'&&o.st!=='ko'){o.mind=70;o.mline=(G.tk>>2)%PS.length;o.atk=null;o.guard=false;o.stun=0;o.st='idle';fx(o.x,FL-50,'#c89aff');sfx('sp')}}},
- barmen:{n:'sp',su:10,ac:40,re:14,armor:1,dmg:3,rx:8,rw:36,ry:20,rh:16,kb:.7,hs:9,multi:7,weld:1},
+ barmen:{n:'sp',su:16,ac:4,re:20,dmg:15,rx:3,rw:57,ry:7,rh:41,kb:2.2,hs:20,flash:1,aiVideo:1,tick:(f,o,a)=>{
+  if(a.t===3)BUB(f,'Videoyu yapay zekâya atıyorum…');
+  if(a.t===a.d.su)sfx('phone');
+ }},
  ozan:{n:'sp',su:6,ac:10,re:14,dmg:19,rx:2,rw:24,ry:8,rh:30,kb:7,hs:24,kd:1,dash:5.5,armor:1},
  irmak:{n:'sp',su:8,ac:45,re:36,armor:1,tick:(f,o,a)=>{const d=a.d;
   if(a.t===d.su&&(o.st==='down'||o.st==='ko')){a.t=d.su+d.ac;return}
@@ -2101,7 +2107,7 @@ function proj(f,k,vx,y,w,h,dmg,life,boom){G.pr.push({k,own:f,x:f.x+f.face*14,y,v
 function fx(x,y,c){G.fx.push({x,y,c,t:0})}
 function startAtk(f,d){f.atk={d,t:0,cd:0};f.st='atk';if(!d.air)f.vx=0}
 const REL={
-gulin:['🎸','Elektro gitar','gulin','Gitar Parçalama'],kenan:['🏀','Basket topu','rBall','Basket Atışı'],duru:['🍽️','Servis tepsisi','rTray','Tepsi Bumerang'],firat:['🌹','Kırmızı gül','rRose','Gül Atışı'],nazli:['📱','Telefon','nazli','Selfie Çekmek'],barmen:['🥽','Kaynak maskesi','barmen','Kaynak Makinesi'],garson:['📕','Kural kitabı','garson','Kural Kitabı'],asci:['🍳','Tava','asci','Tava Darbesi'],deniz:['🍸','Shaker','deniz','Double Shake'],yagiz:['🃏','İskambil destesi','yagiz','Kart Numarası'],tugser:['📜','Altın bordro','tugser','Bordro Yağmuru'],argun:['📡','Altın modem','argun_dad','Wi-Fi Dalgası'],
+gulin:['🎸','Elektro gitar','gulin','Gitar Parçalama'],kenan:['🏀','Basket topu','rBall','Basket Atışı'],duru:['🍽️','Servis tepsisi','rTray','Tepsi Bumerang'],firat:['🌹','Kırmızı gül','rRose','Gül Atışı'],nazli:['📱','Telefon','nazli','Selfie Çekmek'],barmen:['🥽','Kaynak maskesi','barmen_2','Kaynak Makinesi'],garson:['📕','Kural kitabı','garson','Kural Kitabı'],asci:['🍳','Tava','asci','Tava Darbesi'],deniz:['🍸','Shaker','deniz','Double Shake'],yagiz:['🃏','İskambil destesi','yagiz','Kart Numarası'],tugser:['📜','Altın bordro','tugser','Bordro Yağmuru'],argun:['📡','Altın modem','argun_dad','Wi-Fi Dalgası'],
 ozan:['👕','Beyaz tişört'],selma:['🎀','Puantiyeli bandana'],burak:['👟','Adidas','speed'],miray:['🧢','Miray’ın Kepi','hp'],rifat:['⌚','Saat','speed'],eren:['🎧','Kulaklık','power'],eylul:['🌻','Eylül’ün Ayçiçeği'],furkan:['🧤','Furkan’ın Sürüş Eldiveni','power'],sina:['🎖️','Rozet','hp'],elis:['🦋','Elis’in Bileziği','',null,8],yildiz:['⭐','Yıldız','hp'],yunus:['🐬','Yunus rozeti','speed'],heval:['🧿','Nazar boncuğu','hp'],ilayda:['💎','Taşlı toka'],emre:['🧣','Atkı','hp'],mert:['⚡','Şimşek','speed'],kadir:['💪','Pazubant','power'],ozlem:['💍','Yüzük','hp'],yigit:['🧲','Mıknatıs','power'],irmak:['🌊','Dalga rozeti','speed'],barista:['☕','Fincan','power']
 };
 const SECONDARY_ACCESSORIES={
@@ -2400,6 +2406,48 @@ function hurt(sx,at,df,dmg,kb,hs,kd,hy,projectile=false,finisher=false){
  if(df.hp<=0){df.hp=0;df.st='ko';df.stun=0;df.atk=null;df.vy=3.2;df.vx=dir*2.6;G.stop=14;G.shake=14}
  return 1;
 }
+const VIDEO_MORPHS=[
+ ['alien','Uzaylı filtresi!'],
+ ['dog','Köpek filtresi!'],
+ ['dance','Dansöz filtresi!']
+];
+function applyVideoMorph(f,random=Math.random){
+ const [kind,label]=VIDEO_MORPHS[Math.floor(random()*VIDEO_MORPHS.length)];
+ f.videoMorph=kind;f.videoUntil=G.tk+138;f.bub={s:label,t:68};
+}
+const videoLooks=new WeakMap();
+function drawVideoMorph(f,x,y,st,t,sc){
+ const kind=f.videoMorph;
+ if(kind==='dog'){
+  const hop=st==='walk'?Math.round(Math.sin(t*.28)*2):0;
+  const d=f.face||1;
+  const P=(a,b,w,h,col)=>R(x+(d>0?a:-a-w)*sc,y+(b+hop)*sc,w*sc,h*sc,col);
+  P(-14,-19,25,11,'#a86a3d');P(-11,-17,22,7,'#d49658');
+  P(8,-25,14,15,'#d49658');P(11,-27,5,7,'#70472c');
+  P(20,-18,7,7,'#f2c28a');P(25,-18,3,3,'#2b1d20');
+  P(17,-21,2,2,'#261b24');P(11,-12,11,2,'#58b8c6');
+  P(-23,-24,4,5,'#70472c');P(-20,-21,9,4,'#a86a3d');
+  for(let i=0;i<4;i++){const leg=-12+i*7;P(leg,-9,4,8,(i%2?'#a86a3d':'#d49658'));P(leg,-2,5,2,'#ecd0a3')}
+  return;
+ }
+ let cache=videoLooks.get(f.c);
+ if(!cache){cache={};videoLooks.set(f.c,cache)}
+ if(!cache[kind]){
+  const look=kind==='alien'
+   ?{skin:'#91c784',eye:'#1a242d',hair:'#4c7d63',hs:'bald',hat:0,quiff:0,glasses:null,shades:0,beard:0,mus:0,stub:0,ear:null}
+   :{shirt:'#c02671',apron:'#a31f61',style:'gown',skirt:'#a82c87',gold:1,hat:0};
+  cache[kind]={...f.c,...look,ck:(f.c.ck||f.c.id)+'_video_'+kind};
+ }
+ const swing=kind==='dance'?Math.sin(t*.22)*2*sc:0;
+ drawFb({...f,c:cache[kind],relic:null,acc:0},x+swing,y,st,t,sc);
+ if(kind==='alien'){
+  const brow=y-49*sc*(f.c.by||1);
+  R(x-6*sc,brow-8*sc,2*sc,5*sc,'#669d74');R(x+4*sc,brow-8*sc,2*sc,5*sc,'#669d74');
+  R(x-7*sc,brow-9*sc,3*sc,2*sc,'#d5eda0');R(x+3*sc,brow-9*sc,3*sc,2*sc,'#d5eda0');
+ }else{
+  for(let j=0;j<5;j++)R(x+((j*7+t)%24-12)*sc+swing,y-23*sc+(j%2)*3*sc,2*sc,1*sc,'#ffe1a0');
+ }
+}
 function stepAtk(f,o){
  const a=f.atk,d=a.d;a.t++;if(d.tick)d.tick(f,o,a);
  if(a.t===d.su){if(d.spawn)d.spawn(f);else sfx('whiff');if(d.shake)G.shake=d.shake}
@@ -2408,7 +2456,10 @@ function stepAtk(f,o){
  if(d.dmg&&act){
   if(a.cd>0)a.cd--;
   else{const x1=f.face>0?f.x+d.rx:f.x-d.rx-d.rw,x2=x1+d.rw,y1=f.y+d.ry,y2=y1+d.rh;
-   if(x2>o.x-8&&x1<o.x+8&&y2>o.y&&y1<o.y+44&&hurt(f.x,f,o,d.dmg*f.c.power,d.kb,d.hs,d.kd,(y1+y2)/2))a.cd=d.multi||999}}
+   if(x2>o.x-8&&x1<o.x+8&&y2>o.y&&y1<o.y+44&&hurt(f.x,f,o,d.dmg*f.c.power,d.kb,d.hs,d.kd,(y1+y2)/2)){
+    a.cd=d.multi||999;
+    if(d.aiVideo&&o.st==='hit')applyVideoMorph(o);
+   }}}
  if(a.t>=d.su+d.ac+d.re){f.atk=null;f.st=f.y>0?'jump':'idle'}
 }
 function specialKey(i){
@@ -3953,7 +4004,7 @@ function drawDeadliftQuest(){
  if(G.pause){R(0,0,W,H,'#130c0bcf');big('DURAKLATILDI');T('P: devam · Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
 function startRound(){
- G.f.forEach((f,i)=>Object.assign(f,{uc:0,ucS:[],bossFinishers:0,x:i?220:100,y:0,vx:0,vy:0,face:i?-1:1,hp:f.max,lag:f.max,en:f.pk&&f.pk.start?36:30,finU:0,sw:0,pendingSpecial:null,st:'idle',atk:null,mind:0,frz:0,charm:0,sleep:0,hide:0,blind:0,bub:null,stun:0,guard:false,call:null,ai:{t:0,hold:{}}}));
+ G.f.forEach((f,i)=>Object.assign(f,{uc:0,ucS:[],bossFinishers:0,videoMorph:null,videoUntil:0,x:i?220:100,y:0,vx:0,vy:0,face:i?-1:1,hp:f.max,lag:f.max,en:f.pk&&f.pk.start?36:30,finU:0,sw:0,pendingSpecial:null,st:'idle',atk:null,mind:0,frz:0,charm:0,sleep:0,hide:0,blind:0,bub:null,stun:0,guard:false,call:null,ai:{t:0,hold:{}}}));
  if(G.res)G.res.forEach(f=>f&&Object.assign(f,{hp:f.max,lag:f.max,en:30,st:'idle',atk:null,stun:0,bub:null}));G.pr=[];G.fx=[];G.rs='intro';G.rt=110;G.clock=3600;G.final=G.f[0].wins===1&&G.f[1].wins===1;
 }
 function endRound(w,ko){
@@ -4409,6 +4460,13 @@ function drawFight(){
   const C=['#ff4a8a','#4fd1ff','#ffd23f','#7aff6a'];ctx.globalAlpha=.14;for(let k=0;k<4;k++){const sx=x+Math.sin(G.tk*.12+k*1.6)*40;ctx.fillStyle=C[k];ctx.beginPath();ctx.ellipse(sx,FL-1,10,3,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(x,by);ctx.lineTo(sx-6,FL);ctx.lineTo(sx+6,FL);ctx.fill()}ctx.globalAlpha=1}
   if(a&&a.d.fire&&a.t>=a.d.su-2&&a.t<a.d.su+a.d.ac){const bx=Math.round(f.x)+f.face*14,by=FL-Math.round(f.y)-30;for(let k=0;k<18;k++){const d=((G.tk*3+k*7)%40),yy=by-2+Math.sin((G.tk+k*5)*.5)*(2+d*.15)-d*.12;R(bx+f.face*d-2,yy,4+(k%3)+d*.08,3+d*.05,k%3===0?'#fff2a0':k%3===1?'#ff9a2a':'#ff4a1a')}}
  }
+ for(const f of G.f){
+  const a=f.atk;
+  if(!a?.d.aiVideo||a.t>=a.d.su+a.d.ac)continue;
+  const o=G.f.find(q=>q!==f),x=Math.max(16,Math.min(W-16,o.x)),y=FL-o.y-47;
+  frame(x-14,y-8,28,21,'#93dfd3',1);
+  R(x-11,y-5,3,3,'#fc4b51');T('REC',x-6,y-3.5,4.5,'#fff1de','left');
+ }
  for(const f of G.f){const a=f.atk;if(!a||!a.d.weld||a.t<a.d.su-2||a.t>=a.d.su+a.d.ac)continue;
   const tx=Math.round(f.x)+f.face*32,ty=FL-Math.round(f.y)-34,fl=G.tk%4<2;
   ctx.globalAlpha=.35;ctx.fillStyle='#9fe4ff';ctx.beginPath();ctx.arc(tx,ty,fl?9:7,0,7);ctx.fill();ctx.globalAlpha=1;
@@ -4452,7 +4510,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.81';
+const VER='v1.82';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
