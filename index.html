@@ -97,7 +97,8 @@ html.fs .pad{display:flex}
 html.nopad .pad .joy,html.nopad .pad .ac{visibility:hidden!important;pointer-events:none!important}
 html[data-quest="deadlift"] .pad .joy,html[data-quest="deadlift"] .pad .ac{display:none!important}
 @media (orientation:portrait){html.fs canvas{width:100vw;height:auto}}
-html.fs .fsb{background:rgba(255,90,54,.8)!important}
+html.fill-screen .pad .sys button.fsb[aria-pressed=true]{color:#ffd23f;background:#653823!important}
+@media (orientation:portrait){html.fs .sys{top:max(8px,env(safe-area-inset-top))}}
 #scenery{display:none}
 .pad .sys button{display:grid;place-items:center;padding:0}
 .sys svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;pointer-events:none}
@@ -110,8 +111,10 @@ html.paused .sys .resume{display:block}
  html.wide .bez{width:min(100vw,177.77778dvh);flex:none}
  html.wide #g{width:100%;height:auto}
  html.wide #scenery{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;z-index:-1;pointer-events:none}
- html.wide.fit-screen #scenery{visibility:hidden}
- html.wide.fit-screen .pad .sys button.fsb{color:#ffebcb}
+ html.wide.fill-screen .bez{width:100%}
+ html.wide.fill-screen #g{height:100dvh}
+ html.wide.fill-screen #scenery{display:none}
+ html.wide.fill-screen:not([data-screen=fight]) .pad .sys{right:max(8px,env(safe-area-inset-right))}
  html.wide .pad .sys{
    position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right),calc(50vw - 88.889dvh + 8px));
    flex-direction:row;gap:2px;padding:2px;background:#170e0bef;border:2px solid #754531;
@@ -139,7 +142,7 @@ html.paused .sys .resume{display:block}
 </style>
 <div class="pad" id="pad">
   <div class="joy" id="joy"><i class="jl">◀</i><i class="jr">▶</i><i class="ju">▲</i><i class="jd">BLOK</i><div class="knob"></div></div>
-  <div class="sys"><button type="button" class="fsb" id="fsb" aria-label="Tam ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9 M15 3H21V9 M3 15V21H9 M15 21H21V15"/></svg></button><button type="button" class="reload" id="reloadGame" aria-label="Oyunu yenile" title="Oyunu yenile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6 M20 10a8 8 0 1 0 .2 4"/></svg></button><button type="button" class="inb" id="inb" aria-label="Uygulama olarak yükle" hidden>📲</button><button data-k="KeyP" aria-label="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" stroke-width="4" d="M8 4V20 M16 4V20"/><path class="resume" fill="currentColor" d="M6 4L19 12L6 20Z"/></svg></button><button data-k="Backspace" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4L3 11L10 18 M3 11H15Q21 11 21 17V20"/></svg></button></div>
+  <div class="sys"><button type="button" class="fsb" id="fsb" aria-label="Tam ekran" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9 M15 3H21V9 M3 15V21H9 M15 21H21V15"/></svg></button><button type="button" class="reload" id="reloadGame" aria-label="Oyunu yenile" title="Oyunu yenile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6 M20 10a8 8 0 1 0 .2 4"/></svg></button><button type="button" class="inb" id="inb" aria-label="Uygulama olarak yükle" hidden>📲</button><button data-k="KeyP" aria-label="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" stroke-width="4" d="M8 4V20 M16 4V20"/><path class="resume" fill="currentColor" d="M6 4L19 12L6 20Z"/></svg></button><button data-k="Backspace" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4L3 11L10 18 M3 11H15Q21 11 21 17V20"/></svg></button></div>
   <div class="ac"><button data-k="KeyY" class="sp u3" id="bU3" hidden>FINISHER</button><button data-k="KeyH" class="sp" id="bU1">SIGNATURE</button><button data-k="KeyT" class="sp sp2" id="bU2">ULTIMATE</button><button data-k="KeyF">YUMRUK</button><button data-k="KeyG">TEKME</button><button data-k="KeyR" class="tagb">TAG</button></div>
 </div>
 <div class="ios" id="net" hidden><div><b>Online oyun · oda koduyla</b>
@@ -2175,7 +2178,7 @@ addEventListener('blur',()=>dn.clear());
   g.addEventListener('pointermove',e=>{if(!held.has(e.pointerId)||g.classList.contains('sys'))return;const b=at(e,g),o=held.get(e.pointerId);if(b===o)return;held.set(e.pointerId,b);if(b){const k=lmap(b.dataset.k);if(k){dn.add(k);prs.add(k)}}sync()});
   const up=e=>{if(held.delete(e.pointerId))sync()};g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);g.addEventListener('lostpointercapture',up)}
  for(const ev of ['gesturestart','gesturechange','dblclick'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
- {let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.closest&&e.target.closest('#pad,canvas'))e.preventDefault();lt=n},{passive:false});
+ {let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.closest&&e.target.closest('canvas,#joy,#pad [data-k]:not([data-k=Backspace])'))e.preventDefault();lt=n},{passive:false});
   for(const el of [document.getElementById('pad'),document.querySelector('canvas')])el&&el.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})}
  {const joy=document.getElementById('joy'),knob=joy.querySelector('.knob');let jid=null,jd={};
   const jset=nd=>{for(const k0 of ['KeyA','KeyD','KeyS','KeyW']){const k=lmap(k0);if(nd[k0]&&!jd[k0]){if(k){dn.add(k);prs.add(k)}}else if(!nd[k0]&&jd[k0]){dn.delete(k0);if(k)dn.delete(k)}}jd=nd};
@@ -2188,11 +2191,7 @@ addEventListener('blur',()=>dn.clear());
  const de=document.documentElement,fsb=document.getElementById('fsb');
  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=navigator.standalone||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches;
  let framed=false;try{framed=window.top!==window}catch(_){framed=true}
- if(standalone){
-  de.classList.add('fs');
-  fsb.setAttribute('aria-label','Geniş sahne');
-  fsb.setAttribute('aria-pressed','true');
- }
+ if(standalone)de.classList.add('fs');
  const ios=document.getElementById('ios');document.getElementById('iosIn').hidden=!framed;document.getElementById('iosX').addEventListener('click',()=>{ios.hidden=true});
  const inb=document.getElementById('inb'),touch=matchMedia('(pointer:coarse)').matches;let bip=null;
  const showHelp=()=>{document.getElementById('iosT').textContent='Uygulama gibi yükle';document.getElementById('andIn').hidden=iOS;ios.querySelector('ol').hidden=!iOS;ios.hidden=false};
@@ -2209,17 +2208,54 @@ addEventListener('blur',()=>dn.clear());
   url.searchParams.set('_reload',Date.now().toString());
   location.replace(url.href);
  });
- fsb.addEventListener('click',async()=>{audioInit();if(standalone){
-   de.classList.toggle('fit-screen');
-   sceneryKey='';
-   fsb.setAttribute('aria-pressed',String(!de.classList.contains('fit-screen')));
+ const nativeFullscreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+ const setFullView=on=>{
+  de.classList.toggle('fs',standalone||on);
+  de.classList.toggle('fill-screen',on);
+  const label=on?'Tam ekrandan çık':'Tam ekran';
+  fsb.setAttribute('aria-pressed',String(on));
+  fsb.setAttribute('aria-label',label);
+  fsb.title=label;
+  fsb.querySelector('path').setAttribute('d',on
+   ?'M9 3V9H3 M21 9H15V3 M3 15H9V21 M15 21V15H21'
+   :'M3 9V3H9 M15 3H21V9 M3 15V21H9 M15 21H21V15');
+ };
+ let wasNativeFullscreen=false,busyFullscreen=false;
+ const syncFullscreen=()=>{
+  const native=nativeFullscreen();
+  if(wasNativeFullscreen&&!native){
+   setFullView(false);
+   try{screen.orientation?.unlock?.()}catch(_){}
+  }else if(native)setFullView(true);
+  wasNativeFullscreen=native;
+ };
+ for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,syncFullscreen);
+ fsb.addEventListener('click',async()=>{
+  if(busyFullscreen)return;
+  const on=!de.classList.contains('fill-screen');
+  if(!on){
+   if(!nativeFullscreen()){setFullView(false);return}
+   const exit=document.exitFullscreen||document.webkitExitFullscreen;
+   busyFullscreen=true;
+   try{await exit?.call(document)}catch(_){}
+   finally{busyFullscreen=false;syncFullscreen()}
    return;
   }
-  const on=!de.classList.contains('fs');de.classList.toggle('fs',on);
-  if(on&&(iOS||framed)&&!standalone&&!(de.requestFullscreen&&!iOS&&!framed))ios.hidden=false;
-  if(on){try{await (de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'})}catch(_){}try{await screen.orientation.lock('landscape')}catch(_){}scrollTo(0,0)}
-  else{try{if(document.fullscreenElement)await document.exitFullscreen()}catch(_){}try{screen.orientation.unlock()}catch(_){}}});
- document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&de.dataset.wasFs)de.classList.remove('fs');de.dataset.wasFs=document.fullscreenElement?1:''});
+  setFullView(true);
+  const enter=de.requestFullscreen||de.webkitRequestFullscreen;
+  const allowed=de.requestFullscreen?document.fullscreenEnabled:document.webkitFullscreenEnabled;
+  if(!standalone&&enter&&allowed!==false){
+   busyFullscreen=true;
+   try{
+    if(de.requestFullscreen)await enter.call(de,{navigationUI:'hide'});
+    else await enter.call(de);
+    syncFullscreen();
+    if(nativeFullscreen())screen.orientation?.lock?.('landscape')?.catch(()=>{});
+   }catch(_){}
+   finally{busyFullscreen=false}
+  }
+  scrollTo(0,0);
+ });
  addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#pad,canvas'))e.preventDefault()})}
 const KM=[{l:['KeyA'],r:['KeyD'],u:['KeyW'],g:['KeyS'],p:['KeyF'],k:['KeyG'],s:['KeyH'],s2:['KeyT'],u3:['KeyY']},
  {l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],g:['ArrowDown'],p:['KeyJ','Numpad1'],k:['KeyK','Numpad2'],s:['KeyL','Numpad3'],s2:['KeyI','Numpad4'],u3:['KeyO','Numpad5']}];
@@ -5140,7 +5176,7 @@ function drawFight(){
  if(G.rs==='end')big(G.rt>100?G.msg:G.rw<0?'BERABERE':G.f[G.rw].c.name+' ALDI',78,G.rt>100?30:20);
  if(G.pause){R(0,0,W,H,'rgba(10,5,4,.7)');big('DURAKLATILDI',80,20);T('P: devam  ·  Q: ana menü',W/2,102,8,'#f3e6cf')}
 }
-const VER='v1.98';
+const VER='v1.99';
 function drawTitle(){
  X.drawImage(bg,0,0,W,H);R(0,0,W,H,'rgba(20,10,8,.55)');
  G.demo.forEach(d=>{shadow(d.x,0);drawF(d,d.x,FL,'idle',d.t)});
@@ -5266,7 +5302,8 @@ function updateScenery(){
  const wide=mobileLandscape.matches||(root.classList.contains('fs')&&innerWidth>innerHeight);
  const stage=G.scr==='stage'?BGS[G.sc]:bg;
  const quest=G.quest?.key||'';
- const key=[wide,innerWidth,innerHeight,G.scr,quest,BGS.indexOf(stage),!!G.pause].join('|');
+ const fill=root.classList.contains('fill-screen');
+ const key=[wide,fill,innerWidth,innerHeight,G.scr,quest,BGS.indexOf(stage),!!G.pause].join('|');
  if(key===sceneryKey)return;
  sceneryKey=key;
  root.classList.toggle('wide',wide);
@@ -5275,7 +5312,7 @@ function updateScenery(){
  root.dataset.quest=quest;
  gameBack.hidden=G.scr==='title';
  pauseButton.setAttribute('aria-label',G.pause?'Devam et':'Duraklat');
- if(!wide||!stage)return;
+ if(!wide||fill||!stage)return;
  const rect=cv.getBoundingClientRect();
  const area=scenery.getBoundingClientRect();
  if(!rect.width||!area.width)return;
